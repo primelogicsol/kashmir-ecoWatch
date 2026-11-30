@@ -216,15 +216,11 @@ export async function GET(request: Request) {
   const rawForceRefresh = searchParams.get('refresh') === '1';
   const forceRefresh = rawForceRefresh && allowForcedUpstreamRefresh(request, 'air-pollution', 60_000);
 
-  if (!forceRefresh && cachedPayload && nowMs - cachedAt < CACHE_TTL_MS) {
-    return NextResponse.json(cachedPayload);
+  if (!forceRefresh && cachedPayload && nowMs - cachedAt < CACHE_TTL_MS && Array.isArray(cachedPayload.regionalUnits) && cachedPayload.regionalUnits.every((r: AirQualityLiveRecord) => !formatRelativeAge(Date.parse(r.apiTimestamp), nowMs).isStale)) {
+    return NextResponse.json(cachedPayload, { headers: { 'Cache-Control': 'no-store' } });
   }
 
-  if (nowMs < rateLimitedUntil && !forceRefresh) {
-    if (cachedPayload) {
-      return NextResponse.json({ ...cachedPayload, rateLimitedCached: true, isLiveTelemetry: false, alerts: [], validationDeltas: [] });
-    }
-  }
+  if (nowMs < rateLimitedUntil && !forceRefresh) return unavailableResponse();
 
   try {
     if (!inFlightJob) {
@@ -236,12 +232,12 @@ export async function GET(request: Request) {
 
         if (openMeteoOutcome.rateLimited) {
           rateLimitedUntil = Date.now() + RATE_LIMIT_COOLDOWN_MS;
-          if (cachedPayload && breatheMap.size === 0) {
-            return { ...cachedPayload, rateLimitedCached: true, isLiveTelemetry: false, alerts: [], validationDeltas: [] };
-          }
+          throw new Error('CAMS upstream rate limited');
         }
 
         const omResults = openMeteoOutcome.results;
+        // Positional multi-location responses are unsafe if a provider omits an entry.
+        if (omResults.length !== airQualityRegistry.length) throw new Error('Incomplete CAMS location response');
         if (omResults.length === 0 && breatheMap.size === 0) {
           throw new Error('Both Open-Meteo and Ground Sensor feeds unavailable');
         }
@@ -335,16 +331,7 @@ export async function GET(request: Request) {
             const sensorTsMs = breatheZone.timestamp_unix! * 1000;
             const age = formatRelativeAge(sensorTsMs, currentNowMs);
 
-            const dominantMap: Record<string, string> = {
-              pm2_5: 'PM2.5',
-              pm10: 'PM10',
-              no2: 'NO₂',
-              so2: 'SO₂',
-              co: 'CO',
-              o3: 'O₃',
-            };
-            const dominant =
-              (breatheZone.main_pollutant && dominantMap[breatheZone.main_pollutant]) || calcNaqi.dominantPollutant;
+            const dominant = calcNaqi.dominantPollutant;
 
             return [{
               ...unit,
@@ -474,7 +461,7 @@ export async function GET(request: Request) {
               (g.activeSensorCount ?? 0) > 0
           );
           const mdl = modelOnlyByDistrict.get(districtName);
-          if (gnd && mdl && gnd.pm25 > 0) {
+          if (gnd && mdl && gnd.pm25 > 0 && !gnd.isStale) {
             const delta = Number((gnd.pm25 - mdl.pm25).toFixed(1));
             const bias = Number((((mdl.pm25 - gnd.pm25) / gnd.pm25) * 100).toFixed(1));
             validationDeltas.push({
@@ -553,6 +540,8 @@ export async function GET(request: Request) {
             totalGroundStations: groundStations.length,
             groundSensorDistricts,
             totalRegionalUnits: regionalUnits.length,
+            expectedRegionalUnits: airQualityRegistry.length,
+            coverageStatus: regionalUnits.length === airQualityRegistry.length ? 'COMPLETE' : 'PARTIAL',
             avgNaqi,
             avgUsAqi,
             unhealthyCount,
@@ -572,16 +561,17 @@ export async function GET(request: Request) {
     }
 
     const result = await inFlightJob;
-    return NextResponse.json(result);
+    return NextResponse.json(result, { headers: { 'Cache-Control': 'no-store' } });
   } catch {
-    if (cachedPayload) {
-      return NextResponse.json({ ...cachedPayload, staleFallback: true, isLiveTelemetry: false, alerts: [], validationDeltas: [] });
-    }
+    return unavailableResponse();
+  }
+}
+
+function unavailableResponse() {
     return NextResponse.json({
       success: false, isLiveTelemetry: false, rateLimitedFallback: true,
       groundStations: [], regionalUnits: [], validationDeltas: [], alerts: [],
       meta: { updatedAt: null, provider: 'Upstream data unavailable; no current AQI can be reported',
         totalRegionalUnits: 0, totalGroundStations: 0, avgNaqi: null, avgUsAqi: null, unhealthyCount: null }
-    }, { status: 503 });
-  }
+    }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
 }
