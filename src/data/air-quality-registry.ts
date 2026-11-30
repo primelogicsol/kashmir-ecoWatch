@@ -135,7 +135,7 @@ export interface ValidationDelta {
   biasPercent: number; // ((Model - Ground) / Ground) * 100
   groundAqi: number;
   modelAqi: number;
-  inversionFactor: 'Severe Trapping' | 'Moderate Stagnation' | 'Normal Dispersion';
+  inversionFactor: 'Severe Trapping' | 'Moderate Stagnation' | 'Normal Dispersion' | 'Not established from concentration difference alone';
   scientificNote: string;
 }
 
