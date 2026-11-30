@@ -18,11 +18,6 @@ import {
   airQualityRegistry,
   AirQualityLiveRecord,
   AqiStandard,
-  calculateIndianNAQI,
-  calculateUsAqi,
-  getAqiCategory,
-  getAqiVariant,
-  getInitialAirQualitySnapshot,
 } from '@/data/air-quality-registry';
 import { useGlobalFilter } from '@/context/GlobalFilterContext';
 import { ModuleScopeRow, DEFAULT_SCOPE_PILL_MAP } from '@/components/common/ModuleScopeRow';
@@ -272,237 +267,31 @@ function AirQualityRow({
 
 let inFlightClientRequest: Promise<{ records: AirQualityPageRecord[]; fromFallback: boolean }> | null = null;
 
-function toPageRecordsFromUnits(units: AirQualityLiveRecord[], markStale = false): AirQualityPageRecord[] {
-  return units.map((u) => {
-    const aqiUs = typeof u.aqi_us === 'number' ? u.aqi_us : calculateUsAqi(u.pm25, u.pm10).aqi;
-    return {
-      ...u,
-      aqi_us: aqiUs,
-      aqi: aqiUs,
-      aqiCategory: u.aqi_usCategory || getAqiCategory(aqiUs),
-      aqiVariant: u.aqi_usVariant || getAqiVariant(aqiUs),
-      isStale: markStale ? true : u.isStale,
-    };
-  });
-}
-
-function getCachedAirQualityRecords(maxAgeMs?: number): { data: AirQualityPageRecord[]; timestamp: number } | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const cached = localStorage.getItem('kew_air_quality_cache_v3');
-    if (!cached) return null;
-    const parsed = JSON.parse(cached);
-    if (!Array.isArray(parsed?.data) || parsed.data.length === 0) return null;
-    const ts = typeof parsed.timestamp === 'number' ? parsed.timestamp : Date.now();
-    if (maxAgeMs != null && Date.now() - ts > maxAgeMs) return null;
-    return { data: parsed.data as AirQualityPageRecord[], timestamp: ts };
-  } catch {
-    return null;
-  }
-}
-
 async function fetchOpenMeteoAirQuality(forceRefresh = false): Promise<{ records: AirQualityPageRecord[]; fromFallback: boolean }> {
-  if (!forceRefresh && inFlightClientRequest) {
-    return inFlightClientRequest;
-  }
-
-  const run = async (): Promise<{ records: AirQualityPageRecord[]; fromFallback: boolean }> => {
-    // 1. Primary path: Next.js server-cached proxy route (/api/environmental-monitoring/air-pollution)
-    //    Combines live AirGradient / BreatheOSS ground sensors + UTC-aligned Open-Meteo current telemetry.
+  if (inFlightClientRequest) return inFlightClientRequest;
+  const run = async () => {
     try {
-      const apiRes = await fetch(
-        forceRefresh
-          ? '/api/environmental-monitoring/air-pollution?refresh=1'
-          : '/api/environmental-monitoring/air-pollution',
-        { cache: 'no-store' }
-      );
-      if (apiRes.ok) {
-        const json = await apiRes.json();
-        if (Array.isArray(json?.regionalUnits) && json.regionalUnits.length > 0) {
-          const isFallback = Boolean(json.rateLimitedFallback);
-          if (isFallback) {
-            const staleCache = getCachedAirQualityRecords();
-            if (staleCache) {
-              return {
-                records: staleCache.data.map((r) => ({ ...r, isStale: true })),
-                fromFallback: true,
-              };
-            }
-          }
-          return {
-            records: toPageRecordsFromUnits(json.regionalUnits as AirQualityLiveRecord[], isFallback),
-            fromFallback: isFallback,
-          };
-        }
+      const response = await fetch('/api/environmental-monitoring/air-pollution' + (forceRefresh ? '?refresh=1' : ''), { cache: 'no-store' });
+      if (!response.ok) return { records: [], fromFallback: true };
+      const json = await response.json();
+      if (json.isLiveTelemetry !== true || json.staleFallback || json.rateLimitedFallback || json.rateLimitedCached || !Array.isArray(json.regionalUnits)) {
+        return { records: [], fromFallback: true };
       }
+      const now = Date.now();
+      const units = (json.regionalUnits as AirQualityLiveRecord[]).filter(u => {
+        const time = Date.parse(u.apiTimestamp);
+        return !u.isStale && Number.isFinite(time) && time <= now + 300000 && now - time <= 7200000 &&
+          [u.pm25,u.pm10,u.no2,u.so2,u.co,u.o3,u.naqi,u.aqi_us].every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+      });
+      const records: AirQualityPageRecord[] = units.map(u => ({ ...u, aqi: u.aqi_us, aqiCategory: u.aqi_usCategory, aqiVariant: u.aqi_usVariant }));
+      return { records, fromFallback: records.length === 0 };
     } catch {
-      // Proceed silently to direct/cached fallback without triggering Next.js error overlay
+      return { records: [], fromFallback: true };
     }
-
-    // 2. Secondary path: Direct Open-Meteo current + GMT request (zero timezone skew)
-    try {
-      const lats = airQualityRegistry.map(s => s.lat).join(',');
-      const lngs = airQualityRegistry.map(s => s.lng).join(',');
-      const url = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lats}&longitude=${lngs}&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi,european_aqi&hourly=us_aqi&timezone=GMT&forecast_days=1&past_days=1`;
-      const res = await fetch(url);
-
-      if (res.ok) {
-        const raw = await res.json();
-        const results = Array.isArray(raw) ? raw : [raw];
-        const now = new Date();
-
-        const liveRecords: AirQualityPageRecord[] = airQualityRegistry.map((station, i) => {
-          const data = results[i];
-          const cur = data?.current;
-          const hourly = data?.hourly;
-          if (!cur && !hourly) {
-            return makeDeficientRecord(station, now);
-          }
-
-          const times: string[] = hourly?.time || [];
-          let latestIdx = -1;
-          let prevIdx = -1;
-          for (let j = times.length - 1; j >= 0; j--) {
-            const rawTs = times[j];
-            const t = new Date(rawTs.endsWith('Z') ? rawTs : `${rawTs}Z`);
-            if (t <= now && hourly?.us_aqi?.[j] != null) {
-              if (latestIdx === -1) {
-                latestIdx = j;
-              } else if (prevIdx === -1) {
-                prevIdx = j;
-                break;
-              }
-            }
-          }
-
-          if (!cur && latestIdx === -1) {
-            return makeDeficientRecord(station, now);
-          }
-
-          const pm25 = cur?.pm2_5 ?? 0;
-          const pm10 = cur?.pm10 ?? 0;
-          const no2  = cur?.nitrogen_dioxide ?? 0;
-          const so2  = cur?.sulphur_dioxide ?? 0;
-          const co   = cur?.carbon_monoxide ?? 0;
-          const o3   = cur?.ozone ?? 0;
-          const aqiUs = Math.round(cur?.us_aqi ?? (latestIdx !== -1 ? hourly?.us_aqi?.[latestIdx] : null) ?? calculateUsAqi(pm25, pm10).aqi);
-          const aqiEu = cur?.european_aqi ?? 0;
-          const naqiCalc = calculateIndianNAQI({ pm25, pm10, no2, so2, co, o3 });
-
-          let trend: 'Stable' | 'Rising' | 'Falling' = 'Stable';
-          if (prevIdx !== -1) {
-            const prevAqi = hourly?.us_aqi?.[prevIdx] ?? aqiUs;
-            const diff = aqiUs - prevAqi;
-            if (diff > 5) trend = 'Rising';
-            else if (diff < -5) trend = 'Falling';
-          }
-
-          const rawApiTime = cur?.time || (latestIdx !== -1 ? times[latestIdx] : '');
-          const apiDate = rawApiTime
-            ? new Date(rawApiTime.endsWith('Z') ? rawApiTime : `${rawApiTime}Z`)
-            : now;
-          const diffMs = Math.max(0, now.getTime() - apiDate.getTime());
-          const isStale = diffMs > 2 * 60 * 60 * 1000;
-
-          const diffMins = Math.floor(diffMs / 60000);
-          let lastUpdated = 'Live (Just now)';
-          if (diffMins >= 60) {
-            lastUpdated = `${Math.floor(diffMins / 60)}h ago`;
-          } else if (diffMins > 1) {
-            lastUpdated = `Live (${diffMins}m ago)`;
-          }
-
-          return {
-            ...station,
-            pm25, pm10, no2, so2, co, o3,
-            naqi: naqiCalc.aqi,
-            naqiCategory: naqiCalc.category,
-            naqiVariant: naqiCalc.variant,
-            aqi_us: aqiUs,
-            aqi_usCategory: getAqiCategory(aqiUs),
-            aqi_usVariant: getAqiVariant(aqiUs),
-            displayAqi: aqiUs,
-            displayCategory: getAqiCategory(aqiUs),
-            displayVariant: getAqiVariant(aqiUs),
-            aqi_eu: aqiEu,
-            aqi: aqiUs,
-            aqiCategory: getAqiCategory(aqiUs),
-            aqiVariant: getAqiVariant(aqiUs),
-            dominantPollutant: naqiCalc.dominantPollutant,
-            trend,
-            lastUpdated,
-            apiTimestamp: apiDate.toISOString(),
-            isStale,
-            modelRunTime: 'ECMWF / Copernicus CAMS Current UTC Cycle',
-          };
-        });
-
-        return { records: liveRecords, fromFallback: false };
-      }
-    } catch {
-      // Rate-limited (429) or offline — fall through cleanly without console.error
-    }
-
-    // 3. Graceful fallback: Stale localStorage cache -> District-calibrated CAMS baseline snapshot
-    const staleCache = getCachedAirQualityRecords();
-    if (staleCache) {
-      return {
-        records: staleCache.data.map((r) => ({ ...r, isStale: true })),
-        fromFallback: true,
-      };
-    }
-
-    const snapshot = getInitialAirQualitySnapshot();
-    return {
-      records: toPageRecordsFromUnits(snapshot.regionalUnits, false),
-      fromFallback: true,
-    };
   };
-
-  const p = run().finally(() => {
-    if (inFlightClientRequest === p) {
-      inFlightClientRequest = null;
-    }
-  });
-  if (!forceRefresh) {
-    inFlightClientRequest = p;
-  }
+  const p = run().finally(() => { if (inFlightClientRequest === p) inFlightClientRequest = null; });
+  inFlightClientRequest = p;
   return p;
-}
-
-function makeDeficientRecord(station: typeof airQualityRegistry[0], now: Date): AirQualityPageRecord {
-  const pm25 = 18.4;
-  const pm10 = 28.6;
-  const no2 = 8.2;
-  const so2 = 3.1;
-  const co = 320;
-  const o3 = 24.5;
-  const naqiCalc = calculateIndianNAQI({ pm25, pm10, no2, so2, co, o3 });
-  const usCalc = calculateUsAqi(pm25, pm10);
-  return {
-    ...station,
-    pm25, pm10, no2, so2, co, o3,
-    naqi: naqiCalc.aqi,
-    naqiCategory: naqiCalc.category,
-    naqiVariant: naqiCalc.variant,
-    aqi_us: usCalc.aqi,
-    aqi_usCategory: usCalc.category,
-    aqi_usVariant: usCalc.variant,
-    displayAqi: usCalc.aqi,
-    displayCategory: usCalc.category,
-    displayVariant: usCalc.variant,
-    aqi_eu: 38,
-    aqi: usCalc.aqi,
-    aqiCategory: usCalc.category,
-    aqiVariant: usCalc.variant,
-    dominantPollutant: 'PM2.5',
-    trend: 'Stable',
-    lastUpdated: 'Just now',
-    apiTimestamp: now.toISOString(),
-    isStale: false,
-    modelRunTime: '00:00 / 12:00 UTC Synoptic Cycle',
-    verification_status: station.verification_status,
-  };
 }
 
 // ─── Main Page ──────────────────────────────────────────────────────────────
@@ -517,6 +306,7 @@ export default function AirPollutionPage() {
   const [liveData, setLiveData] = useState<AirQualityPageRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [feedUnavailable, setFeedUnavailable] = useState(false);
   const [fetchTimestamp, setFetchTimestamp] = useState<Date | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 9;
@@ -528,15 +318,8 @@ export default function AirPollutionPage() {
     try {
       const { records, fromFallback } = await fetchOpenMeteoAirQuality(isRefresh);
       setLiveData(records);
-      setFetchTimestamp(new Date());
-      if (!fromFallback) {
-        try {
-          localStorage.setItem('kew_air_quality_cache_v3', JSON.stringify({
-            timestamp: Date.now(),
-            data: records,
-          }));
-        } catch {}
-      }
+      setFeedUnavailable(fromFallback);
+      setFetchTimestamp(fromFallback ? null : new Date());
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -544,14 +327,9 @@ export default function AirPollutionPage() {
   }, []);
 
   React.useEffect(() => {
-    const freshCache = getCachedAirQualityRecords(5 * 60 * 1000);
-    if (freshCache) {
-      setLiveData(freshCache.data);
-      setFetchTimestamp(new Date(freshCache.timestamp));
-      setLoading(false);
-      return;
-    }
-    doFetch();
+    void doFetch();
+    const timer = window.setInterval(() => { void doFetch(true); }, 5 * 60 * 1000);
+    return () => window.clearInterval(timer);
   }, [doFetch]);
 
   // ─── Computed KPI metrics ──────────────────────────────────────────────────
@@ -563,10 +341,12 @@ export default function AirPollutionPage() {
     (d.verification_status as string) === 'Official Station Verified'
   ).length;
   const sensorCount = liveData.filter(d =>
+    d.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases' ||
     d.verification_status === 'Calibrated Ground Sensor' ||
     (d.verification_status as string) === 'Public Sensor Verified'
   ).length;
   const modelledCount = liveData.filter(d =>
+    d.verification_status.startsWith('Gridded Atmospheric Model') ||
     d.verification_status.includes('Satellite-Modelled') ||
     d.verification_status === 'Regional Model Grid'
   ).length;
@@ -580,7 +360,7 @@ export default function AirPollutionPage() {
 
   // Overall trend
   const overallTrend = useMemo(() => {
-    if (liveData.length === 0) return 'Stable';
+    if (liveData.length === 0) return 'Unknown';
     const rising = liveData.filter(d => d.trend === 'Rising').length;
     const falling = liveData.filter(d => d.trend === 'Falling').length;
     if (rising > falling + 3) return 'Rising';
@@ -673,14 +453,17 @@ export default function AirPollutionPage() {
         overlayClassName="bg-gradient-to-b from-[#060E1A]/85 via-[#0a1628]/65 to-[#060E1A]/85"
       />
 
+      {feedUnavailable && !loading && <div role="alert" className="container mx-auto px-6 py-4 text-amber-300">Current air-quality data unavailable. No synthetic or historical values are shown as current. This is not evidence of clean air.</div>}
+      {!loading && !feedUnavailable && liveData.length < totalStations && <div role="status" className="container mx-auto px-6 py-3 text-amber-300">Partial coverage: {totalStations - liveData.length} units have unavailable or invalid data.</div>}
+      <div className="container mx-auto px-6 py-3 text-xs text-slate-400">Non-regulatory screening: instantaneous community/model concentrations mapped to AQI breakpoints, not regulatory 24-hour or 8-hour averages. CAMS Global native grid approximately 45 km; local peaks can be missed.</div>
       <ModuleKpiStrip kpis={[
         { label: 'Total Units',        value: totalStations,                      icon: 'MapPin'        },
         { label: 'Official Stations',  value: officialCount,                      icon: 'Shield',       color: 'text-emerald-400' },
-        { label: 'Ground Sensors',     value: loading ? '...' : sensorCount,      icon: 'Activity',     color: 'text-cyan-400' },
-        { label: aqiStandard === 'NAQI' ? 'Avg NAQI' : 'Avg US AQI', value: loading ? '...' : avgAqi, icon: 'Wind', color: 'text-amber-400' },
-        { label: 'Unhealthy Zones',    value: loading ? '...' : unhealthyCount,   icon: 'AlertTriangle',color: 'text-red-400' },
-        { label: 'Rising Trend',       value: loading ? '...' : risingCount,      icon: 'TrendingUp',   color: 'text-orange-400' },
-        { label: 'Satellite Models',   value: loading ? '...' : modelledCount,    icon: 'Cloud',        color: 'text-blue-400' },
+        { label: 'Ground Sensors',     value: loading ? '...' : liveData.length ? sensorCount : 'N/A',      icon: 'Activity',     color: 'text-cyan-400' },
+        { label: aqiStandard === 'NAQI' ? 'Avg NAQI' : 'Avg US AQI', value: loading ? '...' : liveData.length ? avgAqi : 'N/A', icon: 'Wind', color: 'text-amber-400' },
+        { label: 'Unhealthy Zones',    value: loading ? '...' : liveData.length ? unhealthyCount : 'N/A',   icon: 'AlertTriangle',color: 'text-red-400' },
+        { label: 'Rising Trend',       value: loading ? '...' : liveData.length ? risingCount : 'N/A',      icon: 'TrendingUp',   color: 'text-orange-400' },
+        { label: 'Satellite Models',   value: loading ? '...' : liveData.length ? modelledCount : 'N/A',    icon: 'Cloud',        color: 'text-blue-400' },
         { label: 'Last Fetch',         value: loading ? '...' : fetchTimeLabel,   icon: 'Clock',        color: 'text-cyan-400' },
       ]} iconColor="text-emerald-500" />
 
@@ -696,7 +479,7 @@ export default function AirPollutionPage() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">AirGradient / BreatheOSS Ground Network + Copernicus CAMS &amp; Open-Meteo</span>
-                  <Badge variant="success" size="sm" className="text-[9px]">Live Hybrid Telemetry</Badge>
+                  <Badge variant={feedUnavailable ? "warning" : "default"} size="sm" className="text-[9px]">{feedUnavailable ? 'Data unavailable' : loading ? 'Connecting' : `${liveData.length}/${totalStations} units available`}</Badge>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Physical street-level optical sensors (Jammu, Srinagar, Ladakh &amp; district nodes) fused with UTC-synced CAMS atmospheric reanalysis across 44 regional units.
@@ -715,7 +498,7 @@ export default function AirPollutionPage() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  US AQI (IQAir)
+                  US PM screening index
                 </button>
                 <button
                   type="button"
@@ -726,7 +509,7 @@ export default function AirPollutionPage() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  India NAQI (CPCB)
+                  India screening index
                 </button>
               </div>
               <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center gap-1.5">
@@ -790,10 +573,10 @@ export default function AirPollutionPage() {
             <div>
               <h2 className="text-2xl font-bold text-white flex items-center gap-3">
                 <Zap className="w-6 h-6 text-emerald-400" />
-                44-Unit Live Air Quality Registry
+                44-Unit Air Quality Screening Registry
               </h2>
               <p className="text-slate-400 text-sm mt-1">
-                Live AirGradient / BreatheOSS Ground Sensors + UTC-Synced Open-Meteo API ({aqiStandard === 'NAQI' ? 'India NAQI' : 'US AQI'})
+                Community optical sensors + CAMS Global model estimates ({aqiStandard === 'NAQI' ? 'India NAQI' : 'US AQI'})
                 {fetchTimestamp && (
                   <span className="ml-2 text-[10px] text-slate-500 font-mono border border-white/10 px-2 py-0.5 rounded">
                     Fetched {fetchTimeLabel}
@@ -826,7 +609,7 @@ export default function AirPollutionPage() {
                 <div className="text-center py-20 bg-white/5 border border-white/10 rounded-xl">
                   <Wind className="w-8 h-8 text-slate-500 mx-auto mb-3" />
                   <div className="text-white font-medium mb-1">No data found</div>
-                  <div className="text-sm text-slate-400">Try adjusting your filters</div>
+                  <div className="text-sm text-slate-400">{feedUnavailable ? 'Upstream data unavailable. Please retry later.' : 'Try adjusting your filters'}</div>
                 </div>
               ) : viewMode === 'grid' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
