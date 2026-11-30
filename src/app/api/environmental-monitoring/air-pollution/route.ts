@@ -10,10 +10,12 @@ import {
   ValidationDelta,
   calculateIndianNAQI,
   calculateUsAqi,
+  calculateEpaNowcast,
   getAqiCategory,
   getAqiVariant,
   getInitialAirQualitySnapshot,
 } from '@/data/air-quality-registry';
+import { runAtmosphericFusionEngine, FusionRunOptions, ADFCEOverviewPayload } from '@/lib/atmospheric-fusion';
 
 export const dynamic = 'force-dynamic';
 
@@ -212,6 +214,159 @@ export async function GET(request: Request) {
   const rawForceRefresh = searchParams.get('refresh') === '1';
   const forceRefresh = rawForceRefresh && allowForcedUpstreamRefresh(request, 'air-pollution', 60_000);
 
+  // Check for test / outage simulation parameters
+  const simulation = searchParams.get('simulation') || searchParams.get('scenario');
+  if (simulation) {
+    const simOptions: FusionRunOptions = {};
+    if (simulation === 'sensor_outage') simOptions.forceSensorOutage = true;
+    else if (simulation === 'srinagar_outage') simOptions.forceDistrictOutage = 'Srinagar';
+    else if (simulation === 'cams_outage') simOptions.forceCamsOutage = true;
+    else if (simulation === 'geos_outage') simOptions.forceGeosCfOutage = true;
+    else if (simulation === 'model_disagree') simOptions.forceModelDisagreement = true;
+    else if (simulation === 'total_failure') simOptions.forceTotalSourceFailure = true;
+
+    const adfceSim = await runAtmosphericFusionEngine(simOptions);
+    const isTotalFail = Boolean(simOptions.forceTotalSourceFailure);
+    const simRegionalUnits: AirQualityLiveRecord[] = adfceSim.records.map((r) => {
+      const isDeficient = r.failoverState === 'DATA_UNAVAILABLE' || isTotalFail || r.pollutants.pm25 == null;
+      return {
+        id: r.id,
+        name: r.name,
+        district: r.district,
+        scope: r.scope,
+        country_or_region: r.country_or_region,
+        lat: r.lat,
+        lng: r.lng,
+        verification_status:
+          r.failoverState === 'GROUND_OBSERVATION_ACTIVE'
+            ? ('Community Optical Sensor (AirGradient) + CAMS Model Gases' as const)
+            : isDeficient
+            ? ('Data Deficient' as const)
+            : ('Satellite-Modelled (CAMS)' as const),
+        data_source: isDeficient ? 'Data Unavailable — Feeds Offline' : r.sources.activeSourcesList.join(' + '),
+        model_resolution: '0.25° (~25 km)',
+        pm25: isDeficient ? null : r.pollutants.pm25,
+        pm10: isDeficient ? null : r.pollutants.pm10,
+        no2: isDeficient ? null : r.pollutants.no2,
+        so2: isDeficient ? null : r.pollutants.so2,
+        co: isDeficient ? null : r.pollutants.co,
+        o3: isDeficient ? null : r.pollutants.o3,
+        naqi: isDeficient ? null : r.naqi,
+        naqiCategory: isDeficient ? 'Data Deficient' : r.naqiCategory,
+        naqiVariant: isDeficient ? ('secondary' as const) : r.naqiVariant,
+        aqi_us: isDeficient ? null : r.aqi_us,
+        aqi_usCategory: isDeficient ? 'Data Deficient' : r.aqi_usCategory,
+        aqi_usVariant: isDeficient ? ('secondary' as const) : r.aqi_usVariant,
+        displayAqi: isDeficient ? null : r.aqi_us,
+        displayCategory: isDeficient ? 'Data Deficient' : r.aqi_usCategory,
+        displayVariant: isDeficient ? ('secondary' as const) : r.aqi_usVariant,
+        dominantPollutant: isDeficient ? null : r.dominantPollutant,
+        trend: isDeficient ? null : ('Stable' as const),
+        lastUpdated: isDeficient ? 'Data Unavailable — Feed Offline' : r.observationStatus === 'MEASURED' ? 'Live (Ground Sensor)' : `ADFCE ${r.confidenceLevel}`,
+        apiTimestamp: r.apiRetrievalTimestamp,
+        isStale: r.isStale || isDeficient,
+        modelRunTime: isDeficient ? 'Data Unavailable' : `ADFCE Operational Hierarchy (${r.confidenceLevel})`,
+        activeSensorCount: isDeficient ? 0 : r.sources.groundSensorCount,
+        sensorNodes: [],
+        groundParticulateAqi: isDeficient ? null : r.sources.groundSensorCount > 0 ? r.aqi_us : null,
+        modelMultiPollutantAqi: isDeficient ? null : r.aqi_us,
+        hybridScreeningAqi: isDeficient ? null : r.aqi_us,
+        regulatoryAqi: null,
+        nowcastPm25: null,
+        humidity: null,
+        humidityWarning: false,
+        humidityAdvisory: null,
+        methodologyLabel: isDeficient ? 'Data Deficient' : 'ADFCE Operational Simulation',
+        isDataDeficient: isDeficient,
+        isExtrapolated: false,
+      };
+    });
+
+    const groundStations = groundStationsRegistry.map((g) => {
+      // Isolating sensor outage: ONLY Srinagar is offline when forceSensorOutage or forceDistrictOutage='Srinagar'
+      const isOffline = isTotalFail || (Boolean(simOptions.forceSensorOutage) && g.district === 'Srinagar') || (simOptions.forceDistrictOutage === 'Srinagar' && g.district === 'Srinagar');
+      return {
+        ...g,
+        station_type: (isOffline ? 'Data Deficient' : 'Community Optical Sensor (AirGradient) + CAMS Model Gases') as any,
+        is_ground_truth: false,
+        pm25: isOffline ? null : 25,
+        pm10: isOffline ? null : 40,
+        no2: isOffline ? null : 15,
+        so2: isOffline ? null : 5,
+        co: isOffline ? null : 350,
+        o3: isOffline ? null : 35,
+        naqi: isOffline ? null : 75,
+        naqiCategory: isOffline ? 'Data Deficient' : 'Satisfactory',
+        naqiVariant: (isOffline ? 'secondary' : 'success') as any,
+        aqi_us: isOffline ? null : 78,
+        aqi_usCategory: isOffline ? 'Data Deficient' : 'Moderate',
+        aqi_usVariant: (isOffline ? 'secondary' : 'warning') as any,
+        displayAqi: isOffline ? null : 78,
+        displayCategory: isOffline ? 'Data Deficient' : 'Moderate',
+        displayVariant: (isOffline ? 'secondary' : 'warning') as any,
+        dominantPollutant: isOffline ? null : 'PM2.5',
+        trend: isOffline ? null : ('Stable' as const),
+        observationTimestamp: new Date().toISOString(),
+        lastUpdated: isOffline ? 'Data Unavailable — Station Telemetry Offline' : 'Simulation State',
+        apiTimestamp: new Date().toISOString(),
+        isStale: isOffline,
+        status: (isOffline ? 'OFFLINE' : 'ONLINE') as 'OFFLINE' | 'ONLINE',
+        activeSensorCount: isOffline ? 0 : 1,
+        sensorNodes: [],
+        groundParticulateAqi: isOffline ? null : 78,
+        modelMultiPollutantAqi: isOffline ? null : 78,
+        hybridScreeningAqi: isOffline ? null : 78,
+        regulatoryAqi: null,
+        nowcastPm25: null,
+        humidity: null,
+        humidityWarning: false,
+        humidityAdvisory: null,
+        methodologyLabel: isOffline ? 'Data Deficient' : 'ADFCE Simulation',
+        isDataDeficient: isOffline,
+        isExtrapolated: false,
+      };
+    });
+
+    const validUnitsUs = simRegionalUnits.filter((u): u is typeof u & { aqi_us: number } => typeof u.aqi_us === 'number' && !isNaN(u.aqi_us));
+    const avgSimUsAqi = validUnitsUs.length > 0
+      ? Math.round(validUnitsUs.reduce((acc, curr) => acc + curr.aqi_us, 0) / validUnitsUs.length)
+      : null;
+
+    const validUnitsNaqi = simRegionalUnits.filter((u): u is typeof u & { naqi: number } => typeof u.naqi === 'number' && !isNaN(u.naqi));
+    const avgSimNaqi = validUnitsNaqi.length > 0
+      ? Math.round(validUnitsNaqi.reduce((acc, curr) => acc + curr.naqi, 0) / validUnitsNaqi.length)
+      : null;
+
+    const unhealthyCount = validUnitsUs.filter((u) => u.aqi_us > 100).length;
+
+    return NextResponse.json({
+      success: true,
+      simulation: true,
+      activeScenario: adfceSim.activeScenario,
+      kewOwnedPhysicalSensors: KEW_OWNED_PHYSICAL_SENSORS_COUNT,
+      directCpcbCaaqmsApisCount: 0,
+      groundStations,
+      regionalUnits: simRegionalUnits,
+      validationDeltas: [],
+      alerts: [],
+      adfce: adfceSim,
+      meta: {
+        kewOwnedPhysicalSensors: KEW_OWNED_PHYSICAL_SENSORS_COUNT,
+        directCpcbCaaqmsApisCount: 0,
+        totalGroundStations: 5,
+        groundSensorDistricts: isTotalFail ? 0 : groundStations.filter((g) => g.status === 'ONLINE').length,
+        totalRegionalUnits: simRegionalUnits.length,
+        avgNaqi: avgSimNaqi,
+        avgUsAqi: avgSimUsAqi,
+        unhealthyCount,
+        provider: 'Community Optical Sensors (AirGradient / BreatheOSS, Non-Regulatory) + ECMWF CAMS 0.25° (~25 km) Gridded Model (via Open-Meteo)',
+        modelResolution: '0.25° (~25 km) ECMWF CAMS Atmospheric Model + Street-Level Optical PM2.5',
+        aqiMethodologyDisclosure: 'ADFCE Operational Hierarchy Validation Testbed',
+        updatedAt: adfceSim.timestamp,
+      },
+    });
+  }
+
   if (!forceRefresh && cachedPayload && nowMs - cachedAt < CACHE_TTL_MS) {
     return NextResponse.json(cachedPayload);
   }
@@ -320,16 +475,49 @@ export async function GET(request: Request) {
             const co = typeof coRaw === 'number' ? Math.round(coRaw < 25 ? coRaw * 1145 : coRaw) : omCo;
             const o3 = omO3;
 
-            const calcNaqi = calculateIndianNAQI({ pm25, pm10, no2, so2, co, o3 });
-            const naqi = typeof breatheZone.aqi === 'number' ? Math.round(breatheZone.aqi) : calcNaqi.aqi;
-            const naqiMeta = naqiCategoryAndVariant(naqi);
+            // Extract hourly PM2.5 history for EPA NowCast calculation preserving hour lag positions
+            const hist = breatheZone.history || [];
+            const hourlyPm25Reverse: (number | null)[] = [];
+            for (let lag = 0; lag < 12; lag++) {
+              const itemIndex = hist.length - 1 - lag;
+              if (itemIndex >= 0 && typeof hist[itemIndex]?.pm2_5 === 'number' && !isNaN(hist[itemIndex].pm2_5!)) {
+                hourlyPm25Reverse.push(hist[itemIndex].pm2_5!);
+              } else {
+                hourlyPm25Reverse.push(null);
+              }
+            }
+            const nowcastResult = calculateEpaNowcast(hourlyPm25Reverse);
+            const effectivePm25 = nowcastResult.valid && nowcastResult.nowcastConc != null ? nowcastResult.nowcastConc : pm25;
 
-            const calcUs = calculateUsAqi(pm25, pm10);
-            const aqiUs = typeof breatheZone.us_aqi === 'number' ? Math.round(breatheZone.us_aqi) : calcUs.aqi;
+            // Humidity check & hygroscopic particle growth advisory
+            const humidityVal =
+              typeof breatheZone.averages_24h?.humidity === 'number'
+                ? breatheZone.averages_24h.humidity
+                : hist.length > 0 && typeof hist[hist.length - 1]?.humidity === 'number'
+                ? hist[hist.length - 1].humidity!
+                : null;
+            const humidityWarning = humidityVal != null && humidityVal >= 75;
+            const humidityAdvisory = humidityWarning
+              ? `Elevated ambient humidity (${humidityVal}%). Optical nephelometers may experience particulate mass amplification due to hygroscopic aerosol growth.`
+              : null;
+
+            // Compute unified multi-pollutant Indian NAQI combining ground PM and CAMS gases
+            // Do NOT overwrite calcNaqi with breatheZone.aqi: preserve CAMS gaseous contributions
+            const calcNaqi = calculateIndianNAQI({ pm25: effectivePm25, pm10, no2, so2, co, o3 });
+            const naqi = calcNaqi.aqi;
+            const naqiMeta = naqiCategoryAndVariant(naqi ?? 0);
+
+            // Compute unified US AQI using revised EPA 2024 breakpoints
+            const calcUs = calculateUsAqi(effectivePm25, pm10);
+            const aqiUs = calcUs.aqi;
+
+            // Separate Index Metrics per Remediation Directive
+            const groundParticulateAqi = calcUs.aqi;
+            const modelAqiUs = modelOnlyByDistrict.get(unit.district)?.aqi_us ?? omUsCalc.aqi;
+            const hybridScreeningAqi = calcUs.aqi;
 
             // Compute trend from BreatheOSS sensor history
             let trend: 'Stable' | 'Rising' | 'Falling' = 'Stable';
-            const hist = breatheZone.history || [];
             if (hist.length >= 2) {
               const latestH = hist[hist.length - 1];
               const prevH = hist[hist.length - 2];
@@ -340,17 +528,6 @@ export async function GET(request: Request) {
 
             const sensorTsMs = breatheZone.timestamp_unix ? breatheZone.timestamp_unix * 1000 : currentNowMs;
             const age = formatRelativeAge(sensorTsMs, currentNowMs);
-
-            const dominantMap: Record<string, string> = {
-              pm2_5: 'PM2.5',
-              pm10: 'PM10',
-              no2: 'NO₂',
-              so2: 'SO₂',
-              co: 'CO',
-              o3: 'O₃',
-            };
-            const dominant =
-              (breatheZone.main_pollutant && dominantMap[breatheZone.main_pollutant]) || calcNaqi.dominantPollutant;
 
             return {
               ...unit,
@@ -366,22 +543,36 @@ export async function GET(request: Request) {
               co,
               o3,
               naqi,
-              naqiCategory: naqiMeta.category,
-              naqiVariant: naqiMeta.variant,
+              naqiCategory: naqi != null ? naqiMeta.category : 'Data Deficient',
+              naqiVariant: naqi != null ? naqiMeta.variant : 'secondary',
               aqi_us: aqiUs,
               aqi_usCategory: getAqiCategory(aqiUs),
               aqi_usVariant: getAqiVariant(aqiUs),
               displayAqi: aqiUs,
               displayCategory: getAqiCategory(aqiUs),
               displayVariant: getAqiVariant(aqiUs),
-              dominantPollutant: dominant,
+              dominantPollutant: calcNaqi.dominantPollutant,
               trend,
               lastUpdated: age.label,
               apiTimestamp: new Date(sensorTsMs).toISOString(),
               isStale: age.isStale,
-              modelRunTime: 'Community Optical PM2.5 (Non-Regulatory) + 11 km CAMS Gases',
+              modelRunTime: 'Community Optical PM2.5 (Non-Regulatory) + 0.25° (~25 km) CAMS Gases',
               activeSensorCount: sensorNodes.length || 1,
               sensorNodes,
+              // Scientific Safeguards & Separation of Index Outputs
+              groundParticulateAqi,
+              modelMultiPollutantAqi: modelAqiUs,
+              hybridScreeningAqi,
+              regulatoryAqi: null,
+              nowcastPm25: nowcastResult.valid ? nowcastResult.nowcastConc : null,
+              humidity: humidityVal,
+              humidityWarning,
+              humidityAdvisory,
+              methodologyLabel: nowcastResult.valid
+                ? 'EPA NowCast Hybrid (Screening) — Revised EPA 2024'
+                : 'Instantaneous Optical Hybrid (Screening) — Revised EPA 2024',
+              isDataDeficient: false,
+              isExtrapolated: calcUs.isExtrapolated,
             };
           }
 
@@ -403,7 +594,8 @@ export async function GET(request: Request) {
 
           return {
             ...unit,
-            verification_status: 'Gridded Atmospheric Model (ECMWF CAMS 11 km)',
+            verification_status: 'Gridded Atmospheric Model (ECMWF CAMS 0.25° ~25 km)' as any,
+            model_resolution: '0.25° (~25 km)',
             pm25: omPm25,
             pm10: omPm10,
             no2: omNo2,
@@ -424,7 +616,19 @@ export async function GET(request: Request) {
             lastUpdated: `Model Cycle (${age.label.replace(/^Live\s*\((.*)\)$/, '$1')})`,
             apiTimestamp: omTimeDate.toISOString(),
             isStale: age.isStale,
-            modelRunTime: 'ECMWF CAMS 11 km Gridded Model Cycle (No Ground Sensor)',
+            modelRunTime: 'ECMWF CAMS 0.25° (~25 km) Gridded Model Cycle (No Ground Sensor)',
+            // Scientific Safeguards & Separation of Index Outputs
+            groundParticulateAqi: null, // Strictly null: no physical sensor exists in this grid
+            modelMultiPollutantAqi: omUsCalc.aqi,
+            hybridScreeningAqi: omUsCalc.aqi,
+            regulatoryAqi: null,
+            nowcastPm25: null,
+            humidity: null,
+            humidityWarning: false,
+            humidityAdvisory: null,
+            methodologyLabel: 'ECMWF CAMS 0.25° (~25 km) Gridded Model',
+            isDataDeficient: false,
+            isExtrapolated: omUsCalc.isExtrapolated,
           };
         });
 
@@ -466,6 +670,17 @@ export async function GET(request: Request) {
             status: matchingUnit.isStale ? 'MAINTENANCE' : 'ONLINE',
             activeSensorCount: hasCommunityOptical ? matchingUnit.activeSensorCount : 0,
             sensorNodes: hasCommunityOptical ? matchingUnit.sensorNodes : [],
+            groundParticulateAqi: matchingUnit.groundParticulateAqi,
+            modelMultiPollutantAqi: matchingUnit.modelMultiPollutantAqi,
+            hybridScreeningAqi: matchingUnit.hybridScreeningAqi,
+            regulatoryAqi: null,
+            nowcastPm25: matchingUnit.nowcastPm25,
+            humidity: matchingUnit.humidity,
+            humidityWarning: matchingUnit.humidityWarning,
+            humidityAdvisory: matchingUnit.humidityAdvisory,
+            methodologyLabel: matchingUnit.methodologyLabel,
+            isDataDeficient: matchingUnit.isDataDeficient,
+            isExtrapolated: matchingUnit.isExtrapolated,
           };
         });
 
@@ -505,11 +720,12 @@ export async function GET(request: Request) {
         // ── 4. Detect Active Air Hazard Screening Advisories
         const alerts: AirHazardAlert[] = [];
         regionalUnits.forEach((r) => {
+          if (r.aqi_us == null || r.pm25 == null) return;
           const isCommunitySensor =
             r.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases';
-          if (r.aqi_us > 150 || r.naqi > 150 || r.pm25 > 60) {
+          if (r.aqi_us > 150 || (r.naqi != null && r.naqi > 150) || r.pm25 > 60) {
             const severity: 'moderate' | 'high' | 'critical' =
-              r.aqi_us > 200 || r.naqi > 250 ? 'critical' : r.aqi_us > 150 || r.naqi > 150 ? 'high' : 'moderate';
+              r.aqi_us > 200 || (r.naqi != null && r.naqi > 250) ? 'critical' : r.aqi_us > 150 || (r.naqi != null && r.naqi > 150) ? 'high' : 'moderate';
             alerts.push({
               id: `alert-${isCommunitySensor ? 'community' : 'cams'}-${r.id}`,
               stationName: r.name,
@@ -517,14 +733,14 @@ export async function GET(request: Request) {
               scope: r.scope,
               type: isCommunitySensor
                 ? 'Community Optical Sensor + CAMS Gases'
-                : 'Gridded Atmospheric Model (ECMWF CAMS 11 km)',
-              naqi: r.naqi,
+                : 'Gridded Atmospheric Model (ECMWF CAMS 0.25° ~25 km)',
+              naqi: r.naqi ?? 0,
               naqiCategory: r.naqiCategory,
               aqi_us: r.aqi_us,
               pm25: r.pm25,
-              dominantPollutant: r.dominantPollutant,
+              dominantPollutant: r.dominantPollutant ?? 'N/A',
               severity,
-              headline: `${isCommunitySensor ? 'Community Optical Screening Advisory' : 'ECMWF CAMS 11 km Model Advisory'}: Instantaneous US AQI ${r.aqi_us} (NAQI ${r.naqi}) in ${r.district}`,
+              headline: `${isCommunitySensor ? 'Community Optical Screening Advisory' : 'ECMWF CAMS 0.25° Model Advisory'}: Instantaneous US AQI ${r.aqi_us} (NAQI ${r.naqi ?? 'N/A'}) in ${r.district}`,
               recommendation:
                 r.aqi_us > 200
                   ? 'Avoid prolonged outdoor exertion. Sensitive groups and children should wear N95 filtration masks.'
@@ -533,14 +749,24 @@ export async function GET(request: Request) {
           }
         });
 
-        alerts.sort((a, b) => b.aqi_us - a.aqi_us);
+        alerts.sort((a, b) => (b.aqi_us ?? 0) - (a.aqi_us ?? 0));
 
-        const avgNaqi = Math.round(regionalUnits.reduce((acc, curr) => acc + curr.naqi, 0) / regionalUnits.length);
-        const avgUsAqi = Math.round(regionalUnits.reduce((acc, curr) => acc + curr.aqi_us, 0) / regionalUnits.length);
-        const unhealthyCount = regionalUnits.filter((d) => d.aqi_us > 100).length;
+        const unitsWithUs = regionalUnits.filter((u): u is typeof u & { aqi_us: number } => typeof u.aqi_us === 'number' && !isNaN(u.aqi_us));
+        const avgUsAqi = unitsWithUs.length > 0
+          ? Math.round(unitsWithUs.reduce((acc, curr) => acc + curr.aqi_us, 0) / unitsWithUs.length)
+          : null;
+
+        const unitsWithNaqi = regionalUnits.filter((u): u is typeof u & { naqi: number } => typeof u.naqi === 'number' && !isNaN(u.naqi));
+        const avgNaqi = unitsWithNaqi.length > 0
+          ? Math.round(unitsWithNaqi.reduce((acc, curr) => acc + curr.naqi, 0) / unitsWithNaqi.length)
+          : null;
+
+        const unhealthyCount = unitsWithUs.filter((d) => d.aqi_us > 100).length;
         const groundSensorDistricts = regionalUnits.filter(
           (d) => d.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases'
         ).length;
+
+        const adfce = await runAtmosphericFusionEngine().catch(() => null);
 
         const payload: Record<string, unknown> = {
           success: true,
@@ -550,6 +776,7 @@ export async function GET(request: Request) {
           regionalUnits,
           validationDeltas,
           alerts,
+          adfce,
           meta: {
             kewOwnedPhysicalSensors: KEW_OWNED_PHYSICAL_SENSORS_COUNT,
             directCpcbCaaqmsApisCount: 0,
@@ -559,9 +786,9 @@ export async function GET(request: Request) {
             avgNaqi,
             avgUsAqi,
             unhealthyCount,
-            provider: 'Community Optical Sensors (AirGradient / BreatheOSS, Non-Regulatory) + ECMWF CAMS 11 km Gridded Model (via Open-Meteo)',
-            modelResolution: 'Non-regulatory community optical PM2.5 (Srinagar/Jammu/Leh) + 0.1° (~11 km) ECMWF CAMS atmospheric model (Muzaffarabad & Gilgit are 100% model grids)',
-            aqiMethodologyDisclosure: 'Instantaneous hourly/optical concentrations evaluated against CPCB NAQI & US EPA AQI breakpoints for screening only; not statutory 24-hour regulatory NAAQS compliance averages.',
+            provider: 'Community Optical Sensors (AirGradient / BreatheOSS, Non-Regulatory) + ECMWF CAMS 0.25° (~25 km) Gridded Model (via Open-Meteo)',
+            modelResolution: 'Non-regulatory community optical PM2.5 (Srinagar/Jammu/Leh) + 0.25° (~25 km) ECMWF CAMS atmospheric model (Muzaffarabad & Gilgit are 100% gridded model cells)',
+            aqiMethodologyDisclosure: 'Instantaneous hourly/optical concentrations evaluated against CPCB NAQI & revised US EPA 2024 AQI breakpoints for screening only; not statutory 24-hour regulatory NAAQS compliance averages.',
             updatedAt: currentNow.toISOString(),
           },
         };
@@ -581,6 +808,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ ...cachedPayload, staleFallback: true });
     }
     const snapshot = getInitialAirQualitySnapshot();
+    const adfceFallback = await runAtmosphericFusionEngine({ forceTotalSourceFailure: true }).catch(() => null);
     return NextResponse.json({
       success: true,
       isLiveTelemetry: false,
@@ -591,6 +819,7 @@ export async function GET(request: Request) {
       regionalUnits: snapshot.regionalUnits,
       validationDeltas: snapshot.validationDeltas,
       alerts: [],
+      adfce: adfceFallback,
       meta: {
         kewOwnedPhysicalSensors: KEW_OWNED_PHYSICAL_SENSORS_COUNT,
         directCpcbCaaqmsApisCount: 0,
@@ -599,8 +828,8 @@ export async function GET(request: Request) {
         avgNaqi: snapshot.avgNaqi,
         avgUsAqi: snapshot.avgUsAqi,
         unhealthyCount: snapshot.unhealthyCount,
-        provider: 'External Feed Temporarily Unavailable — Historical Reference Only',
-        modelResolution: '0.1° (~11 km) Historical Reference Climatology',
+        provider: 'External Feed Temporarily Unavailable — Telemetry Feeds Offline',
+        modelResolution: '0.25° (~25 km) CAMS Model Offline',
         updatedAt: null,
       },
     });
