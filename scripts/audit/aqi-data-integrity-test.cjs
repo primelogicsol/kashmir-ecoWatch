@@ -6,9 +6,9 @@ const ts = require('typescript');
 const source = fs.readFileSync('src/data/air-quality-registry.ts', 'utf8');
 const out = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }, reportDiagnostics: true });
 assert.equal((out.diagnostics || []).filter(d => d.category === ts.DiagnosticCategory.Error).length, 0);
-const exports = {};
-vm.runInNewContext(out.outputText, { exports, module: { exports }, Math, Number, Date, RangeError });
-const calculate = exports.calculateUsAqi;
+const moduleExports = {};
+vm.runInNewContext(out.outputText, { exports: moduleExports, module: { exports: moduleExports }, Math, Number, Date, RangeError });
+const calculate = moduleExports.calculateUsAqi;
 for (const [pm, expected] of [[0,0],[9,50],[9.1,51],[35.4,100],[35.5,101],[55.4,150],[55.5,151],[125.4,200],[125.5,201],[225.4,300],[225.5,301],[325.4,500],[425.4,699]]) {
   assert.equal(calculate(pm, 0).aqi, expected, 'PM2.5 '+pm);
 }
