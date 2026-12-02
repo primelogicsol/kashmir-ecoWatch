@@ -20,6 +20,7 @@ import {
   AqiStandard,
   calculateIndianNAQI,
   calculateUsAqi,
+  formatHeadlineAqi,
   getAqiCategory,
   getAqiVariant,
   getInitialAirQualitySnapshot,
@@ -68,8 +69,11 @@ const VERIFICATION_CHIP: Record<string, string> = {
   'Official CAAQMS Station':   'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
   'Official Station Verified': 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
   'Government EPA Station':    'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
+  'Community Optical Sensor (AirGradient) + CAMS Model Gases': 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
   'Calibrated Ground Sensor':  'text-cyan-400    bg-cyan-500/10    border-cyan-500/30',
   'Public Sensor Verified':    'text-cyan-400    bg-cyan-500/10    border-cyan-500/30',
+  'Gridded Atmospheric Model (ECMWF CAMS 0.25° ~25 km)': 'text-amber-400 bg-amber-500/10 border-amber-500/30',
+  'Gridded Atmospheric Model (ECMWF CAMS 0.25° (~25 km))': 'text-amber-400 bg-amber-500/10 border-amber-500/30',
   'Satellite-Modelled (CAMS)': 'text-amber-400   bg-amber-500/10   border-amber-500/30',
   'Satellite-Modelled':        'text-amber-400   bg-amber-500/10   border-amber-500/30',
   'Regional Model Grid':       'text-amber-400   bg-amber-500/10   border-amber-500/30',
@@ -93,14 +97,18 @@ function AirQualityCard({
   const verChip = VERIFICATION_CHIP[record.verification_status] || VERIFICATION_CHIP['Data Deficient'];
   const rawAqi = aqiStandard === 'NAQI' ? record.naqi : record.aqi_us;
   const isDeficient = record.isDataDeficient || rawAqi == null;
-  const displayedAqi = isDeficient ? 'N/A' : rawAqi;
+  const displayedAqi = isDeficient
+    ? 'N/A'
+    : formatHeadlineAqi(rawAqi, {
+        isCapped: aqiStandard === 'NAQI' ? record.isNaqiCapped : record.isExtrapolated,
+      });
   const displayedVariant = isDeficient ? 'secondary' : (aqiStandard === 'NAQI' ? record.naqiVariant : record.aqi_usVariant);
   const secondaryLabel =
     isDeficient
       ? 'Telemetry Unavailable'
       : aqiStandard === 'NAQI'
-      ? `US AQI ${record.aqi_us ?? 'N/A'}`
-      : `India NAQI ${record.naqi ?? 'N/A'}`;
+      ? `US AQI ${formatHeadlineAqi(record.aqi_us, { isCapped: record.isExtrapolated })}`
+      : `India NAQI ${formatHeadlineAqi(record.naqi, { isCapped: record.isNaqiCapped })}`;
   const confStyle = record.confidenceLevel
     ? CONFIDENCE_BADGE_STYLE[record.confidenceLevel]
     : CONFIDENCE_BADGE_STYLE['Level D'];
@@ -123,7 +131,7 @@ function AirQualityCard({
             </div>
           </div>
           <Badge variant={displayedVariant as any} className="flex flex-col items-center justify-center px-3 py-1 flex-shrink-0">
-            <span className="text-[9px] uppercase opacity-80 leading-tight">{aqiStandard === 'NAQI' ? 'NAQI' : 'US AQI'}</span>
+            <span className="text-[9px] uppercase opacity-80 leading-tight">{aqiStandard === 'NAQI' ? 'India NAQI' : 'US AQI'}</span>
             <span className="text-lg font-black leading-tight">
               {displayedAqi}
             </span>
@@ -138,11 +146,11 @@ function AirQualityCard({
             </span>
           )}
           <span className="text-[10px] font-semibold text-emerald-400 truncate ml-auto">
-            {record.failoverState === 'GROUND_OBSERVATION_ACTIVE'
+            {record.failoverState === 'GROUND_OBSERVATION_ACTIVE' || record.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases'
               ? 'Community Sensor Active'
               : isDeficient || record.confidenceLevel === 'Level U'
               ? 'Data Unavailable'
-              : 'Gridded Atmospheric Model (ECMWF CAMS 0.25°)'}
+              : 'Gridded Background Model (CAMS 0.25°)'}
           </span>
         </div>
 
@@ -151,6 +159,19 @@ function AirQualityCard({
           <div className="mb-2.5 px-2 py-1 rounded bg-violet-500/10 border border-violet-500/20 flex items-center justify-between text-[10px] text-violet-300">
             <span>Thermal Inversion Trapping</span>
             <span className="font-mono">{record.boundaryLayerHeightM ?? 180}m lid</span>
+          </div>
+        )}
+
+        {/* Optical Sensor Saturation / Physical QC Advisory */}
+        {record.sensorSaturationWarning && (
+          <div className="mb-2.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start gap-1.5 text-[10px] text-amber-300">
+            <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0 text-amber-400 mt-0.5" />
+            <div>
+              <span className="font-semibold block">Optical Saturation / Smoke Plume QC Flag</span>
+              <span className="text-slate-300 text-[9px] leading-tight">
+                {record.sensorQcAdvisory || 'Unheated optical sensor exceeds linear calibration (>500 µg/m³) in winter smoke.'}
+              </span>
+            </div>
           </div>
         )}
 
@@ -165,11 +186,44 @@ function AirQualityCard({
           </div>
         )}
 
+        {/* 24-Hour Rolling Average vs Official CPCB Context (Apples-to-Apples Benchmark) */}
+        {(record.pm25_24h != null || record.cpcbStationStatus) && !isDeficient && (
+          <div className="mb-2.5 p-2 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-[9px] space-y-1">
+            {record.pm25_24h != null && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">24h Rolling Avg (CPCB Window):</span>
+                <span className="font-bold text-emerald-300 font-mono">
+                  {aqiStandard === 'NAQI'
+                    ? `NAQI ${formatHeadlineAqi(record.naqi_24h)}`
+                    : `US AQI ${formatHeadlineAqi(record.aqi_us_24h)}`}{' '}
+                  ({record.pm25_24h} µg/m³)
+                </span>
+              </div>
+            )}
+            {record.cpcbStationStatus && (
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-500">Govt CPCB Ref:</span>
+                <span className="text-slate-300 truncate max-w-[180px]" title={record.cpcbStationStatus}>
+                  {record.regulatoryAqi != null
+                    ? `Live NAQI ${record.regulatoryAqi}`
+                    : record.district === 'Srinagar'
+                    ? 'Rajbagh 24h BAM (Separate Portal)'
+                    : record.cpcbStationStatus.includes('Manual NAMP')
+                    ? 'Manual NAMP Only'
+                    : record.cpcbStationStatus.includes('Outside')
+                    ? 'Outside CPCB Network'
+                    : 'No CPCB Station Installed'}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Methodology Label */}
         {record.methodologyLabel && (
           <div className="mb-2 text-[9px] text-slate-400 font-mono flex items-center gap-1">
-            <Zap className="w-2.5 h-2.5 text-emerald-400" />
-            <span>Method: {record.methodologyLabel}</span>
+            <Zap className="w-2.5 h-2.5 text-emerald-400 flex-shrink-0" />
+            <span className="truncate" title={record.methodologyLabel}>Method: {record.methodologyLabel}</span>
           </div>
         )}
 
@@ -191,8 +245,14 @@ function AirQualityCard({
                 <span
                   key={node.name}
                   className="text-[9px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-slate-300"
+                  title={node.qcFlag && node.qcFlag !== 'OK' ? `QC Flag: ${node.qcFlag}` : undefined}
                 >
-                  {node.name}: <strong className="text-white">{aqiStandard === 'NAQI' ? node.naqi : node.aqi_us}</strong>
+                  {node.name}:{' '}
+                  <strong className="text-white">
+                    {aqiStandard === 'NAQI'
+                      ? formatHeadlineAqi(node.naqi, { isCapped: node.isNaqiCapped })
+                      : formatHeadlineAqi(node.aqi_us, { isCapped: node.isUsExtrapolated })}
+                  </strong>
                 </span>
               ))}
               {record.sensorNodes.length > 4 && (
@@ -216,8 +276,20 @@ function AirQualityCard({
           <div className="bg-white/5 rounded p-2 border border-white/5">
             <div className="text-[9px] text-slate-500 uppercase tracking-wider mb-0.5">PM10</div>
             <div className="font-bold text-slate-200">
-              {record.pm10 != null ? `${record.pm10.toFixed(1)} ` : 'N/A '}
-              <span className="text-[8px] font-normal text-slate-500">µg/m³</span>
+              {record.pm10 != null ? (
+                <>
+                  {`${record.pm10.toFixed(1)} `}
+                  <span className="text-[8px] font-normal text-slate-500">µg/m³</span>
+                </>
+              ) : record.sensorSaturationWarning ? (
+                <span className="text-[10px] text-amber-400 font-semibold" title="Invalidated by QC: raw optical PM10 was lower than PM2.5 during saturation">
+                  QC Inv.
+                </span>
+              ) : (
+                <>
+                  N/A <span className="text-[8px] font-normal text-slate-500">µg/m³</span>
+                </>
+              )}
             </div>
           </div>
           <div className="bg-white/5 rounded p-2 border border-white/5">
@@ -302,7 +374,11 @@ function AirQualityRow({
   const verChip = VERIFICATION_CHIP[record.verification_status] || VERIFICATION_CHIP['Data Deficient'];
   const rawAqi = aqiStandard === 'NAQI' ? record.naqi : record.aqi_us;
   const isDeficient = record.isDataDeficient || rawAqi == null;
-  const displayedAqi = isDeficient ? 'N/A' : rawAqi;
+  const displayedAqi = isDeficient
+    ? 'N/A'
+    : formatHeadlineAqi(rawAqi, {
+        isCapped: aqiStandard === 'NAQI' ? record.isNaqiCapped : record.isExtrapolated,
+      });
   const displayedCategory = isDeficient ? 'Data Deficient' : (aqiStandard === 'NAQI' ? record.naqiCategory : record.aqi_usCategory);
   const displayedVariant = isDeficient ? 'secondary' : (aqiStandard === 'NAQI' ? record.naqiVariant : record.aqi_usVariant);
   const confStyle = record.confidenceLevel
@@ -400,16 +476,58 @@ function AirQualityRow({
 
 let inFlightClientRequest: Promise<{ records: AirQualityPageRecord[]; fromFallback: boolean }> | null = null;
 
-function toPageRecordsFromUnits(units: AirQualityLiveRecord[], markStale = false): AirQualityPageRecord[] {
+function toPageRecordsFromUnits(
+  units: AirQualityLiveRecord[],
+  markStale = false,
+  adfceRecords?: ADFCERegionRecord[]
+): AirQualityPageRecord[] {
+  const adfceMap = new Map<string, ADFCERegionRecord>();
+  if (Array.isArray(adfceRecords)) {
+    for (const ar of adfceRecords) {
+      adfceMap.set(ar.id, ar);
+    }
+  }
+
   return units.map((u) => {
     const aqiUs = typeof u.aqi_us === 'number' ? u.aqi_us : calculateUsAqi(u.pm25, u.pm10).aqi;
+    const ar = adfceMap.get(u.id);
+    // Synchronize ADFCE modal record with verified regionalUnit telemetry (NowCast, CPCB 0–500 cap, QC-screened PM10)
+    const syncedAdfce: ADFCERegionRecord | undefined = ar
+      ? {
+          ...ar,
+          aqi_us: aqiUs,
+          aqi_usCategory: u.aqi_usCategory || ar.aqi_usCategory,
+          aqi_usVariant: u.aqi_usVariant || ar.aqi_usVariant,
+          naqi: u.naqi,
+          naqiCategory: u.naqiCategory || ar.naqiCategory,
+          naqiVariant: u.naqiVariant || ar.naqiVariant,
+          dominantPollutant: u.dominantPollutant || ar.dominantPollutant,
+          pollutants: {
+            pm25: u.pm25,
+            pm10: u.pm10,
+            no2: u.no2,
+            so2: u.so2,
+            co: u.co,
+            o3: u.o3,
+          },
+        }
+      : undefined;
+
     return {
       ...u,
       aqi_us: aqiUs,
-      aqi: aqiUs,
-      aqiCategory: u.aqi_usCategory || getAqiCategory(aqiUs),
-      aqiVariant: u.aqi_usVariant || getAqiVariant(aqiUs),
+      aqi: u.naqi ?? aqiUs,
+      aqiCategory: u.naqiCategory || u.aqi_usCategory || getAqiCategory(aqiUs),
+      aqiVariant: u.naqiVariant || u.aqi_usVariant || getAqiVariant(aqiUs),
       isStale: markStale ? true : u.isStale,
+      confidenceLevel: ar?.confidenceLevel ?? (u.isDataDeficient ? 'Level U' : u.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases' ? 'Level B' : 'Level D'),
+      failoverState: ar?.failoverState ?? (u.isDataDeficient ? 'DATA_UNAVAILABLE' : u.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases' ? 'GROUND_OBSERVATION_ACTIVE' : 'REGIONAL_MULTI_MODEL_ESTIMATION'),
+      observationStatus: ar?.observationStatus ?? (u.isDataDeficient ? 'UNAVAILABLE' : u.verification_status === 'Community Optical Sensor (AirGradient) + CAMS Model Gases' ? 'MEASURED' : 'MODELLED'),
+      predictionInterval: null,
+      inversionTrappingStatus: ar?.meteorology?.inversionTrappingStatus,
+      boundaryLayerHeightM: ar?.meteorology?.boundaryLayerHeightM,
+      ventilationCoefficientM2s: ar?.meteorology?.ventilationCoefficientM2s,
+      adfceRecord: syncedAdfce,
     };
   });
 }
@@ -474,7 +592,7 @@ function toPageRecordsFromAdfce(adfceRecords: ADFCERegionRecord[]): AirQualityPa
 function getCachedAirQualityRecords(maxAgeMs?: number): { data: AirQualityPageRecord[]; timestamp: number } | null {
   if (typeof window === 'undefined') return null;
   try {
-    const cached = localStorage.getItem('kew_air_quality_cache_v3');
+    const cached = localStorage.getItem('kew_air_quality_cache_v4');
     if (!cached) return null;
     const parsed = JSON.parse(cached);
     if (!Array.isArray(parsed?.data) || parsed.data.length === 0) return null;
@@ -496,7 +614,7 @@ async function fetchOpenMeteoAirQuality(
 
   const run = async (): Promise<{ records: AirQualityPageRecord[]; fromFallback: boolean }> => {
     // 1. Primary path: Next.js server-cached proxy route (/api/environmental-monitoring/air-pollution)
-    //    Combines live AirGradient / BreatheOSS ground sensors + UTC-aligned Open-Meteo current telemetry.
+    //    Combines live AirGradient / BreatheOSS ground sensors + NowCast + 24h mean + QC + CAMS telemetry.
     try {
       const url =
         scenario !== 'none'
@@ -509,17 +627,11 @@ async function fetchOpenMeteoAirQuality(
       if (apiRes.ok) {
         const json = await apiRes.json();
 
-        // ADFCE Multi-Source Fusion Record Priority
-        if (Array.isArray(json?.adfce?.records) && json.adfce.records.length > 0) {
-          return {
-            records: toPageRecordsFromAdfce(json.adfce.records as ADFCERegionRecord[]),
-            fromFallback: false,
-          };
-        }
-
+        // Prioritize verified regionalUnits (contains NowCast, 24h mean, QC flags, CPCB 0–500 cap, sensorNodes)
+        // merged with ADFCE meteorology & modal metadata.
         if (Array.isArray(json?.regionalUnits) && json.regionalUnits.length > 0) {
           const isFallback = Boolean(json.rateLimitedFallback);
-          if (isFallback) {
+          if (isFallback && scenario === 'none') {
             const staleCache = getCachedAirQualityRecords();
             if (staleCache) {
               return {
@@ -529,8 +641,19 @@ async function fetchOpenMeteoAirQuality(
             }
           }
           return {
-            records: toPageRecordsFromUnits(json.regionalUnits as AirQualityLiveRecord[], isFallback),
+            records: toPageRecordsFromUnits(
+              json.regionalUnits as AirQualityLiveRecord[],
+              isFallback,
+              Array.isArray(json?.adfce?.records) ? (json.adfce.records as ADFCERegionRecord[]) : undefined
+            ),
             fromFallback: isFallback,
+          };
+        }
+
+        if (Array.isArray(json?.adfce?.records) && json.adfce.records.length > 0) {
+          return {
+            records: toPageRecordsFromAdfce(json.adfce.records as ADFCERegionRecord[]),
+            fromFallback: false,
           };
         }
       }
@@ -722,7 +845,7 @@ export default function AirPollutionPage() {
   const router = useRouter();
   const { filter } = useGlobalFilter();
   const [aqiFilter, setAqiFilter] = useState('all');
-  const [aqiStandard, setAqiStandard] = useState<AqiStandard>('US_AQI');
+  const [aqiStandard, setAqiStandard] = useState<AqiStandard>('NAQI');
   const [activeTypology, setActiveTypology] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [liveData, setLiveData] = useState<AirQualityPageRecord[]>([]);
@@ -745,7 +868,7 @@ export default function AirPollutionPage() {
       setFetchTimestamp(new Date());
       if (!fromFallback && scenario === 'none') {
         try {
-          localStorage.setItem('kew_air_quality_cache_v3', JSON.stringify({
+          localStorage.setItem('kew_air_quality_cache_v4', JSON.stringify({
             timestamp: Date.now(),
             data: records,
           }));
@@ -799,7 +922,7 @@ export default function AirPollutionPage() {
     if (validRecords.length === 0) return 'N/A';
     const sum = validRecords.reduce((acc, d) => {
       const val = aqiStandard === 'NAQI' ? d.naqi : d.aqi_us;
-      return acc + (val ?? 0);
+      return acc + Math.min(500, val ?? 0);
     }, 0);
     return Math.round(sum / validRecords.length);
   }, [validRecords, aqiStandard]);
@@ -955,17 +1078,6 @@ export default function AirPollutionPage() {
               <div className="inline-flex rounded-lg bg-white/5 border border-white/10 p-0.5">
                 <button
                   type="button"
-                  onClick={() => setAqiStandard('US_AQI')}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
-                    aqiStandard === 'US_AQI'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  US AQI (IQAir)
-                </button>
-                <button
-                  type="button"
                   onClick={() => setAqiStandard('NAQI')}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                     aqiStandard === 'NAQI'
@@ -974,6 +1086,17 @@ export default function AirPollutionPage() {
                   }`}
                 >
                   India NAQI (CPCB)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAqiStandard('US_AQI')}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                    aqiStandard === 'US_AQI'
+                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  US AQI (EPA 2024)
                 </button>
               </div>
               <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center gap-1.5">

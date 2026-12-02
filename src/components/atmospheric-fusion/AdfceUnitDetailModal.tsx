@@ -133,11 +133,20 @@ export function AdfceUnitDetailModal({
                   {record.observationStatus === 'MEASURED' ? 'Observed' : 'Estimated'} {aqiStandard === 'NAQI' ? 'India NAQI' : 'US AQI'}
                 </div>
                 <div className="text-4xl font-black text-white mt-1 leading-none">
-                  {record.confidenceLevel === 'Level U' ? 'N/A' : displayedAqi}
+                  {record.confidenceLevel === 'Level U' || displayedAqi == null
+                    ? 'N/A'
+                    : displayedAqi > 500 || (aqiStandard === 'NAQI' && displayedAqi >= 500 && (record.pollutants.pm25 ?? 0) > 380)
+                    ? '500+'
+                    : displayedAqi}
                 </div>
-                <Badge variant={displayedVariant} size="sm" className="mt-2 text-[10px] font-bold">
+                <Badge variant={displayedVariant as any} size="sm" className="mt-2 text-[10px] font-bold">
                   {displayedCategory}
                 </Badge>
+                {aqiStandard === 'US_AQI' && displayedAqi != null && displayedAqi > 500 && (
+                  <div className="text-[9px] text-amber-300 mt-1.5 font-mono">
+                    Linear Extrapolated Research Index: {displayedAqi}
+                  </div>
+                )}
               </div>
             </div>
 

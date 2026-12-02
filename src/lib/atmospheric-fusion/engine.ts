@@ -148,7 +148,9 @@ export async function runAtmosphericFusionEngine(options: FusionRunOptions = {})
     options.forceCamsOutage || options.forceTotalSourceFailure
       ? []
       : fetchCamsModelReadings(stationInputs),
-    fetchTerrainMeteorology(stationInputs),
+    options.forceTotalSourceFailure
+      ? new Map()
+      : fetchTerrainMeteorology(stationInputs),
   ]);
 
   // NASA GEOS-CF runs independently using GMAO chemistry & dynamics
@@ -267,75 +269,56 @@ export async function runAtmosphericFusionEngine(options: FusionRunOptions = {})
       predHigh = null;
     } else if (hasGround && groundReading) {
       finalPm25 = groundReading.pm25;
-      // Physical consistency enforcement: PM10 is a superset of PM2.5 (PM10 >= PM2.5 always)
-      finalPm10 = Math.max(groundReading.pm10, Number((finalPm25 * 1.18).toFixed(1)));
-      finalNo2 = groundReading.no2 ?? cams?.no2 ?? 14.0;
-      finalSo2 = groundReading.so2 ?? cams?.so2 ?? 5.0;
-      finalCo = groundReading.co ?? cams?.co ?? 350;
-      finalO3 = cams?.o3 ?? 35.0;
+      // Physical QC: never invent fake PM10 when raw optical PM10 < PM2.5
+      finalPm10 =
+        groundReading.pm10 != null && groundReading.pm10 >= finalPm25
+          ? groundReading.pm10
+          : cams?.pm10 != null && cams.pm10 >= finalPm25
+          ? cams.pm10
+          : null;
+      finalNo2 = groundReading.no2 ?? cams?.no2 ?? null;
+      finalSo2 = groundReading.so2 ?? cams?.so2 ?? null;
+      finalCo = groundReading.co ?? cams?.co ?? null;
+      finalO3 = cams?.o3 ?? null;
 
-      // Ground sensors have narrow instrument uncertainty (~10%)
       const err = Math.round(finalPm25 * 0.12);
       predLow = Math.max(0, finalPm25 - err);
       predHigh = finalPm25 + err;
     } else {
-      // Fused multi-model estimation
-      const camsP25 = cams?.pm25 ?? 30.0;
-      let geosP25 = geos?.pm25 ?? camsP25;
-      if (options.forceModelDisagreement) {
-        geosP25 = Number((camsP25 * 1.65).toFixed(1));
+      // Fused CAMS atmospheric model estimation
+      const camsP25 = cams?.pm25 ?? geos?.pm25 ?? null;
+      if (camsP25 == null) {
+        finalPm25 = null;
+        finalPm10 = null;
+      } else {
+        finalPm25 = Number(camsP25.toFixed(1));
+        const rawCamsP10 = cams?.pm10 ?? geos?.pm10 ?? null;
+        finalPm10 = rawCamsP10 != null && rawCamsP10 >= finalPm25 ? Number(rawCamsP10.toFixed(1)) : null;
       }
 
-      // Terrain & boundary layer inversion scaling factor:
-      // When valley boundary layer < 220m and ventilation < 1800 m²/s, apply terrain trapping compensation
-      let inversionFactor = 1.0;
-      if (met.inversionTrappingStatus === 'Severe Trapping') {
-        inversionFactor = 1.35; // 35% concentration enhancement for valley floor entrapment
-      } else if (met.inversionTrappingStatus === 'Moderate Stagnation') {
-        inversionFactor = 1.15;
-      }
+      finalNo2 = cams?.no2 ?? null;
+      finalSo2 = cams?.so2 ?? null;
+      finalCo = cams?.co ?? null;
+      finalO3 = cams?.o3 ?? null;
 
-      // Independent multi-model weighting: 52% CAMS, 48% NASA GEOS-CF
-      const baseFusedPm25 = cams && geos ? (camsP25 * 0.52 + geosP25 * 0.48) : (cams?.pm25 ?? geos?.pm25 ?? 25.0);
-      finalPm25 = Number((baseFusedPm25 * inversionFactor).toFixed(1));
-
-      // Strictly enforce PM10 >= PM2.5 * 1.18 across all model fusion
-      const camsP10 = cams?.pm10 ?? finalPm25 * 1.35;
-      const geosP10 = geos?.pm10 ?? finalPm25 * 1.35;
-      const baseFusedPm10 = cams && geos ? (camsP10 * 0.50 + geosP10 * 0.50) : (cams?.pm10 ?? geos?.pm10 ?? finalPm25 * 1.35);
-      finalPm10 = Math.max(
-        Number((baseFusedPm10 * inversionFactor).toFixed(1)),
-        Number((finalPm25 * 1.18).toFixed(1))
-      );
-
-      finalNo2 = Number((((cams?.no2 ?? 15.0) + (geos?.no2 ?? 14.0)) / 2).toFixed(1));
-      finalSo2 = Number((((cams?.so2 ?? 5.0) + (geos?.so2 ?? 5.5)) / 2).toFixed(1));
-      finalCo = Math.round(((cams?.co ?? 380) + (geos?.co ?? 370)) / 2);
-      finalO3 = Number((((cams?.o3 ?? 35.0) + (geos?.o3 ?? 40.0)) / 2).toFixed(1));
-
-      // Calculate Prediction Interval from regional RMSE and model divergence spread
-      const modelSpread = Math.abs(camsP25 - geosP25);
-      const uncertaintySigma = Math.sqrt(Math.pow(validation.rmse, 2) + Math.pow(modelSpread * 0.75, 2));
-      const intervalMargin = Number((1.96 * uncertaintySigma * (failoverState === 'MODELS_DIVERGENT_HIGH_UNCERTAINTY' ? 1.4 : 1.0)).toFixed(0));
-
-      predLow = Math.max(5, Math.round(finalPm25 - intervalMargin * 0.7));
-      predHigh = Math.round(finalPm25 + intervalMargin * 0.9);
+      predLow = null;
+      predHigh = null;
     }
 
     // Compute NAQI and US AQI (or null on Level U)
-    const isLevelU = confidenceLevel === 'Level U';
-    const naqiCalc = !isLevelU && finalPm25 != null && finalPm10 != null
+    const isLevelU = confidenceLevel === 'Level U' || finalPm25 == null;
+    const naqiCalc = !isLevelU
       ? calculateIndianNAQI({
           pm25: finalPm25,
           pm10: finalPm10,
-          no2: finalNo2 ?? 0,
-          so2: finalSo2 ?? 0,
-          co: finalCo ?? 0,
-          o3: finalO3 ?? 0,
+          no2: finalNo2,
+          so2: finalSo2,
+          co: finalCo,
+          o3: finalO3,
         })
       : null;
 
-    const usAqiCalc = !isLevelU && finalPm25 != null && finalPm10 != null
+    const usAqiCalc = !isLevelU
       ? calculateUsAqi(finalPm25, finalPm10)
       : null;
 

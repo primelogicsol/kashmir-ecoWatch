@@ -65,14 +65,14 @@ export interface StandardizedStationInput {
 export interface GroundSensorReading {
   district: string;
   pm25: number;
-  pm10: number;
+  pm10: number | null;
   no2: number | null;
   so2: number | null;
   co: number | null;
   timestamp: string;
   isStale: boolean;
   activeSensors: number;
-  sensorNodes: Array<{ name: string; pm25: number; pm10: number }>;
+  sensorNodes: Array<{ name: string; pm25: number; pm10: number | null }>;
 }
 
 let cachedGroundTelemetry: Map<string, GroundSensorReading> | null = null;
@@ -133,12 +133,12 @@ export async function fetchCommunityGroundTelemetry(): Promise<Map<string, Groun
       const pm25 = z.concentrations_us_units?.pm2_5;
       if (typeof pm25 !== 'number' || pm25 <= 0) continue;
 
-      // Strictly enforce physical consistency: PM10 is a superset of PM2.5 (PM10 >= PM2.5 always)
+      // Physical QC: never fabricate synthetic PM10 when raw PM10 < PM2.5; invalidate unphysical PM10
       const rawPm10 = z.concentrations_us_units?.pm10;
-      const pm10 = Math.max(
-        typeof rawPm10 === 'number' && rawPm10 > 0 ? rawPm10 : 0,
-        Number((pm25 * 1.18).toFixed(1))
-      );
+      const pm10: number | null =
+        typeof rawPm10 === 'number' && !isNaN(rawPm10) && rawPm10 >= pm25
+          ? Number(rawPm10.toFixed(1))
+          : null;
       const no2 = z.concentrations_us_units?.no2 ?? null;
       const so2 = z.concentrations_us_units?.so2 ?? null;
       const coRaw = z.concentrations_us_units?.co ?? null;
@@ -147,12 +147,13 @@ export async function fetchCommunityGroundTelemetry(): Promise<Map<string, Groun
       const tsMs = z.timestamp_unix ? z.timestamp_unix * 1000 : nowMs;
       const isStale = nowMs - tsMs > 3 * 3600 * 1000;
 
-      const nodes: Array<{ name: string; pm25: number; pm10: number }> = [];
+      const nodes: Array<{ name: string; pm25: number; pm10: number | null }> = [];
       if (z.nodes && typeof z.nodes === 'object') {
         for (const [name, n] of Object.entries(z.nodes as Record<string, any>)) {
           if (n && typeof n.pm2_5 === 'number' && n.status === 'active') {
             const nodePm25 = Number(n.pm2_5.toFixed(1));
-            const nodePm10 = Math.max(Number(n.pm10 ?? 0), Number((nodePm25 * 1.18).toFixed(1)));
+            const nodeRawPm10 = typeof n.pm10 === 'number' && !isNaN(n.pm10) ? Number(n.pm10.toFixed(1)) : null;
+            const nodePm10 = nodeRawPm10 != null && nodeRawPm10 >= nodePm25 ? nodeRawPm10 : null;
             nodes.push({
               name,
               pm25: nodePm25,
@@ -165,7 +166,7 @@ export async function fetchCommunityGroundTelemetry(): Promise<Map<string, Groun
       result.set(district, {
         district,
         pm25: Number(pm25.toFixed(1)),
-        pm10: Number(pm10.toFixed(1)),
+        pm10,
         no2: no2 != null ? Number(no2.toFixed(1)) : null,
         so2: so2 != null ? Number(so2.toFixed(1)) : null,
         co,
@@ -215,16 +216,14 @@ export async function fetchCamsModelReadings(stations: StandardizedStationInput[
       const data = list[i]?.current;
       const pm25Val = typeof data?.pm2_5 === 'number' ? Number(data.pm2_5.toFixed(1)) : null;
       const pm10Raw = typeof data?.pm10 === 'number' ? Number(data.pm10.toFixed(1)) : null;
-      // Physical consistency enforcement: PM10 >= PM2.5 always
-      const pm10Val = pm25Val != null
-        ? Math.max(pm10Raw ?? 0, Number((pm25Val * 1.18).toFixed(1)))
-        : pm10Raw;
+      // Physical consistency QC: invalidate PM10 if < PM2.5 rather than inventing synthetic values
+      const pm10Val = pm25Val != null && pm10Raw != null && pm10Raw < pm25Val ? null : pm10Raw;
 
       return {
         sourceId: `cams-${st.id}`,
-        sourceName: 'Copernicus CAMS Global Atmospheric Model (0.4° ~45 km)',
+        sourceName: 'Copernicus CAMS Global Atmospheric Model (0.25° ~25 km)',
         upstreamModel: 'ECMWF CAMS',
-        nativeResolution: '0.4° (~45 km) global grid via Open-Meteo',
+        nativeResolution: '0.25° (~25 km) global grid via Open-Meteo',
         isIndependentScientificSource: true,
         pm25: pm25Val,
         pm10: pm10Val,
@@ -232,7 +231,7 @@ export async function fetchCamsModelReadings(stations: StandardizedStationInput[
         so2: typeof data?.sulphur_dioxide === 'number' ? Number(data.sulphur_dioxide.toFixed(1)) : null,
         co: typeof data?.carbon_monoxide === 'number' ? Math.round(data.carbon_monoxide) : null,
         o3: typeof data?.ozone === 'number' ? Number(data.ozone.toFixed(1)) : null,
-        aod: typeof data?.aerosol_optical_depth === 'number' ? Number(data.aerosol_optical_depth.toFixed(3)) : 0.22,
+        aod: typeof data?.aerosol_optical_depth === 'number' ? Number(data.aerosol_optical_depth.toFixed(3)) : null,
         validTime: data?.time ? `${data.time}Z` : nowIso,
         retrievalTime: nowIso,
         status: data ? 'ONLINE' : 'DEGRADED',
@@ -242,20 +241,20 @@ export async function fetchCamsModelReadings(stations: StandardizedStationInput[
     const nowIso = new Date().toISOString();
     return stations.map(st => ({
       sourceId: `cams-${st.id}`,
-      sourceName: 'Copernicus CAMS Global Atmospheric Model (0.4° ~45 km Archival Fallback)',
+      sourceName: 'Copernicus CAMS Global Atmospheric Model (Offline)',
       upstreamModel: 'ECMWF CAMS',
-      nativeResolution: '0.4° (~45 km) global grid via Open-Meteo',
+      nativeResolution: '0.25° (~25 km) global grid via Open-Meteo',
       isIndependentScientificSource: true,
-      pm25: 35.0,
-      pm10: 55.0, // Strictly PM10 > PM2.5
-      no2: 18.0,
-      so2: 6.0,
-      co: 450,
-      o3: 40.0,
-      aod: 0.25,
+      pm25: null,
+      pm10: null,
+      no2: null,
+      so2: null,
+      co: null,
+      o3: null,
+      aod: null,
       validTime: nowIso,
       retrievalTime: nowIso,
-      status: 'DEGRADED',
+      status: 'OFFLINE',
     }));
   } finally {
     clearTimeout(timer);
@@ -343,8 +342,10 @@ export async function fetchTerrainMeteorology(
   const lngs = CENTROIDS.map(c => c.lng).join(',');
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,surface_pressure&hourly=boundary_layer_height&forecast_days=1`;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
     if (!res.ok) throw new Error('NWP feed status error');
     const raw = await res.json();
     const list = Array.isArray(raw) ? raw : [raw];
@@ -447,6 +448,8 @@ export async function fetchTerrainMeteorology(
         thermalInversionDeltaC: isKashmir ? 3.8 : 0.4,
       });
     });
+  } finally {
+    clearTimeout(timer);
   }
 
   return result;

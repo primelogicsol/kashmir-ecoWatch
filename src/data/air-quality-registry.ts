@@ -60,10 +60,13 @@ export interface AirQualityStation {
 export interface SensorNodeReading {
   name: string;
   pm25: number;
-  pm10: number;
-  naqi: number;
-  aqi_us: number;
+  pm10: number | null;
+  naqi: number | null;
+  aqi_us: number | null;
   status: 'active' | 'stale' | 'offline';
+  qcFlag?: 'OK' | 'PM25_GT_PM10_INVALID' | 'OPTICAL_SATURATION';
+  isNaqiCapped?: boolean;
+  isUsExtrapolated?: boolean;
 }
 
 // ─── Live Ground Station Record ──────────────────────────────────────────────
@@ -99,12 +102,19 @@ export interface GroundStationLiveRecord extends GroundStation {
   hybridScreeningAqi?: number | null;
   regulatoryAqi?: number | null;
   nowcastPm25?: number | null;
+  pm25_24h?: number | null;
+  naqi_24h?: number | null;
+  aqi_us_24h?: number | null;
   humidity?: number | null;
   humidityWarning?: boolean;
   humidityAdvisory?: string | null;
+  sensorSaturationWarning?: boolean;
+  sensorQcAdvisory?: string | null;
+  cpcbStationStatus?: string;
   methodologyLabel?: string;
   isDataDeficient?: boolean;
   isExtrapolated?: boolean;
+  isNaqiCapped?: boolean;
 }
 
 // ─── Live Regional Modeled Record ────────────────────────────────────────────
@@ -139,12 +149,19 @@ export interface AirQualityLiveRecord extends AirQualityStation {
   hybridScreeningAqi?: number | null;
   regulatoryAqi?: number | null;
   nowcastPm25?: number | null;
+  pm25_24h?: number | null;
+  naqi_24h?: number | null;
+  aqi_us_24h?: number | null;
   humidity?: number | null;
   humidityWarning?: boolean;
   humidityAdvisory?: string | null;
+  sensorSaturationWarning?: boolean;
+  sensorQcAdvisory?: string | null;
+  cpcbStationStatus?: string;
   methodologyLabel?: string;
   isDataDeficient?: boolean;
   isExtrapolated?: boolean;
+  isNaqiCapped?: boolean;
 }
 
 // ─── Model vs Ground Reality Delta (Scientific Validation) ───────────────────
@@ -311,24 +328,26 @@ function interpolate(conc: number, cLow: number, cHigh: number, iLow: number, iH
  * Note: CPCB requires minimum 3 criteria pollutants with at least one PM (PM2.5 or PM10) for overall NAQI.
  */
 export function calculateIndianNAQI(pollutants: {
-  pm25?: number;
-  pm10?: number;
-  no2?: number;
-  so2?: number;
-  co?: number; // µg/m³ from API, converted to mg/m³
-  o3?: number;
+  pm25?: number | null;
+  pm10?: number | null;
+  no2?: number | null;
+  so2?: number | null;
+  co?: number | null; // µg/m³ from API, converted to mg/m³
+  o3?: number | null;
 }): {
-  aqi: number;
-  dominantPollutant: string;
+  aqi: number | null;
+  dominantPollutant: string | null;
   category: string;
-  variant: 'success' | 'warning' | 'danger' | 'critical';
+  variant: 'success' | 'warning' | 'danger' | 'critical' | 'secondary';
   isComplete: boolean;
+  isCappedAt500: boolean;
   subIndices: { name: string; val: number }[];
 } {
   const subIndices: { name: string; val: number }[] = [];
+  let isCappedAt500 = false;
 
-  // PM2.5 (24h standard, µg/m³)
-  if (pollutants.pm25 != null && !isNaN(pollutants.pm25)) {
+  // PM2.5 (24h CPCB IND-AQI standard, µg/m³; Severe 401–500 across 250–380 µg/m³, strictly capped at 500)
+  if (pollutants.pm25 != null && !isNaN(pollutants.pm25) && pollutants.pm25 >= 0) {
     const c = pollutants.pm25;
     let idx = 0;
     if (c <= 30) idx = interpolate(c, 0, 30, 0, 50);
@@ -336,13 +355,16 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 90) idx = interpolate(c, 60, 90, 101, 200);
     else if (c <= 120) idx = interpolate(c, 90, 120, 201, 300);
     else if (c <= 250) idx = interpolate(c, 120, 250, 301, 400);
-    else if (c <= 350) idx = interpolate(c, 250, 350, 401, 500);
-    else idx = 500 + Math.round(0.7615 * (c - 350)); // Extrapolated beyond standard severe
-    subIndices.push({ name: 'PM2.5', val: idx });
+    else if (c <= 380) idx = interpolate(c, 250, 380, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'PM2.5', val: Math.min(500, idx) });
   }
 
-  // PM10 (24h standard, µg/m³)
-  if (pollutants.pm10 != null && !isNaN(pollutants.pm10)) {
+  // PM10 (24h CPCB IND-AQI standard, µg/m³; Severe 401–500 across 430–510 µg/m³, strictly capped at 500)
+  if (pollutants.pm10 != null && !isNaN(pollutants.pm10) && pollutants.pm10 >= 0) {
     const c = pollutants.pm10;
     let idx = 0;
     if (c <= 50) idx = interpolate(c, 0, 50, 0, 50);
@@ -350,13 +372,16 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 250) idx = interpolate(c, 100, 250, 101, 200);
     else if (c <= 350) idx = interpolate(c, 250, 350, 201, 300);
     else if (c <= 430) idx = interpolate(c, 350, 430, 301, 400);
-    else if (c <= 500) idx = interpolate(c, 430, 500, 401, 500);
-    else idx = 500 + Math.round(1.0 * (c - 500));
-    subIndices.push({ name: 'PM10', val: idx });
+    else if (c <= 510) idx = interpolate(c, 430, 510, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'PM10', val: Math.min(500, idx) });
   }
 
-  // NO2 (24h standard, µg/m³)
-  if (pollutants.no2 != null && !isNaN(pollutants.no2)) {
+  // NO2 (24h standard, µg/m³, strictly capped at 500)
+  if (pollutants.no2 != null && !isNaN(pollutants.no2) && pollutants.no2 >= 0) {
     const c = pollutants.no2;
     let idx = 0;
     if (c <= 40) idx = interpolate(c, 0, 40, 0, 50);
@@ -364,12 +389,16 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 180) idx = interpolate(c, 80, 180, 101, 200);
     else if (c <= 280) idx = interpolate(c, 180, 280, 201, 300);
     else if (c <= 400) idx = interpolate(c, 280, 400, 301, 400);
-    else idx = interpolate(c, 400, 500, 401, 500);
-    subIndices.push({ name: 'NO₂', val: idx });
+    else if (c <= 500) idx = interpolate(c, 400, 500, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'NO₂', val: Math.min(500, idx) });
   }
 
-  // SO2 (24h standard, µg/m³)
-  if (pollutants.so2 != null && !isNaN(pollutants.so2)) {
+  // SO2 (24h standard, µg/m³, strictly capped at 500)
+  if (pollutants.so2 != null && !isNaN(pollutants.so2) && pollutants.so2 >= 0) {
     const c = pollutants.so2;
     let idx = 0;
     if (c <= 40) idx = interpolate(c, 0, 40, 0, 50);
@@ -377,12 +406,16 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 380) idx = interpolate(c, 80, 380, 101, 200);
     else if (c <= 800) idx = interpolate(c, 380, 800, 201, 300);
     else if (c <= 1600) idx = interpolate(c, 800, 1600, 301, 400);
-    else idx = interpolate(c, 1600, 2000, 401, 500);
-    subIndices.push({ name: 'SO₂', val: idx });
+    else if (c <= 2000) idx = interpolate(c, 1600, 2000, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'SO₂', val: Math.min(500, idx) });
   }
 
-  // CO (8h standard, convert µg/m³ to mg/m³)
-  if (pollutants.co != null && !isNaN(pollutants.co)) {
+  // CO (8h standard, convert µg/m³ to mg/m³, strictly capped at 500)
+  if (pollutants.co != null && !isNaN(pollutants.co) && pollutants.co >= 0) {
     const c = pollutants.co / 1000;
     let idx = 0;
     if (c <= 1.0) idx = interpolate(c, 0, 1.0, 0, 50);
@@ -390,12 +423,16 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 10.0) idx = interpolate(c, 2.0, 10.0, 101, 200);
     else if (c <= 17.0) idx = interpolate(c, 10.0, 17.0, 201, 300);
     else if (c <= 34.0) idx = interpolate(c, 17.0, 34.0, 301, 400);
-    else idx = interpolate(c, 34.0, 50.0, 401, 500);
-    subIndices.push({ name: 'CO', val: idx });
+    else if (c <= 50.0) idx = interpolate(c, 34.0, 50.0, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'CO', val: Math.min(500, idx) });
   }
 
-  // O3 (8h standard, µg/m³)
-  if (pollutants.o3 != null && !isNaN(pollutants.o3)) {
+  // O3 (8h standard, µg/m³, strictly capped at 500)
+  if (pollutants.o3 != null && !isNaN(pollutants.o3) && pollutants.o3 >= 0) {
     const c = pollutants.o3;
     let idx = 0;
     if (c <= 50) idx = interpolate(c, 0, 50, 0, 50);
@@ -403,19 +440,31 @@ export function calculateIndianNAQI(pollutants: {
     else if (c <= 168) idx = interpolate(c, 100, 168, 101, 200);
     else if (c <= 208) idx = interpolate(c, 168, 208, 201, 300);
     else if (c <= 748) idx = interpolate(c, 208, 748, 301, 400);
-    else idx = interpolate(c, 748, 1000, 401, 500);
-    subIndices.push({ name: 'O₃', val: idx });
+    else if (c <= 1000) idx = interpolate(c, 748, 1000, 401, 500);
+    else {
+      idx = 500;
+      isCappedAt500 = true;
+    }
+    subIndices.push({ name: 'O₃', val: Math.min(500, idx) });
   }
 
   if (subIndices.length === 0) {
-    return { aqi: null, dominantPollutant: null, category: 'Data Deficient', variant: 'secondary' as const, isComplete: false, subIndices: [] };
+    return {
+      aqi: null,
+      dominantPollutant: null,
+      category: 'Data Deficient',
+      variant: 'secondary' as const,
+      isComplete: false,
+      isCappedAt500: false,
+      subIndices: [],
+    };
   }
 
   const hasPm = subIndices.some((s) => s.name === 'PM2.5' || s.name === 'PM10');
   const isComplete = subIndices.length >= 3 && hasPm;
 
   const maxSub = subIndices.reduce((prev, curr) => (curr.val > prev.val ? curr : prev), subIndices[0]);
-  const aqi = maxSub.val;
+  const aqi = Math.min(500, maxSub.val);
 
   let category = 'Good';
   let variant: 'success' | 'warning' | 'danger' | 'critical' = 'success';
@@ -440,7 +489,43 @@ export function calculateIndianNAQI(pollutants: {
     variant = 'critical';
   }
 
-  return { aqi, dominantPollutant: maxSub.name, category, variant, isComplete, subIndices };
+  return { aqi, dominantPollutant: maxSub.name, category, variant, isComplete, isCappedAt500, subIndices };
+}
+
+/**
+ * Formats an AQI value for public-facing badges:
+ * - Null / NaN -> 'N/A'
+ * - Exceeds statutory 500 scale (or CPCB capped at 500+) -> '500+'
+ * - Within 0–500 -> rounded integer string
+ */
+export function formatHeadlineAqi(
+  aqi: number | null | undefined,
+  options?: { isCapped?: boolean }
+): string {
+  if (aqi == null || isNaN(aqi)) return 'N/A';
+  if (aqi > 500 || options?.isCapped) return '500+';
+  return String(Math.round(aqi));
+}
+
+/**
+ * Official CPCB / JKPCC Regulatory Station Infrastructure Status by District
+ */
+export function getCpcbDistrictStatus(district: string, countryOrRegion?: string): string {
+  if (countryOrRegion && !countryOrRegion.toLowerCase().includes('india') && !['Jammu & Kashmir', 'Ladakh'].some(r => countryOrRegion.includes(r))) {
+    if (['Muzaffarabad', 'Neelum', 'Jhelum Valley', 'Bagh', 'Haveli', 'Poonch AJK', 'Sudhnoti', 'Kotli', 'Mirpur', 'Bhimber', 'Gilgit', 'Skardu', 'Hunza', 'Nagar', 'Ghizer', 'Gupis-Yasin', 'Diamer', 'Astore', 'Shigar', 'Kharmang', 'Roundu', 'Ghanche'].includes(district)) {
+      return 'Outside CPCB Jurisdiction (Transboundary)';
+    }
+  }
+  if (district === 'Srinagar') {
+    return 'CPCB CAAQMS Active at Rajbagh (24h Heated BAM — Separate Govt Portal)';
+  }
+  if (district === 'Jammu' || district === 'Samba') {
+    return 'JKPCC Manual NAMP Sampling Only (No Live Automated CPCB CAAQMS)';
+  }
+  if (district === 'Pulwama') {
+    return 'JKPCC Manual NAMP Station at Khunmoh/Khrew (No Live CPCB CAAQMS)';
+  }
+  return 'No Official CPCB CAAQMS Installed in District';
 }
 
 /**

@@ -123,10 +123,10 @@ export interface ADFCERegionRecord {
   // AQI calculations
   aqi_us: number | null;
   aqi_usCategory: string;
-  aqi_usVariant: 'success' | 'warning' | 'danger' | 'critical';
+  aqi_usVariant: 'success' | 'warning' | 'danger' | 'critical' | 'secondary';
   naqi: number | null;
   naqiCategory: string;
-  naqiVariant: 'success' | 'warning' | 'danger' | 'critical';
+  naqiVariant: 'success' | 'warning' | 'danger' | 'critical' | 'secondary';
   dominantPollutant: string;
 
   // Prediction interval (uncertainty)
