@@ -8,6 +8,12 @@ import { MobileQuickTelemetryBar } from '@/components/navigation/MobileQuickTele
 import { JsonLd } from '@/components/seo/JsonLd';
 import { DiscoveryReferralBeacon } from '@/components/seo/DiscoveryReferralBeacon';
 import { CANONICAL_HOMEPAGE_URL, CANONICAL_SITE_URL, KEW_IDENTITY } from '@/lib/seo/entity-identity';
+import {
+  KEW_DEFAULT_OG_CARD_PATH,
+  OG_SOCIAL_CARD_HEIGHT,
+  OG_SOCIAL_CARD_MIME,
+  OG_SOCIAL_CARD_WIDTH,
+} from '@/lib/seo/og-image-manifest';
 import { buildRootEntityGraph } from '@/lib/seo/structured-data';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -82,8 +88,12 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: KEW_IDENTITY.logoPath,
-        alt: `${KEW_IDENTITY.extendedName} Logo`,
+        url: `${CANONICAL_SITE_URL}${KEW_DEFAULT_OG_CARD_PATH}`,
+        secureUrl: `${CANONICAL_SITE_URL}${KEW_DEFAULT_OG_CARD_PATH}`,
+        width: OG_SOCIAL_CARD_WIDTH,
+        height: OG_SOCIAL_CARD_HEIGHT,
+        type: OG_SOCIAL_CARD_MIME,
+        alt: `${KEW_IDENTITY.extendedName} Social Preview`,
       },
     ],
   },
@@ -93,7 +103,14 @@ export const metadata: Metadata = {
     creator: KEW_IDENTITY.twitterHandle,
     title: KEW_IDENTITY.homepageTitle,
     description: KEW_IDENTITY.homepageDescription,
-    images: [KEW_IDENTITY.logoPath],
+    images: [
+      {
+        url: `${CANONICAL_SITE_URL}${KEW_DEFAULT_OG_CARD_PATH}`,
+        width: OG_SOCIAL_CARD_WIDTH,
+        height: OG_SOCIAL_CARD_HEIGHT,
+        alt: `${KEW_IDENTITY.extendedName} Social Preview`,
+      },
+    ],
   },
   verification: {
     ...(process.env.GOOGLE_SITE_VERIFICATION

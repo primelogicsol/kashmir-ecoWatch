@@ -10,6 +10,13 @@ import { CANONICAL_SITE_URL, KEW_IDENTITY } from './entity-identity';
 import { isVerifiedRealDoi, toAbsoluteCanonicalUrl } from './structured-data';
 import { EXTRACTED_ROUTE_METADATA } from './generated-route-descriptions';
 import {
+  KEW_DEFAULT_OG_CARD_PATH,
+  OG_SOCIAL_CARD_HEIGHT,
+  OG_SOCIAL_CARD_MAP,
+  OG_SOCIAL_CARD_MIME,
+  OG_SOCIAL_CARD_WIDTH,
+} from './og-image-manifest';
+import {
   ALLOWED_DISPATCH_ROOT_SEGMENTS,
   CANONICAL_DISPATCH_URL,
   DISPATCH_IDENTITY,
@@ -18,6 +25,254 @@ import {
   toDispatchCanonicalUrl,
   toInternalDispatchPath,
 } from '@/lib/himalayan-dispatch-routes';
+
+export interface ResolvedOgSocialCard {
+  url: string;
+  secureUrl?: string;
+  width?: number;
+  height?: number;
+  type?: string;
+  alt: string;
+}
+
+/**
+ * Infers an authentic, domain-specific KEW visual plate for any module or sub-module route
+ * when a page does not explicitly specify `imagePath`. Every returned path maps cleanly
+ * onto a pre-rendered 1200x630 (<240 KB) JPEG in `OG_SOCIAL_CARD_MAP`.
+ */
+export function inferModuleOgImagePath(routePath: string): string {
+  const p = (routePath || '/').split(/[?#]/)[0].toLowerCase();
+  if (p === '/') return '/images/protected-network.png';
+  if (p.startsWith('/water-systems/glaciers')) return '/images/water-module/water-glacier.jpg';
+  if (p.startsWith('/water-systems/wetlands') || p.startsWith('/water-systems/nwia'))
+    return '/images/water-module/water-wetland.jpg';
+  if (p.startsWith('/water-systems/rivers')) return '/images/water-module/water-river.jpg';
+  if (p.startsWith('/water-systems/springs') || p.startsWith('/water-systems/groundwater'))
+    return '/images/water-module/springs.jpg';
+  if (p.startsWith('/water-systems/watersheds')) return '/images/water-module/watersheds.png';
+  if (p.startsWith('/water-systems')) return '/images/water-module/water-lake.jpg';
+
+  if (p.startsWith('/biodiversity/birds')) return '/images/biodiversity/biodiversity-birds-wetland.jpg';
+  if (p.startsWith('/biodiversity/fish')) return '/images/biodiversity/biodiversity-fish-aquatic.jpg';
+  if (
+    p.startsWith('/biodiversity/flora') ||
+    p.startsWith('/biodiversity/plants') ||
+    p.startsWith('/biodiversity/medicinal') ||
+    p.startsWith('/biodiversity/forest')
+  )
+    return '/images/biodiversity/biodiversity-botany-flora.jpg';
+  if (p.startsWith('/biodiversity/pollinator'))
+    return '/images/biodiversity/biodiversity-pollinators-bloom.jpg';
+  if (p.startsWith('/biodiversity')) return '/images/biodiversity/biodiversity-hangul-stag.jpg';
+
+  if (p.startsWith('/protected-network/wetland-reserves'))
+    return '/images/protected-network/protected-wetland-reserves-hokersar.jpg';
+  if (p.startsWith('/protected-network/wildlife-sanctuaries'))
+    return '/images/protected-network/protected-wildlife-sanctuaries-overa.jpg';
+  if (p.startsWith('/protected-network/conservation-reserves'))
+    return '/images/protected-network/protected-conservation-reserves-shikargah.jpg';
+  if (
+    p.startsWith('/protected-network/important-bird-areas') ||
+    p.startsWith('/protected-network/iba')
+  )
+    return '/images/protected-network/protected-bird-habitat-areas-iba.jpg';
+  if (
+    p.startsWith('/protected-network/human-wildlife-conflict') ||
+    p.startsWith('/protected-network/hwc')
+  )
+    return '/images/protected-network/protected-hwc-rapid-response-rescue.jpg';
+  if (p.startsWith('/protected-network/trails') || p.startsWith('/trails-sightings'))
+    return '/images/protected-network/protected-research-trails-sightings.jpg';
+  if (p.startsWith('/protected-network/atlas') || p.startsWith('/atlas'))
+    return '/images/protected-network/protected-area-atlas-gis.jpg';
+  if (p.startsWith('/protected-network') || p.startsWith('/protected-areas'))
+    return '/images/protected-network/protected-national-parks-dachigam.jpg';
+
+  if (p.startsWith('/environmental-monitoring/chinar-monitoring/naseem-bagh'))
+    return '/images/env-monitoring/naseem-bagh-chinar-gis.jpg';
+  if (p.startsWith('/environmental-monitoring/chinar-monitoring'))
+    return '/images/env-monitoring/kashmir-chinar-hero.jpg';
+  if (p.startsWith('/environmental-monitoring/air-pollution') || p.startsWith('/dashboards/air-quality'))
+    return '/images/env-monitoring/kashmir-air-pollution-monitoring.jpg';
+  if (p.startsWith('/environmental-monitoring/drinking-water'))
+    return '/images/env-monitoring/kashmir-drinking-water-lab.jpg';
+  if (
+    p.startsWith('/environmental-monitoring/solid-waste') ||
+    p.startsWith('/environmental-monitoring/plastic-pollution')
+  )
+    return '/images/env-monitoring/kashmir-solid-waste-facility.jpg';
+  if (
+    p.startsWith('/environmental-monitoring/sewage') ||
+    p.startsWith('/environmental-monitoring/wastewater')
+  )
+    return '/images/env-monitoring/sewage-treatment-plant-stp.jpg';
+  if (p.startsWith('/environmental-monitoring/noise-pollution'))
+    return '/images/env-monitoring/kashmir-noise-hero.jpg';
+  if (p.startsWith('/environmental-monitoring/transportation-pollution'))
+    return '/images/env-monitoring/kashmir-transport-hero.jpg';
+  if (p.startsWith('/environmental-monitoring') || p.startsWith('/monitoring-overview'))
+    return '/images/env-monitoring/kashmir-env-command-center.jpg';
+
+  if (
+    p.startsWith('/hazard-intelligence/floods') ||
+    p.startsWith('/risk-monitoring/flood') ||
+    p.startsWith('/risk-monitoring/hydrological')
+  )
+    return '/images/hazard-intelligence/hazard-floods-riverine.jpg';
+  if (p.startsWith('/hazard-intelligence/earthquakes') || p.startsWith('/risk-monitoring/earthquake'))
+    return '/images/hazard-intelligence/hazard-earthquakes-seismic.jpg';
+  if (p.startsWith('/hazard-intelligence/landslides') || p.startsWith('/risk-monitoring/landslide'))
+    return '/images/hazard-intelligence/hazard-landslides-monitoring.jpg';
+  if (p.startsWith('/hazard-intelligence/avalanches') || p.startsWith('/risk-monitoring/avalanche'))
+    return '/images/hazard-intelligence/hazard-avalanches-snow.jpg';
+  if (
+    p.startsWith('/hazard-intelligence/forest-fires') ||
+    p.startsWith('/risk-monitoring/forest-fire')
+  )
+    return '/images/hazard-intelligence/hazard-forest-fires-wildfire.jpg';
+  if (p.startsWith('/hazard-intelligence/glofs') || p.startsWith('/risk-monitoring/glacier'))
+    return '/images/hazard-intelligence/hazard-glofs-glacial-lakes.jpg';
+  if (p.startsWith('/hazard-intelligence/algal-bloom'))
+    return '/images/hazard-intelligence/hazard-algal-bloom-lake.jpg';
+  if (
+    p.startsWith('/hazard-intelligence') ||
+    p.startsWith('/risk-monitoring') ||
+    p.startsWith('/alerts') ||
+    p.startsWith('/alert-archive') ||
+    p.startsWith('/risk-updates') ||
+    p.startsWith('/live-incident-map')
+  )
+    return '/images/hazard-intelligence/hazard-command-center.jpg';
+
+  if (p.startsWith('/earth-human-impact'))
+    return '/images/earth-human-impact/ehii-command-center-satellite.jpg';
+
+  if (p.startsWith('/sectoral-eia/sectors/agriculture'))
+    return '/images/sectoral-eia/eia-agriculture-riverbed-soil.jpg';
+  if (p.startsWith('/sectoral-eia/sectors/horticulture'))
+    return '/images/sectoral-eia/eia-horticulture-agrochemical.jpg';
+  if (p.startsWith('/sectoral-eia/sectors/handicrafts'))
+    return '/images/sectoral-eia/eia-handicrafts-dye-effluent.jpg';
+  if (p.startsWith('/sectoral-eia'))
+    return '/images/sectoral-eia/eia-tourism-carrying-capacity.jpg';
+
+  if (p.startsWith('/resources/kew-green-heroes'))
+    return '/images/green-heroes/stewardship-action.jpg';
+  if (p.startsWith('/resources/environmental-pil') || p.startsWith('/environmental-investigations'))
+    return '/images/environmental-pil/kashmir-high-court-wetland.jpg';
+  if (
+    p.startsWith('/resources') ||
+    p.startsWith('/research-library') ||
+    p.startsWith('/library') ||
+    p.startsWith('/open-data') ||
+    p.startsWith('/contribute-data')
+  )
+    return '/images/publications/geospatial-gis-earth-observation-lab.jpg';
+
+  if (p.startsWith('/ecovoices'))
+    return '/images/environmental-calendar/calendar-hero-ecovoices-studio.jpg';
+  if (
+    p.startsWith('/environmental-calendar') ||
+    p.startsWith('/citizen-science') ||
+    p.startsWith('/join-citizen-science') ||
+    p.startsWith('/submit-observation')
+  )
+    return '/images/environmental-calendar/calendar-hero-outdoor-classroom.jpg';
+
+  if (p.startsWith('/webinars')) return '/images/webinars/webinar-hero-1.webp';
+  if (p.startsWith('/ngo-impact')) return '/images/ngo-module/community.jpg';
+  if (p.startsWith('/governance') || p.startsWith('/about/governance'))
+    return '/images/governance-alamdar-hero.jpg';
+  if (p.startsWith('/about/message'))
+    return '/images/about/dr-ghulam-mohammad-kumar-life-and-work.png';
+  if (
+    p.startsWith('/districts') ||
+    p.startsWith('/field-reports') ||
+    p.startsWith('/seasonal-ecology')
+  )
+    return '/images/publications/sheshnag-alpine-glacial-lake.jpg';
+
+  return KEW_DEFAULT_OG_CARD_PATH;
+}
+
+/**
+ * Resolves any image path or external URL onto a complete Open Graph & Twitter Card
+ * descriptor with explicit `width`, `height`, `type`, and `secureUrl` so Facebook,
+ * WhatsApp, LinkedIn, X, and Telegram render previews on the very first share.
+ */
+export function resolveSocialOgCard(
+  rawImagePath: string | undefined,
+  origin: string,
+  alt: string,
+  fallbackRoutePath = '/'
+): ResolvedOgSocialCard {
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const candidate = (rawImagePath || '').trim() || inferModuleOgImagePath(fallbackRoutePath);
+
+  if (/^https?:\/\//i.test(candidate)) {
+    try {
+      const parsed = new URL(candidate);
+      const isSameDomain =
+        parsed.hostname === 'kashmir-ecowatch.com' ||
+        parsed.hostname === 'www.kashmir-ecowatch.com' ||
+        parsed.hostname === 'dispatch.kashmir-ecowatch.com';
+      if (isSameDomain) {
+        const mappedSameHost = OG_SOCIAL_CARD_MAP[parsed.pathname];
+        if (mappedSameHost) {
+          const finalUrl = `${cleanOrigin}${mappedSameHost}`;
+          return {
+            url: finalUrl,
+            secureUrl: finalUrl.startsWith('https://') ? finalUrl : undefined,
+            width: OG_SOCIAL_CARD_WIDTH,
+            height: OG_SOCIAL_CARD_HEIGHT,
+            type: OG_SOCIAL_CARD_MIME,
+            alt,
+          };
+        }
+      }
+    } catch {
+      // Fall through to external URL descriptor
+    }
+    return {
+      url: candidate,
+      secureUrl: candidate.startsWith('https://') ? candidate : undefined,
+      alt,
+    };
+  }
+
+  const cleanLocal = (candidate.split(/[?#]/)[0] || KEW_DEFAULT_OG_CARD_PATH).startsWith('/')
+    ? candidate.split(/[?#]/)[0]
+    : `/${candidate.split(/[?#]/)[0]}`;
+
+  const mappedOgPath = OG_SOCIAL_CARD_MAP[cleanLocal];
+  if (mappedOgPath) {
+    const finalUrl = `${cleanOrigin}${mappedOgPath}`;
+    return {
+      url: finalUrl,
+      secureUrl: finalUrl.startsWith('https://') ? finalUrl : undefined,
+      width: OG_SOCIAL_CARD_WIDTH,
+      height: OG_SOCIAL_CARD_HEIGHT,
+      type: OG_SOCIAL_CARD_MIME,
+      alt,
+    };
+  }
+
+  const directUrl = `${cleanOrigin}${cleanLocal}`;
+  const inferredMime = /\.png$/i.test(cleanLocal)
+    ? 'image/png'
+    : /\.webp$/i.test(cleanLocal)
+    ? 'image/webp'
+    : /\.jpe?g$/i.test(cleanLocal)
+    ? 'image/jpeg'
+    : undefined;
+
+  return {
+    url: directUrl,
+    secureUrl: directUrl.startsWith('https://') ? directUrl : undefined,
+    ...(inferredMime ? { type: inferredMime } : {}),
+    alt,
+  };
+}
 
 export interface PageMetadataOptions {
   title: string;
@@ -128,9 +383,13 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
       ? toDispatchCanonicalUrl(dispatchSubpath)
       : toAbsoluteCanonicalUrl(toInternalDispatchPath(dispatchSubpath));
     const rawImg = opts.imagePath || DISPATCH_IDENTITY.defaultOgImagePath;
-    const dispatchImageUrl = /^https?:\/\//i.test(rawImg)
-      ? rawImg
-      : `${activeDispatchOrigin}${rawImg.startsWith('/') ? rawImg : `/${rawImg}`}`;
+    const dispatchOgAlt = `${cleanDispatchTitle} — ${DISPATCH_IDENTITY.officialName}`;
+    const dispatchOgCard = resolveSocialOgCard(
+      rawImg,
+      activeDispatchOrigin,
+      dispatchOgAlt,
+      opts.canonicalPath
+    );
     const rssFeedHref = IS_DISPATCH_SUBDOMAIN_LIVE
       ? DISPATCH_IDENTITY.rssFeedUrl
       : `${CANONICAL_SITE_URL}/himalayan-dispatch/feed.xml`;
@@ -201,8 +460,12 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
         type: opts.ogType || 'website',
         images: [
           {
-            url: dispatchImageUrl,
-            alt: `${cleanDispatchTitle} — ${DISPATCH_IDENTITY.officialName}`,
+            url: dispatchOgCard.url,
+            ...(dispatchOgCard.secureUrl ? { secureUrl: dispatchOgCard.secureUrl } : {}),
+            ...(dispatchOgCard.width ? { width: dispatchOgCard.width } : {}),
+            ...(dispatchOgCard.height ? { height: dispatchOgCard.height } : {}),
+            ...(dispatchOgCard.type ? { type: dispatchOgCard.type } : {}),
+            alt: dispatchOgCard.alt,
           },
         ],
         ...(opts.ogType === 'article' && opts.publishedTime
@@ -218,7 +481,14 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
         creator: KEW_IDENTITY.twitterHandle,
         title: fullDispatchTitle,
         description: opts.description,
-        images: [dispatchImageUrl],
+        images: [
+          {
+            url: dispatchOgCard.url,
+            ...(dispatchOgCard.width ? { width: dispatchOgCard.width } : {}),
+            ...(dispatchOgCard.height ? { height: dispatchOgCard.height } : {}),
+            alt: dispatchOgCard.alt,
+          },
+        ],
       },
     };
   }
@@ -238,7 +508,13 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
   const effectiveCanonicalPath =
     DUPLICATE_ROUTE_CANONICAL_OVERRIDES[opts.canonicalPath] || opts.canonicalPath;
   const canonicalUrl = toAbsoluteCanonicalUrl(effectiveCanonicalPath);
-  const imageUrl = toAbsoluteCanonicalUrl(opts.imagePath || KEW_IDENTITY.logoPath);
+  const kewOgAlt = `${cleanBaseTitle} — ${KEW_IDENTITY.extendedName}`;
+  const kewOgCard = resolveSocialOgCard(
+    opts.imagePath,
+    CANONICAL_SITE_URL,
+    kewOgAlt,
+    effectiveCanonicalPath
+  );
   const shouldNoIndex = Boolean(opts.noIndex || isNonPublicRoute(opts.canonicalPath));
 
   const otherMeta: Record<string, string | string[]> = {};
@@ -329,8 +605,12 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
       type: opts.ogType || 'website',
       images: [
         {
-          url: imageUrl,
-          alt: `${cleanBaseTitle} — ${KEW_IDENTITY.extendedName}`,
+          url: kewOgCard.url,
+          ...(kewOgCard.secureUrl ? { secureUrl: kewOgCard.secureUrl } : {}),
+          ...(kewOgCard.width ? { width: kewOgCard.width } : {}),
+          ...(kewOgCard.height ? { height: kewOgCard.height } : {}),
+          ...(kewOgCard.type ? { type: kewOgCard.type } : {}),
+          alt: kewOgCard.alt,
         },
       ],
       ...(opts.ogType === 'article' && opts.publishedTime
@@ -346,7 +626,14 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
       creator: KEW_IDENTITY.twitterHandle,
       title: fullTitle,
       description: opts.description,
-      images: [imageUrl],
+      images: [
+        {
+          url: kewOgCard.url,
+          ...(kewOgCard.width ? { width: kewOgCard.width } : {}),
+          ...(kewOgCard.height ? { height: kewOgCard.height } : {}),
+          alt: kewOgCard.alt,
+        },
+      ],
     },
     ...(Object.keys(otherMeta).length > 0 ? { other: otherMeta } : {}),
   };

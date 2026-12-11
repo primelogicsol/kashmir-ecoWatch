@@ -12,7 +12,8 @@
     "audit:scientific-integrity": "node scripts/audit/scientific-data-integrity-guard.js",
     "audit:cta-contrast": "node scripts/audit/cta-contrast-audit.js",
     "audit:hero-compliance": "node scripts/audit/hero-compliance-audit.js",
-    "test:dispatch-sharing": "node scripts/audit/himalayan-dispatch-sharing-test.js"
+    "test:dispatch-sharing": "node scripts/audit/himalayan-dispatch-sharing-test.js",
+    "generate:og-cards": "node scripts/generate-og-social-cards.js"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",

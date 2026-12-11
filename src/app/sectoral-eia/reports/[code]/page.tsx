@@ -7,6 +7,7 @@ import {
   buildScholarlyArticleJsonLd,
 } from '@/lib/seo/structured-data';
 import { CANONICAL_SITE_URL, KEW_OFFICIAL_LOGO_PATH } from '@/lib/seo/entity-identity';
+import { resolveSocialOgCard } from '@/lib/seo/route-metadata';
 import {
   getMergedMasterRecord,
   getMergedResearchDossiers,
@@ -29,12 +30,21 @@ export async function generateMetadata({
     return { title: 'Scientific Research Report | Kashmir EcoWatch' };
   }
   const { dossier } = master;
-  const canonicalUrl = `${CANONICAL_SITE_URL}/sectoral-eia/reports/${dossier.code.toLowerCase()}`;
-  const ogImagePath = master.editorialNarrative?.openingPlate?.src || KEW_OFFICIAL_LOGO_PATH;
-  const ogImageUrl = ogImagePath.startsWith('http')
-    ? ogImagePath
-    : `${CANONICAL_SITE_URL}${ogImagePath}`;
-  const officialLogoUrl = `${CANONICAL_SITE_URL}${KEW_OFFICIAL_LOGO_PATH}`;
+  const canonicalPath = `/sectoral-eia/reports/${dossier.code.toLowerCase()}`;
+  const canonicalUrl = `${CANONICAL_SITE_URL}${canonicalPath}`;
+  const ogImagePath = master.editorialNarrative?.openingPlate?.src;
+  const primaryOgCard = resolveSocialOgCard(
+    ogImagePath,
+    CANONICAL_SITE_URL,
+    `${dossier.code}: ${dossier.title}`,
+    canonicalPath
+  );
+  const brandOgCard = resolveSocialOgCard(
+    KEW_OFFICIAL_LOGO_PATH,
+    CANONICAL_SITE_URL,
+    'Kashmir EcoWatch Official Social Card',
+    canonicalPath
+  );
 
   return {
     title: `${dossier.code}: ${dossier.title} | Kashmir EcoWatch`,
@@ -47,15 +57,40 @@ export async function generateMetadata({
       siteName: 'Kashmir EcoWatch (KEW Western Himalayan)',
       type: 'article',
       images: [
-        { url: ogImageUrl, alt: `${dossier.code}: ${dossier.title}` },
-        { url: officialLogoUrl, alt: 'Kashmir EcoWatch Official Logo' },
+        {
+          url: primaryOgCard.url,
+          ...(primaryOgCard.secureUrl ? { secureUrl: primaryOgCard.secureUrl } : {}),
+          ...(primaryOgCard.width ? { width: primaryOgCard.width } : {}),
+          ...(primaryOgCard.height ? { height: primaryOgCard.height } : {}),
+          ...(primaryOgCard.type ? { type: primaryOgCard.type } : {}),
+          alt: primaryOgCard.alt,
+        },
+        ...(brandOgCard.url !== primaryOgCard.url
+          ? [
+              {
+                url: brandOgCard.url,
+                ...(brandOgCard.secureUrl ? { secureUrl: brandOgCard.secureUrl } : {}),
+                ...(brandOgCard.width ? { width: brandOgCard.width } : {}),
+                ...(brandOgCard.height ? { height: brandOgCard.height } : {}),
+                ...(brandOgCard.type ? { type: brandOgCard.type } : {}),
+                alt: brandOgCard.alt,
+              },
+            ]
+          : []),
       ],
     },
     twitter: {
       card: 'summary_large_image',
       title: `${dossier.code} — ${dossier.title}`,
       description: dossier.abstract,
-      images: [ogImageUrl],
+      images: [
+        {
+          url: primaryOgCard.url,
+          ...(primaryOgCard.width ? { width: primaryOgCard.width } : {}),
+          ...(primaryOgCard.height ? { height: primaryOgCard.height } : {}),
+          alt: primaryOgCard.alt,
+        },
+      ],
     },
   };
 }

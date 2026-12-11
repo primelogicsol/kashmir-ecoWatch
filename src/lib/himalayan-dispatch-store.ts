@@ -86,6 +86,7 @@ import {
 import {
   getPublishedAnieStories,
   readAnieStore,
+  readAnieStoreReadonly,
   recordAnieAudit,
   writeAnieStore,
 } from '@/lib/hd-anie/store';
@@ -94,8 +95,10 @@ import {
   getCanonicalStoryHdnOverrides,
   getHdnPublishedDailyDispatches,
   getHdnPublishedMagazineStories,
+  getHdnStoreCacheStamp,
   getPublicHdnEditionsMerged,
   readHdnStore,
+  readHdnStoreReadonly,
 } from '@/lib/hdn/store';
 import {
   computeDailyDispatchMetrics,
@@ -315,7 +318,22 @@ export function readDispatchStore(): DispatchPersistentStoreData {
   }
 }
 
+const ANIE_STORE_STAMP_FILE = path.join(process.cwd(), 'data', 'hd-anie-store.json');
+let cachedPublicStoriesKey = '';
+let cachedPublicStoriesList: MagazineStory[] | null = null;
+
+function getSingleFileStamp(filePath: string): string {
+  try {
+    const st = fs.statSync(filePath);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return 'missing';
+  }
+}
+
 export function writeDispatchStore(data: DispatchPersistentStoreData): void {
+  cachedPublicStoriesList = null;
+  cachedPublicStoriesKey = '';
   try {
     const dir = path.dirname(STORE_FILE);
     if (!fs.existsSync(dir)) {
@@ -388,7 +406,7 @@ function mapStatusToLifecycleStep(
  */
 export function getAllMergedStoriesInternal(): MagazineStory[] {
   const store = readDispatchStore();
-  const hdnStore = readHdnStore();
+  const hdnStore = readHdnStoreReadonly();
   const hdnOverrides = getCanonicalStoryHdnOverrides();
   return MAGAZINE_STORIES.map((story) => {
     const ov = store.storyWorkflowOverrides[story.slug];
@@ -482,7 +500,11 @@ export function getAllMergedAssignmentsInternal(): ForthcomingAssignment[] {
  * stories with administrator-approved & published HD-ANIE articles seamlessly).
  */
 export function getPublicPublishedStories(): MagazineStory[] {
-  const hdnStore = readHdnStore();
+  const combinedStamp = `${getSingleFileStamp(STORE_FILE)}|${getHdnStoreCacheStamp()}|${getSingleFileStamp(ANIE_STORE_STAMP_FILE)}`;
+  if (cachedPublicStoriesList && cachedPublicStoriesKey === combinedStamp) {
+    return cachedPublicStoriesList;
+  }
+  const hdnStore = readHdnStoreReadonly();
   const allowedPublicStages = new Set<EditorialWorkflowStage>([
     'editorial_approval',
     'publication',
@@ -514,6 +536,8 @@ export function getPublicPublishedStories(): MagazineStory[] {
       hasCompletedIndependentReview,
     });
   }
+  cachedPublicStoriesKey = combinedStamp;
+  cachedPublicStoriesList = combined;
   return combined;
 }
 
@@ -704,7 +728,7 @@ export function getPublicJournalists(): JournalistProfile[] {
       };
     });
 
-  const hdnExtraProfiles: JournalistProfile[] = readHdnStore()
+  const hdnExtraProfiles: JournalistProfile[] = readHdnStoreReadonly()
     .accounts.filter(
       (acc) =>
         acc.status === 'active' &&
@@ -2113,7 +2137,7 @@ export function adminTransferAnieDossierToJournalist(
 
 export function getPublicDailyDispatches(): DailyDispatchArticle[] {
   const store = readDispatchStore();
-  const anieStore = readAnieStore();
+  const anieStore = readAnieStoreReadonly();
 
   const aniePublishedDispatches: DailyDispatchArticle[] = anieStore.drafts
     .filter((d) => d.editorialStatus === 'published' && d.stream === 'daily_dispatch')

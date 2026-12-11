@@ -4,13 +4,20 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { buildBreadcrumbJsonLd } from '@/lib/seo/structured-data';
 import {
   CANONICAL_SITE_URL,
-  KEW_OFFICIAL_LOGO_PATH,
   ORGANIZATION_ENTITY_ID,
 } from '@/lib/seo/entity-identity';
+import { resolveSocialOgCard } from '@/lib/seo/route-metadata';
 import { getMergedResearchDossiers } from '@/lib/sectoral-research-store';
 import { ResearchPortfolioExplorerClient } from '@/components/sectoral-eia/ResearchPortfolioExplorerClient';
 
 export const dynamic = 'force-dynamic';
+
+const reportsIndexOgCard = resolveSocialOgCard(
+  '/images/sectoral-eia/eia-tourism-carrying-capacity.jpg',
+  CANONICAL_SITE_URL,
+  'Western Himalayan Scientific Research Series (101 Dossiers) — Kashmir EcoWatch',
+  '/sectoral-eia/reports'
+);
 
 export const metadata: Metadata = {
   title: 'Western Himalayan Scientific Research Series (101 Dossiers) | Kashmir EcoWatch',
@@ -23,14 +30,30 @@ export const metadata: Metadata = {
       'Published scientific assessments, regional limnological monographs in peer review, and externally researched scoping dossiers across 23 environmental sectors.',
     url: `${CANONICAL_SITE_URL}/sectoral-eia/reports`,
     siteName: 'Kashmir EcoWatch (KEW Western Himalayan)',
-    images: [{ url: `${CANONICAL_SITE_URL}${KEW_OFFICIAL_LOGO_PATH}`, alt: 'Kashmir EcoWatch Official Logo' }],
+    images: [
+      {
+        url: reportsIndexOgCard.url,
+        ...(reportsIndexOgCard.secureUrl ? { secureUrl: reportsIndexOgCard.secureUrl } : {}),
+        ...(reportsIndexOgCard.width ? { width: reportsIndexOgCard.width } : {}),
+        ...(reportsIndexOgCard.height ? { height: reportsIndexOgCard.height } : {}),
+        ...(reportsIndexOgCard.type ? { type: reportsIndexOgCard.type } : {}),
+        alt: reportsIndexOgCard.alt,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Western Himalayan Scientific Research Series (101 Dossiers) — Kashmir EcoWatch',
     description:
       'Published scientific assessments, regional limnological monographs in peer review, and externally researched scoping dossiers across 23 environmental sectors.',
-    images: [`${CANONICAL_SITE_URL}${KEW_OFFICIAL_LOGO_PATH}`],
+    images: [
+      {
+        url: reportsIndexOgCard.url,
+        ...(reportsIndexOgCard.width ? { width: reportsIndexOgCard.width } : {}),
+        ...(reportsIndexOgCard.height ? { height: reportsIndexOgCard.height } : {}),
+        alt: reportsIndexOgCard.alt,
+      },
+    ],
   },
 };
 

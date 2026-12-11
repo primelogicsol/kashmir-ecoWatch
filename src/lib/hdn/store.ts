@@ -1390,7 +1390,36 @@ export function readHdnStore(): HdnPersistentStore {
   }
 }
 
+let cachedHdnReadonlyKey = '';
+let cachedHdnReadonlyStore: HdnPersistentStore | null = null;
+
+function getHdnFileStamp(filePath: string): string {
+  try {
+    const st = fs.statSync(filePath);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return 'missing';
+  }
+}
+
+export function getHdnStoreCacheStamp(): string {
+  return `${getHdnFileStamp(HDN_STORE_FILE)}|${getHdnFileStamp(DISPATCH_LEGACY_STORE_FILE)}`;
+}
+
+export function readHdnStoreReadonly(): HdnPersistentStore {
+  const key = getHdnStoreCacheStamp();
+  if (cachedHdnReadonlyStore && cachedHdnReadonlyKey === key) {
+    return cachedHdnReadonlyStore;
+  }
+  const fresh = readHdnStore();
+  cachedHdnReadonlyKey = getHdnStoreCacheStamp();
+  cachedHdnReadonlyStore = fresh;
+  return fresh;
+}
+
 export function writeHdnStore(store: HdnPersistentStore): void {
+  cachedHdnReadonlyStore = null;
+  cachedHdnReadonlyKey = '';
   try {
     const dir = path.dirname(HDN_STORE_FILE);
     if (!fs.existsSync(dir)) {
@@ -2820,7 +2849,7 @@ export function createOrUpdateConfidentialSource(
  * reflect HDN publication/unpublication/corrections instantaneously!
  */
 export function getHdnPublishedMagazineStories(): MagazineStory[] {
-  const store = readHdnStore();
+  const store = readHdnStoreReadonly();
   return store.manuscripts
     .filter(
       (m) =>
@@ -2905,7 +2934,7 @@ export function getHdnPublishedMagazineStories(): MagazineStory[] {
  * Projects published HDN Daily Dispatch manuscripts into `DailyDispatchArticle[]`
  */
 export function getHdnPublishedDailyDispatches(): DailyDispatchArticle[] {
-  const store = readHdnStore();
+  const store = readHdnStoreReadonly();
   return store.manuscripts
     .filter((m) => m.workflowStatus === 'published' && m.publicationStream === 'daily_dispatch')
     .map((m) => {
@@ -2971,7 +3000,7 @@ export function getHdnPublishedDailyDispatches(): DailyDispatchArticle[] {
  * (e.g., if an administrator unpublishes, edits, or appends corrections to a canonical story!).
  */
 export function getCanonicalStoryHdnOverrides(): Map<string, HdnArticleManuscript> {
-  const store = readHdnStore();
+  const store = readHdnStoreReadonly();
   const map = new Map<string, HdnArticleManuscript>();
   for (const m of store.manuscripts) {
     if (m.originType === 'canonical_magazine_story') {
@@ -2982,7 +3011,7 @@ export function getCanonicalStoryHdnOverrides(): Map<string, HdnArticleManuscrip
 }
 
 export function getPublicHdnEditionsMerged(): MagazineEdition[] {
-  const store = readHdnStore();
+  const store = readHdnStoreReadonly();
   return store.editions.map((ed) => ({
     id: ed.id,
     slug: ed.slug,

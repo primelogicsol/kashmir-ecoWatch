@@ -186,7 +186,33 @@ export function readAnieStore(): AniePersistentStore {
   }
 }
 
+let cachedAnieReadonlyKey = '';
+let cachedAnieReadonlyStore: AniePersistentStore | null = null;
+
+function getFileStamp(filePath: string): string {
+  try {
+    const st = fs.statSync(filePath);
+    return `${st.mtimeMs}:${st.size}`;
+  } catch {
+    return 'missing';
+  }
+}
+
+export function readAnieStoreReadonly(): AniePersistentStore {
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
+  if (cachedAnieReadonlyStore && cachedAnieReadonlyKey === key) {
+    return cachedAnieReadonlyStore;
+  }
+  const fresh = readAnieStore();
+  cachedAnieReadonlyKey = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
+  cachedAnieReadonlyStore = fresh;
+  return fresh;
+}
+
 export function writeAnieStore(store: AniePersistentStore): void {
+  cachedAnieReadonlyStore = null;
+  cachedAnieReadonlyKey = '';
   try {
     const dir = path.dirname(ANIE_STORE_FILE);
     if (!fs.existsSync(dir)) {
@@ -225,7 +251,7 @@ export function recordAnieAudit(
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function getPublishedAnieStories(stream?: AniePublicationStream): MagazineStory[] {
-  const store = readAnieStore();
+  const store = readAnieStoreReadonly();
   return store.drafts
     .filter(
       (d) =>
@@ -237,7 +263,7 @@ export function getPublishedAnieStories(stream?: AniePublicationStream): Magazin
 }
 
 export function getPublishedAnieStoryBySlug(slug: string): MagazineStory | null {
-  const store = readAnieStore();
+  const store = readAnieStoreReadonly();
   const found = store.drafts.find(
     (d) => d.slug === slug && d.editorialStatus === 'published'
   );

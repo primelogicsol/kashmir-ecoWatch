@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/**
+ * KASHMIR ECOWATCH (KEW) & HIMALAYAN DISPATCH — UNIVERSAL OG SOCIAL CARD GENERATOR
+ *
+ * Converts all public raster assets (`public/images/**` + `/kew_LOGO.png`) into
+ * clean, C2PA-free, standard baseline 1200x630 JPEGs (<240 KB) under `public/images/og/`
+ * and emits `src/lib/seo/og-image-manifest.ts` for O(1) zero-I/O metadata resolution
+ * across Facebook, WhatsApp, LinkedIn, X (Twitter), and Telegram.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const sharp = require('sharp');
+
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(ROOT, 'public');
+const IMAGES_DIR = path.join(PUBLIC_DIR, 'images');
+const OG_OUT_DIR = path.join(IMAGES_DIR, 'og');
+const MANIFEST_TS_PATH = path.join(ROOT, 'src', 'lib', 'seo', 'og-image-manifest.ts');
+
+const TARGET_WIDTH = 1200;
+const TARGET_HEIGHT = 630;
+const MAX_BYTES = 240 * 1024; // Strictly under WhatsApp 300 KB threshold
+
+function collectImages(dir, list = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (full === OG_OUT_DIR || full.startsWith(OG_OUT_DIR + path.sep)) continue;
+    if (entry.isDirectory()) {
+      collectImages(full, list);
+    } else if (/\.(jpe?g|png|webp)$/i.test(entry.name)) {
+      const relFromPublic = '/' + path.relative(PUBLIC_DIR, full).replace(/\\/g, '/');
+      // Respect robots.txt exclusion for restricted drinking-water internal files
+      if (/^\/images\/hazard-intelligence\/DRINKING/i.test(relFromPublic)) continue;
+      list.push({ full, relFromPublic });
+    }
+  }
+  return list;
+}
+
+async function encodeBoundedJpeg(pipelineFactory) {
+  for (const quality of [80, 72, 64, 56]) {
+    const buf = await pipelineFactory()
+      .jpeg({
+        quality,
+        mozjpeg: true,
+        progressive: false, // Baseline DCT JPEG for maximum social crawler compatibility
+        chromaSubsampling: '4:2:0',
+      })
+      .toBuffer();
+    if (buf.length <= MAX_BYTES || quality === 56) {
+      return buf;
+    }
+  }
+}
+
+async function buildLogoDefaultCard(logoFullPath, outFullPath) {
+  const logoResized = await sharp(logoFullPath)
+    .resize(460, 460, { fit: 'contain', background: { r: 2, g: 6, b: 23, alpha: 0 } })
+    .png()
+    .toBuffer();
+
+  const buf = await encodeBoundedJpeg(() =>
+    sharp({
+      create: {
+        width: TARGET_WIDTH,
+        height: TARGET_HEIGHT,
+        channels: 3,
+        background: { r: 2, g: 6, b: 23 }, // #020617 KEW institutional slate
+      },
+    }).composite([{ input: logoResized, gravity: 'center' }])
+  );
+
+  fs.mkdirSync(path.dirname(outFullPath), { recursive: true });
+  fs.writeFileSync(outFullPath, buf);
+  return buf.length;
+}
+
+async function processSourceImage(full, relFromPublic) {
+  const relInsideImages = relFromPublic.replace(/^\/images\//, '');
+  const parsed = path.parse(relInsideImages);
+  const ogRelPath = `/images/og/${parsed.dir ? parsed.dir + '/' : ''}${parsed.name}.jpg`.replace(/\\/g, '/');
+  const outFullPath = path.join(PUBLIC_DIR, ogRelPath);
+
+  const meta = await sharp(full).metadata();
+  const w = meta.width || TARGET_WIDTH;
+  const h = meta.height || TARGET_HEIGHT;
+  const aspect = w / h;
+  const isLogoOrSquareGraphic =
+    aspect < 1.15 || Boolean(meta.hasAlpha && /logo|partners|bear|markhor|tiger/i.test(relFromPublic));
+
+  const buf = await encodeBoundedJpeg(() => {
+    let pipe = sharp(full).rotate(); // Auto-orient and strip EXIF/C2PA APP11 segments
+    if (meta.hasAlpha) {
+      pipe = pipe.flatten({ background: { r: 2, g: 6, b: 23 } });
+    }
+    if (isLogoOrSquareGraphic) {
+      return pipe.resize(TARGET_WIDTH, TARGET_HEIGHT, {
+        fit: 'contain',
+        background: { r: 2, g: 6, b: 23 },
+      });
+    }
+    return pipe.resize(TARGET_WIDTH, TARGET_HEIGHT, {
+      fit: 'cover',
+      position: 'centre',
+    });
+  });
+
+  fs.mkdirSync(path.dirname(outFullPath), { recursive: true });
+  fs.writeFileSync(outFullPath, buf);
+  return { ogRelPath, bytes: buf.length };
+}
+
+async function main() {
+  const manifest = {};
+  let maxBytesSeen = 0;
+
+  // 1. Default institutional KEW 1200x630 card from /kew_LOGO.png
+  const logoFull = path.join(PUBLIC_DIR, 'kew_LOGO.png');
+  const defaultOgRel = '/images/og/kew-default-card.jpg';
+  const defaultBytes = await buildLogoDefaultCard(logoFull, path.join(PUBLIC_DIR, defaultOgRel));
+  manifest['/kew_LOGO.png'] = defaultOgRel;
+  manifest[defaultOgRel] = defaultOgRel;
+  if (defaultBytes > maxBytesSeen) maxBytesSeen = defaultBytes;
+
+  // 2. All public/images/** assets
+  const sources = collectImages(IMAGES_DIR);
+  for (const item of sources) {
+    const { ogRelPath, bytes } = await processSourceImage(item.full, item.relFromPublic);
+    manifest[item.relFromPublic] = ogRelPath;
+    manifest[ogRelPath] = ogRelPath;
+    if (bytes > maxBytesSeen) maxBytesSeen = bytes;
+  }
+
+  const sortedEntries = Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b));
+  const tsLines = [
+    '// AUTO-GENERATED BY scripts/generate-og-social-cards.js — DO NOT EDIT MANUALLY',
+    '// Maps public image paths onto pre-rendered 1200x630 (<240 KB) baseline JPEG social cards.',
+    '',
+    'export const OG_SOCIAL_CARD_WIDTH = 1200 as const;',
+    'export const OG_SOCIAL_CARD_HEIGHT = 630 as const;',
+    "export const OG_SOCIAL_CARD_MIME = 'image/jpeg' as const;",
+    `export const KEW_DEFAULT_OG_CARD_PATH = '${defaultOgRel}' as const;`,
+    '',
+    'export const OG_SOCIAL_CARD_MAP: Readonly<Record<string, string>> = {',
+    ...sortedEntries.map(([src, dest]) => `  ${JSON.stringify(src)}: ${JSON.stringify(dest)},`),
+    '};',
+    '',
+  ];
+
+  fs.writeFileSync(MANIFEST_TS_PATH, tsLines.join('\n'), 'utf8');
+  console.log(
+    `Generated ${sources.length + 1} 1200x630 OG JPEG cards (max ${(maxBytesSeen / 1024).toFixed(1)} KB) and wrote ${path.relative(ROOT, MANIFEST_TS_PATH)}`
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
