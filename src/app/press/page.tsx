@@ -154,7 +154,7 @@ export default function PressAndMediaKitPage() {
     },
   ];
 
-  const standardPressAttribution = `Source: Kashmir EcoWatch Western Himalayan (${CANONICAL_SITE_URL}; DOI: 10.5281/zenodo.25684817), licensed under CC BY-NC 4.0 (Non-Commercial).`;
+  const standardPressAttribution = `Source: Kashmir EcoWatch Western Himalayan (${CANONICAL_SITE_URL}; DOI: 10.5281/zenodo.25684817; Wikidata: Q143154527), licensed under CC BY-NC 4.0 (Non-Commercial).`;
   const apaCitation = `Kashmir EcoWatch. (2026). Kashmir EcoWatch (KEW): Integrated Environmental Intelligence, Satellite Change-Detection, and Ecological Synthesis Architecture for the Western Himalayas (KEW-WP-2026-001). Zenodo. https://doi.org/10.5281/zenodo.25684817`;
   const bibtexCitation = `@techreport{kashmir_ecowatch_2026,
   author       = {{Kashmir EcoWatch}},

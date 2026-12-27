@@ -12,6 +12,7 @@ import {
   FOUNDER_PERSON_ENTITY_ID,
   KEW_IDENTITY,
   KEW_WHITEPAPER_ZENODO,
+  KEW_WIKIDATA_ENTITY,
   ORGANIZATION_ENTITY_ID,
   WEBSITE_ENTITY_ID,
 } from './entity-identity';
@@ -47,6 +48,14 @@ export function buildRootEntityGraph() {
         name: KEW_IDENTITY.officialName,
         legalName: KEW_IDENTITY.extendedName,
         alternateName: [...KEW_IDENTITY.organizationAlternateNames],
+        identifier: [
+          {
+            '@type': 'PropertyValue',
+            propertyID: 'Wikidata',
+            value: KEW_WIKIDATA_ENTITY.qid,
+            url: KEW_WIKIDATA_ENTITY.wikiUrl,
+          },
+        ],
         url: CANONICAL_HOMEPAGE_URL,
         logo: {
           '@type': 'ImageObject',

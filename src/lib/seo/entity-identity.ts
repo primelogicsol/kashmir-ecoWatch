@@ -15,9 +15,15 @@ export const FOUNDER_PERSON_ENTITY_ID = `${CANONICAL_SITE_URL}/about/founder#per
 export const DKF_ORGANIZATION_ENTITY_ID = 'https://dkf.sufisciencecenter.info/#organization';
 
 /**
- * Verified Zenodo Institutional Whitepaper & Repository Identifiers (KEW-WP-2026-001).
- * Verified against Zenodo REST API (/api/records/25684817 & /api/communities/kashmir-ecowatch).
+ * Verified Wikidata Entity & Zenodo Institutional Whitepaper Identifiers.
+ * Verified against Wikidata Special:EntityData/Q143154527.json and Zenodo REST API.
  */
+export const KEW_WIKIDATA_ENTITY = {
+  qid: 'Q143154527',
+  wikiUrl: 'https://www.wikidata.org/wiki/Q143154527',
+  entityUri: 'https://www.wikidata.org/entity/Q143154527',
+} as const;
+
 export const KEW_WHITEPAPER_ZENODO = {
   code: 'KEW-WP-2026-001',
   title:
@@ -207,14 +213,16 @@ export const KEW_IDENTITY = {
     relationship: 'Corporate Social Responsibility (CSR) Software & Cloud Partner',
   },
   officialSocialProfiles: [
+    'https://www.wikidata.org/wiki/Q143154527',
+    'https://www.wikidata.org/entity/Q143154527',
+    'https://zenodo.org/communities/kashmir-ecowatch/',
+    'https://zenodo.org/records/25684817',
+    'https://doi.org/10.5281/zenodo.25684817',
     'https://www.facebook.com/Kashmirecowatch/',
     'https://x.com/KashmirEcoWatch',
     'https://www.linkedin.com/company/kashmir-ecowatch/',
     'https://www.youtube.com/channel/UCraDr3i5A3k0j7typ6tOOsQ',
     'https://www.youtube.com/playlist?list=PLhu9NyNCTr7jRfvo6ktcYSayRtURCDVnM',
-    'https://zenodo.org/communities/kashmir-ecowatch/',
-    'https://zenodo.org/records/25684817',
-    'https://doi.org/10.5281/zenodo.25684817',
   ],
   knowsAbout: [
     'Western Himalayan Environmental Science',

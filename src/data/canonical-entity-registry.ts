@@ -127,7 +127,7 @@ export const CANONICAL_ENTITIES: CanonicalEntity[] = [
     region: 'Multi-Region',
     verificationStatus: 'PUBLISHED',
     evidenceTiers: ['CERTIFIED_DOCUMENT', 'PEER_REVIEWED'],
-    primarySourceCitation: 'https://kashmir-ecowatch.com/#organization (Historical origins: 1999–2001 as ESRO · Revived 2026)',
+    primarySourceCitation: 'https://kashmir-ecowatch.com/#organization · DOI: 10.5281/zenodo.25684817 · Wikidata: Q143154527 (Historical origins: 1999–2001 as ESRO · Revived 2026)',
     connectedEntities: ['org-dkf-usa', 'org-kumar-trust-usa', 'person-sheikh-noor-ud-din'],
     sourceModuleLinks: [
       { moduleName: 'About KEW', route: '/about', localRecordId: 'kew-org-root', relationship: 'Canonical Institutional Profile' },

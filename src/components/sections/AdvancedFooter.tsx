@@ -356,6 +356,15 @@ export function AdvancedFooter() {
                 >
                   Zenodo Repository
                 </a>
+                <span className="text-slate-700 mx-1.5">|</span>
+                <a
+                  href="https://www.wikidata.org/wiki/Q143154527"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-emerald-300 font-mono transition-colors"
+                >
+                  Wikidata: Q143154527
+                </a>
               </div>
             </div>
 

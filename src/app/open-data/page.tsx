@@ -863,6 +863,15 @@ export default function OpenDataPortalPage() {
                       >
                         Zenodo Repository
                       </a>
+                      <span className="text-slate-600">|</span>
+                      <a
+                        href="https://www.wikidata.org/wiki/Q143154527"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-300 hover:text-emerald-300 font-mono underline underline-offset-2"
+                      >
+                        Wikidata: Q143154527
+                      </a>
                     </div>
                   </Section>
 
