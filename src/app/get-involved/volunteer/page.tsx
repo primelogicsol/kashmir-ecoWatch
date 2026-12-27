@@ -15,6 +15,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 /* ─── Contributor Categories ─────────────────────────────────────────── */
 
@@ -202,6 +206,21 @@ const kewStats = [
 /* ─── Sidebar Panels ─────────────────────────────────────────────────── */
 
 function WhyVolunteer() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const dynamicStats = [
+    {
+      label: 'Verified Contributors',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedContributorsCount, '0'),
+      sub: 'Registration Open',
+    },
+    {
+      label: 'Verified Observations',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedObservationsCount, '0'),
+      sub: 'Awaiting Verified Records',
+    },
+    { label: 'Districts Monitored', value: '46', sub: '5 Subregions' },
+    { label: 'Scientific Divisions', value: '15', sub: '15/15 Domains' },
+  ];
   return (
     <div className="rounded-2xl border border-emerald-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -209,15 +228,17 @@ function WhyVolunteer() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Why Contribute to KEW?</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        Every contribution — however small — strengthens the Western Himalayas' environmental
-        intelligence network. Your observations, reports, and expertise directly shape conservation
-        decisions, hazard alerts, and policy at the district level.
+        Every verified contribution strengthens the Western Himalayas' environmental intelligence network. University students and researchers may also apply through{' '}
+        <Link href="/research-opportunities" className="text-emerald-400 underline font-semibold">
+          Research Opportunities
+        </Link>.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        {kewStats.map(({ label, value, icon: Icon }) => (
+        {dynamicStats.map(({ label, value, sub }) => (
           <div key={label} className="rounded-xl bg-white/5 border border-white/5 p-3 text-center">
             <div className="text-lg font-bold text-white">{value}</div>
-            <div className="text-[10px] text-slate-400">{label}</div>
+            <div className="text-[10px] text-slate-300">{label}</div>
+            <div className="text-[9px] text-emerald-400/80 mt-0.5">{sub}</div>
           </div>
         ))}
       </div>

@@ -13,6 +13,10 @@ import { motion } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { KewBrandIdentity } from '@/components/common/KewBrandIdentity';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 const programs = [
   {
@@ -99,15 +103,27 @@ const participationWorkflow = [
 ];
 
 const districtLeaders = [
-  { district: 'Srinagar', contributors: 156, trend: 'increasing' },
-  { district: 'Anantnag', contributors: 98, trend: 'increasing' },
-  { district: 'Baramulla', contributors: 87, trend: 'stable' },
-  { district: 'Pulwama', contributors: 72, trend: 'increasing' },
-  { district: 'Kulgam', contributors: 54, trend: 'stable' },
-  { district: 'Ganderbal', contributors: 48, trend: 'decreasing' },
+  { district: 'Srinagar', statusLabel: 'Registration Open' },
+  { district: 'Anantnag', statusLabel: 'Registration Open' },
+  { district: 'Baramulla', statusLabel: 'Registration Open' },
+  { district: 'Pulwama', statusLabel: 'Registration Open' },
+  { district: 'Kulgam', statusLabel: 'Registration Open' },
+  { district: 'Ganderbal', statusLabel: 'Registration Open' },
 ];
 
 export default function CitizenSciencePage() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const verifiedVolunteersDisplay = formatVerifiedDbCount(
+    verifiedState,
+    (m) => m.verifiedContributorsCount,
+    '0'
+  );
+  const verifiedObsDisplay = formatVerifiedDbCount(
+    verifiedState,
+    (m) => m.verifiedObservationsCount,
+    '0'
+  );
+
   return (
     <main className="min-h-screen bg-slate-950">
       <Heading
@@ -116,15 +132,21 @@ export default function CitizenSciencePage() {
             <KewBrandIdentity />
             <span className="block whitespace-normal break-words leading-[1.12] overflow-visible bg-gradient-to-r from-emerald-400 to-emerald-300 bg-clip-text text-transparent">Citizen Science</span>
           </>}
-        subtitle="Join a growing community of 845+ citizen scientists across 6 structured programs contributing to Kashmir's environmental monitoring, data verification, and conservation efforts"
+        subtitle="Participate across 6 structured community observation programs spanning 46 Western Himalayan operational districts — contributing geotagged field observations, data verification, and conservation stewardship."
         icon={<Users className="w-6 h-6 text-emerald-400" />}
         label="Community Science Program"
         actions={
-          <div className="flex flex-col sm:flex-row flex-wrap gap-4">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-3">
             <Link href="/submit-observation">
               <Button size="lg" className="bg-gradient-to-r from-emerald-600 to-emerald-500">
                 <Camera className="w-5 h-5 mr-2" />
                 Start Contributing
+              </Button>
+            </Link>
+            <Link href="/research-opportunities/field-research">
+              <Button size="lg" variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">
+                Advance to Scientific Field Research
+                <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
             <Link href="/contribute">
@@ -142,20 +164,24 @@ export default function CitizenSciencePage() {
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="text-center">
-              <div className="text-4xl font-bold text-emerald-400 mb-2">845</div>
-              <div className="text-sm text-slate-400">Active Volunteers</div>
+              <div className="text-4xl font-bold text-emerald-400 mb-1">{verifiedVolunteersDisplay}</div>
+              <div className="text-sm text-white font-semibold">Verified Volunteers</div>
+              <div className="text-xs text-slate-400 mt-0.5">Registration Open</div>
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.1 }} className="text-center">
-              <div className="text-4xl font-bold text-blue-400 mb-2">2,847</div>
-              <div className="text-sm text-slate-400">Submissions Verified</div>
+              <div className="text-4xl font-bold text-blue-400 mb-1">{verifiedObsDisplay}</div>
+              <div className="text-sm text-white font-semibold">Verified Submissions</div>
+              <div className="text-xs text-slate-400 mt-0.5">Awaiting Verified Contributions</div>
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.2 }} className="text-center">
-              <div className="text-4xl font-bold text-amber-400 mb-2">22</div>
-              <div className="text-sm text-slate-400">Districts Participating</div>
+              <div className="text-4xl font-bold text-amber-400 mb-1">46</div>
+              <div className="text-sm text-white font-semibold">Operational Districts</div>
+              <div className="text-xs text-slate-400 mt-0.5">5 Subregions Eligible</div>
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.3 }} className="text-center">
-              <div className="text-4xl font-bold text-violet-400 mb-2">6</div>
-              <div className="text-sm text-slate-400">Active Programs</div>
+              <div className="text-4xl font-bold text-violet-400 mb-1">6</div>
+              <div className="text-sm text-white font-semibold">Structured Programs</div>
+              <div className="text-xs text-slate-400 mt-0.5">Open Enrollment</div>
             </motion.div>
           </div>
         </div>
@@ -240,7 +266,7 @@ export default function CitizenSciencePage() {
                       <div className="kew-card-icon-box bg-emerald-500/15 border-emerald-500/30 text-emerald-400">
                         <program.icon className="w-5 h-5" />
                       </div>
-                      <Badge variant="outline" size="sm" className="text-xs">{program.volunteers} volunteers</Badge>
+                      <Badge variant="outline" size="sm" className="text-xs">Registration Open</Badge>
                     </div>
 
                     <h3 className="kew-card-title">{program.title}</h3>
@@ -338,8 +364,8 @@ export default function CitizenSciencePage() {
       <section className="py-16">
         <div className="container mx-auto px-6">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-            <h2 className="text-2xl font-bold text-white mb-2">District Participation Rankings</h2>
-            <p className="text-slate-400">Top districts by active contributor count</p>
+            <h2 className="text-2xl font-bold text-white mb-2">District Onboarding Hubs</h2>
+            <p className="text-slate-400">District-level community observation hubs open for verified contributor enrollment</p>
           </motion.div>
 
           <Card className="glass-intense border-white/10 p-6">
@@ -352,19 +378,12 @@ export default function CitizenSciencePage() {
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold text-slate-500 w-6 text-center">#{index + 1}</span>
-                    <TrendingUp className={`w-4 h-4 ${
-                      item.trend === 'increasing' ? 'text-emerald-400' :
-                      item.trend === 'decreasing' ? 'text-red-400' : 'text-slate-400'
-                    }`} />
+                    <MapPin className="w-4 h-4 text-emerald-400" />
                     <span className="text-sm font-medium text-white">{item.district}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-sm font-semibold text-white">{item.contributors}</span>
-                    <Badge
-                      variant={item.trend === 'increasing' ? 'success' : item.trend === 'decreasing' ? 'danger' : 'info'}
-                      size="sm"
-                    >
-                      {item.trend === 'increasing' ? '↑' : item.trend === 'decreasing' ? '↓' : '→'}
+                    <Badge variant="success" size="sm">
+                      {item.statusLabel}
                     </Badge>
                   </div>
                 </Link>

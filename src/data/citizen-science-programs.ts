@@ -14,6 +14,7 @@ export interface CitizenScienceProgram {
   description: string;
   activities: string[];
   volunteers: number;
+  enrollmentStatus: string;
   route: string;
 }
 
@@ -33,7 +34,8 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Habitat condition assessment',
       'Migration pattern recording',
     ],
-    volunteers: 234,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/citizen-science/wildlife-monitoring',
   },
   {
@@ -51,7 +53,8 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Habitat change documentation',
       'Wetland condition photos',
     ],
-    volunteers: 189,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/citizen-science/photo-documentation',
   },
   {
@@ -69,7 +72,8 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Evidence quality assessment',
       'Duplicate flagging',
     ],
-    volunteers: 67,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/citizen-science/data-verification',
   },
   {
@@ -87,7 +91,8 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Field training sessions',
       'District participation drives',
     ],
-    volunteers: 145,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/citizen-science/community-outreach',
   },
   {
@@ -105,7 +110,8 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Water colour & turbidity',
       'Aquatic species sighting',
     ],
-    volunteers: 98,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/water-systems',
   },
   {
@@ -123,16 +129,18 @@ export const CITIZEN_SCIENCE_PROGRAMS: CitizenScienceProgram[] = [
       'Landslide early reporting',
       'Pollution event documentation',
     ],
-    volunteers: 112,
+    volunteers: 0,
+    enrollmentStatus: 'Registration Open',
     route: '/report-issue',
   },
 ];
 
 export const CITIZEN_SCIENCE_METRICS = {
   totalPrograms: 6,
-  activeCitizenScientists: 845,
-  districtsCovered: 22,
-  observationsSubmitted: 1420,
-  verifiedObservations: 1180,
-  lastReconciliationDate: 'November 2026',
+  activeCitizenScientists: 0,
+  districtsCovered: 46,
+  observationsSubmitted: 0,
+  verifiedObservations: 0,
+  statusDisclosure: 'Registration Open · Verified Counts Resolved Live From PostgreSQL',
+  lastReconciliationDate: 'December 2026',
 };

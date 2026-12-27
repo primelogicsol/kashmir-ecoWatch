@@ -133,6 +133,18 @@ export function ProfileDropdown({ isOpen, onClose }: ProfileDropdownProps) {
             <p className="kew-menu-item-desc text-[10px] mt-1">Governance, stewardship & research record</p>
           </div>
         </Link>
+
+        <Link
+          href="/about/secretariat"
+          onClick={onClose}
+          className="kew-menu-item kew-menu-item--card items-center gap-2.5"
+        >
+          <Award className="w-4 h-4 text-cyan-400 shrink-0" />
+          <div>
+            <p className="kew-menu-item-title font-semibold leading-none">Executive Secretariat</p>
+            <p className="kew-menu-item-desc text-[10px] mt-1">Institutional communications & global outreach</p>
+          </div>
+        </Link>
       </div>
 
       {/* Footer Toggle (Sign in / Out) */}

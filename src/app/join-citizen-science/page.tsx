@@ -13,6 +13,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 /* ─── Data ──────────────────────────────────────────────────────────── */
 
@@ -142,6 +146,21 @@ const kewStats = [
 /* ─── Sidebar Panels ─────────────────────────────────────────────────── */
 
 function WhyJoin() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const dynamicStats = [
+    {
+      label: 'Verified Citizen Scientists',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedContributorsCount, '0'),
+      note: 'Registration Open',
+    },
+    {
+      label: 'Verified Observations',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedObservationsCount, '0'),
+      note: 'Awaiting Verified Records',
+    },
+    { label: 'Programs Available', value: '6', note: 'Structured Tracks' },
+    { label: 'Districts Covered', value: '46', note: '5 Subregions' },
+  ];
   return (
     <div className="rounded-2xl border border-emerald-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -149,14 +168,17 @@ function WhyJoin() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Why Join KEW?</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        Kashmir EcoWatch is the Western Himalayas' most comprehensive citizen-powered environmental intelligence
-        network. Your participation — however small — directly shapes conservation science and regional policy.
+        Kashmir EcoWatch connects community observers and field contributors across the Western Himalayas. Qualified contributors may also{' '}
+        <Link href="/research-opportunities/field-research" className="text-emerald-400 underline font-semibold">
+          advance to Scientific Field Research
+        </Link>.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        {kewStats.map(({ label, value, icon: Icon }) => (
+        {dynamicStats.map(({ label, value, note }) => (
           <div key={label} className="rounded-xl bg-white/5 border border-white/5 p-3 text-center">
             <div className="text-lg font-bold text-white">{value}</div>
-            <div className="text-[10px] text-slate-400">{label}</div>
+            <div className="text-[10px] text-slate-300">{label}</div>
+            <div className="text-[9px] text-emerald-400/80 mt-0.5">{note}</div>
           </div>
         ))}
       </div>
@@ -447,7 +469,7 @@ export default function JoinCitizenSciencePage() {
                                   {selected && <CheckCircle className="w-3.5 h-3.5" />}
                                 </div>
                               </div>
-                              <div className="text-[10px] text-slate-400 mt-0.5">{p.volunteers} active volunteers</div>
+                              <div className="text-[10px] text-emerald-400 mt-0.5">Registration Open</div>
                             </div>
                           </div>
                           <p className="text-xs text-slate-300 mb-3 leading-relaxed">{p.description}</p>

@@ -15,6 +15,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 /* ─── Data ───────────────────────────────────────────────────────────── */
 
@@ -94,7 +98,7 @@ const partnerBenefits = [
   { icon: '📊', title: 'Priority Data Access',      desc: 'Early access to KEW datasets, reports, and regional environmental intelligence outputs before public release.' },
   { icon: '🔬', title: 'Joint Research Credit',     desc: 'Co-authorship on KEW publications, acknowledgement in research outputs, and shared DOI citations.' },
   { icon: '🗺️', title: 'Regional Coverage',        desc: 'Access to environmental data spanning all 5 KEW sub-regions: Kashmir, Ladakh, Jammu, AJK, Gilgit-Baltistan.' },
-  { icon: '🤝', title: 'Network Integration',       desc: `Integration into KEW's growing partner network of 38+ institutions, agencies, and conservation bodies.` },
+  { icon: '🤝', title: 'Network Integration',       desc: `Structured onboarding into KEW's Western Himalayan academic, scientific, and conservation collaboration framework.` },
   { icon: '📢', title: 'Policy Influence',          desc: 'Contribute to environmental intelligence that informs district-level policy, land use planning, and SDG monitoring.' },
   { icon: '🎓', title: 'Capacity & Training',       desc: 'Access to KEW field protocols, methodology guides, and training programmes for staff and students.' },
 ];
@@ -109,10 +113,10 @@ const engagementSteps = [
 ];
 
 const currentPartners = [
-  { name: 'Kashmir University', type: 'Research & Data', region: 'Kashmir' },
-  { name: 'WWF India',          type: 'Conservation',    region: 'Pan-Regional' },
-  { name: 'J&K Forest Dept.',   type: 'Government',      region: 'J&K' },
-  { name: 'GBIF Network',       type: 'Data Exchange',   region: 'International' },
+  { name: 'Regional Universities (e.g., KU, SKUAST, NIT)', type: 'Prospective Academic Collaborators', region: 'Western Himalayas' },
+  { name: 'Conservation & Wetland NGOs',                   type: 'Eligible Civil-Society Partners',    region: 'Pan-Regional' },
+  { name: 'Statutory Environmental & Forest Agencies',     type: 'Eligible Public-Sector Liaison',     region: 'Regional' },
+  { name: 'Global Open-Science Networks (GBIF / RSIS)',    type: 'Upstream Open-Data Ecosystems',      region: 'International' },
 ];
 
 const tips = [
@@ -135,6 +139,17 @@ const kewStats = [
 /* ─── Sidebar Panels ──────────────────────────────────────────────────── */
 
 function WhyPartner() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const dynamicPartnerStats = [
+    {
+      label: 'Signed University MoUs',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedBilateralUniversityPartnersCount, '0'),
+      sub: 'Onboarding Open',
+    },
+    { label: 'Supporting Trusts', value: '2', sub: 'DKF USA & Kumar Trust' },
+    { label: 'Scientific Divisions', value: '15', sub: '15/15 Domains' },
+    { label: 'Districts Covered', value: '46', sub: '5 Subregions' },
+  ];
   return (
     <div className="rounded-2xl border border-indigo-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -142,15 +157,17 @@ function WhyPartner() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-indigo-400">Why Partner with KEW?</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        Kashmir EcoWatch is the Western Himalayas' most comprehensive environmental intelligence platform —
-        aggregating biodiversity, water, hazard, and climate data across 5 sub-regions. A KEW research
-        partnership connects your institution to one of South Asia's most data-rich environmental networks.
+        Kashmir EcoWatch synthesizes biodiversity, water, hazard, and climate intelligence across 5 Western Himalayan sub-regions. Faculty and students may also{' '}
+        <Link href="/research-opportunities" className="text-indigo-300 underline font-semibold">
+          explore Institutional Research Programs
+        </Link>.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        {kewStats.map(({ label, value, icon: Icon }) => (
+        {dynamicPartnerStats.map(({ label, value, sub }) => (
           <div key={label} className="rounded-xl bg-white/5 border border-white/5 p-3 text-center">
             <div className="text-lg font-bold text-white">{value}</div>
-            <div className="text-[10px] text-slate-400">{label}</div>
+            <div className="text-[10px] text-slate-300">{label}</div>
+            <div className="text-[9px] text-indigo-300/80 mt-0.5">{sub}</div>
           </div>
         ))}
       </div>
@@ -270,20 +287,22 @@ function FeaturedPartners() {
     <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5">
       <div className="flex items-center gap-2 mb-3">
         <Award className="w-4 h-4 text-emerald-400" />
-        <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Select Current Partners</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Prospective Institutional Sectors</h3>
       </div>
       <div className="space-y-2">
         {currentPartners.map(({ name, type, region }) => (
-          <div key={name} className="flex items-center justify-between rounded-xl bg-white/5 border border-white/5 px-3 py-2.5">
+          <div key={name} className="flex items-center justify-between rounded-xl bg-white/5 border border-white/5 px-3 py-2.5 gap-2">
             <div>
               <div className="text-xs font-semibold text-white">{name}</div>
               <div className="text-[10px] text-slate-400">{type}</div>
             </div>
-            <span className="text-[10px] text-slate-500 bg-white/5 rounded-[4px] px-2 py-0.5">{region}</span>
+            <span className="text-[10px] text-slate-400 bg-white/5 rounded-[4px] px-2 py-0.5 shrink-0">{region}</span>
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-slate-500 mt-3">Full partner directory available on request.</p>
+      <p className="text-[10px] text-slate-400 mt-3 leading-relaxed">
+        No formal bilateral institutional partnership is claimed until a signed MoU, LoI, or Data Sharing Agreement is executed.
+      </p>
     </div>
   );
 }
@@ -430,6 +449,21 @@ export default function BecomeResearchPartnerPage() {
         subtitle="Establish a formal research or data partnership with the Western Himalayan Environmental Intelligence Network. Open to universities, government agencies, conservation organisations, and international bodies."
         icon={<Handshake className="w-6 h-6 text-indigo-400" />}
         label="Institutional Partnership"
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/research-opportunities">
+              <Button className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+                <GraduationCap className="w-4 h-4 mr-2" />
+                Explore Institutional Research Programs
+              </Button>
+            </Link>
+            <Link href="/research-opportunities/associateships">
+              <Button variant="outline" className="border-white/20 text-white">
+                Faculty Research Associateships
+              </Button>
+            </Link>
+          </div>
+        }
       />
 
       <section className="py-8 md:py-12">

@@ -21,6 +21,10 @@ import {
 } from '@/components/common/KewEditorialConsiderationConsent';
 
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 /* ─── Data ─────────────────────────────────────────────────────────── */
 
@@ -120,6 +124,7 @@ function generateSightingId(): string {
 /* ─── Sidebar components ────────────────────────────────────────────── */
 
 function WhyItMatters() {
+  const verifiedState = useVerifiedParticipationMetrics();
   return (
     <div className="rounded-2xl border border-emerald-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -127,14 +132,18 @@ function WhyItMatters() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Why Your Observation Matters</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        Every observation contributes to a growing environmental intelligence network helping monitor
-        biodiversity, water resources, hazards, ecosystem health, and environmental change across the
-        Western Himalayas.
+        Every observation contributes to Western Himalayan environmental monitoring and ground-truthing. Researchers working on a KEW assignment may attach their <code className="text-emerald-300 font-mono">KEW-RCB-*</code> code directly.
       </p>
       <div className="grid grid-cols-2 gap-2">
         {[
-          { value: kewStats.totalObservations.toLocaleString(), label: 'Observations' },
-          { value: kewStats.contributors.toLocaleString(),       label: 'Contributors' },
+          {
+            value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedObservationsCount, '0'),
+            label: 'Verified Observations',
+          },
+          {
+            value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedContributorsCount, '0'),
+            label: 'Verified Contributors',
+          },
           { value: kewStats.regionalProfiles.toString(),         label: 'Regional Profiles' },
           { value: kewStats.birdSpecies.toString(),              label: 'Bird Species' },
           { value: kewStats.mammalSpecies.toString(),            label: 'Mammal Species' },
@@ -334,14 +343,33 @@ function CitizenBadges() {
 }
 
 function QuickStats() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const rows = [
+    {
+      label: 'Pending Verification',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.pendingObservationsCount, '0'),
+      icon: RefreshCw,
+    },
+    {
+      label: 'Verified Observations',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedObservationsCount, '0'),
+      icon: Database,
+    },
+    {
+      label: 'Assignment-Linked',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.assignmentLinkedObservationsCount, '0'),
+      icon: Activity,
+    },
+    { label: 'Districts Covered', value: '46', icon: MapPin },
+  ];
   return (
     <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5">
       <div className="flex items-center gap-2 mb-3">
         <BarChart3 className="w-4 h-4 text-emerald-400" />
-        <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Live Statistics</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-400">Verified Registry Status</h3>
       </div>
       <div className="space-y-2">
-        {liveStats.map(({ label, value, icon: Icon }) => (
+        {rows.map(({ label, value, icon: Icon }) => (
           <div key={label} className="flex items-center justify-between rounded-lg bg-white/5 px-3 py-2">
             <div className="flex items-center gap-2">
               <Icon className="w-3.5 h-3.5 text-slate-400" />
@@ -400,10 +428,21 @@ export default function SubmitSightingPage() {
   const [photos,            setPhotos]             = useState<File[]>([]);
   const [contributorName,   setContributorName]    = useState('');
   const [contributorEmail,  setContributorEmail]   = useState('');
+  const [assignmentCode,    setAssignmentCode]     = useState('');
   const [editorialConsent,  setEditorialConsent]   = useState(false);
   const [submitted,         setSubmitted]          = useState(false);
   const [sightingId,        setSightingId]         = useState('');
   const [isSubmitting,      setIsSubmitting]       = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      const asgn = sp.get('assignment');
+      if (asgn) {
+        setAssignmentCode(asgn.trim().toUpperCase());
+      }
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -417,7 +456,8 @@ export default function SubmitSightingPage() {
       ownerName: contributorName || 'Field Observer',
       ownerEmail: contributorEmail || 'observer@kashmir-ecowatch.com',
       district: locationText.split(',')[0].trim(),
-      details: `${description} | Observed: ${dateObserved} | Habitat: ${habitatType || 'Unspecified'} | Confidence: ${confidence} | Count: ${countObserved || '1'}${coordinates ? ` | GPS: ${coordinates}` : ''}`,
+      assignmentCode: assignmentCode.trim() ? assignmentCode.trim().toUpperCase() : undefined,
+      details: `${description} | Observed: ${dateObserved} | Habitat: ${habitatType || 'Unspecified'} | Confidence: ${confidence} | Count: ${countObserved || '1'}${coordinates ? ` | GPS: ${coordinates}` : ''}${assignmentCode.trim() ? ` | Assignment: ${assignmentCode.trim().toUpperCase()}` : ''}`,
       priority: 'MEDIUM',
       originatingPlatform: detectKewSubmissionOrigin(),
       editorialConsiderationConsent: editorialConsent,
@@ -552,6 +592,27 @@ export default function SubmitSightingPage() {
                     </div>
 
                     {/* Title / Species */}
+                    <div className="mb-6 p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/25">
+                      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <label className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+                          Research Ground-Truthing Assignment Code (Optional)
+                        </label>
+                        <Link
+                          href="/research-opportunities/projects"
+                          className="text-[11px] font-semibold text-emerald-400 hover:underline"
+                        >
+                          Browse KEW Assignments &rarr;
+                        </Link>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="e.g. KEW-RCB-CRYO-001 (leave blank for general citizen observation)"
+                        value={assignmentCode}
+                        onChange={(e) => setAssignmentCode(e.target.value)}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 focus:border-cyan-400 outline-none text-white font-mono text-xs sm:text-sm"
+                      />
+                    </div>
+
                     <div className="mb-6">
                       <label className="text-xs font-semibold text-slate-400 mb-2 block uppercase tracking-wider">
                         Title or Name of Observation <span className="text-red-400">*</span>

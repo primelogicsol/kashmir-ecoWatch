@@ -18,6 +18,7 @@ const footerLinks = {
     { label: 'Mission',       href: '/about/mission' },
     { label: 'Governance',    href: '/about/governance' },
     { label: 'Institutional Leadership', href: '/about/founder' },
+    { label: 'Executive Secretariat', href: '/about/secretariat' },
     { label: 'Contributors',  href: '/about/contributors' },
     { label: 'Webinars & Conferences', href: '/webinars' },
     { label: 'Support KEW',   href: '/about/support-sponsorship' },
@@ -68,6 +69,7 @@ const footerLinks = {
     { label: 'Join Citizen Science',      href: '/join-citizen-science' },
     { label: 'Become a Data Contributor', href: '/become-data-contributor' },
     { label: 'Become a Research Partner', href: '/become-research-partner' },
+    { label: 'Research Opportunities',    href: '/research-opportunities' },
     { label: 'Volunteer & Contribute',      href: '/get-involved/volunteer' },
   ],
 };

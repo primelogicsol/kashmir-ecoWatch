@@ -14,6 +14,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 
 /* ─── Data ───────────────────────────────────────────────────────────── */
 
@@ -149,6 +153,21 @@ const regions = [
 /* ─── Sidebar Panels ──────────────────────────────────────────────────── */
 
 function WhyContribute() {
+  const verifiedState = useVerifiedParticipationMetrics();
+  const dynamicStats = [
+    {
+      label: 'Signed University MoUs',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedBilateralUniversityPartnersCount, '0'),
+      sub: 'Onboarding Open',
+    },
+    {
+      label: 'Verified Datasets',
+      value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedDatasetsCount, '0'),
+      sub: 'Awaiting Verified Deposits',
+    },
+    { label: 'Scientific Divisions', value: '15', sub: '15/15 Domains' },
+    { label: 'Districts Covered', value: '46', sub: '5 Subregions' },
+  ];
   return (
     <div className="rounded-2xl border border-teal-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -156,15 +175,14 @@ function WhyContribute() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-teal-400">Why Become a Data Contributor?</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        KEW aggregates structured environmental datasets into the Western Himalayas' most comprehensive
-        open intelligence network — serving researchers, policymakers, conservationists, and communities.
-        Your data doesn't sit in a spreadsheet. It becomes science.
+        KEW aggregates structured environmental datasets into an open Western Himalayan intelligence network serving researchers, policymakers, conservationists, and communities.
       </p>
       <div className="grid grid-cols-2 gap-2">
-        {kewStats.map(({ label, value, icon: Icon }) => (
+        {dynamicStats.map(({ label, value, sub }) => (
           <div key={label} className="rounded-xl bg-white/5 border border-white/5 p-3 text-center">
             <div className="text-lg font-bold text-white">{value}</div>
-            <div className="text-[10px] text-slate-400">{label}</div>
+            <div className="text-[10px] text-slate-300">{label}</div>
+            <div className="text-[9px] text-teal-300/80 mt-0.5">{sub}</div>
           </div>
         ))}
       </div>

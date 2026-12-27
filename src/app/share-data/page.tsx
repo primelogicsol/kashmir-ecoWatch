@@ -14,6 +14,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Heading } from '@/components/common/Heading';
 import Link from 'next/link';
 import { submitToOperations } from '@/lib/operationsClient';
+import {
+  formatVerifiedDbCount,
+  useVerifiedParticipationMetrics,
+} from '@/hooks/useVerifiedParticipationMetrics';
 import { KewBrandIdentity } from '@/components/common/KewBrandIdentity';
 import {
   detectKewSubmissionOrigin,
@@ -179,6 +183,7 @@ const rotatingTips = [
 /* ─── Sidebar Panels ─────────────────────────────────────────────────── */
 
 function WhyShareData() {
+  const verifiedState = useVerifiedParticipationMetrics();
   return (
     <div className="rounded-2xl border border-violet-500/20 bg-slate-900 p-5">
       <div className="flex items-center gap-2 mb-3">
@@ -186,19 +191,27 @@ function WhyShareData() {
         <h3 className="text-xs font-bold uppercase tracking-widest text-violet-400">Why Share Scientific Data?</h3>
       </div>
       <p className="text-xs text-slate-300 leading-relaxed mb-4">
-        KEW aggregates field data from researchers, citizen scientists, NGOs, and government agencies into a
-        unified Western Himalayan environmental intelligence network — advancing conservation, policy, and ecosystem monitoring.
+        KEW validates field datasets from researchers, university teams, and citizen scientists into a unified Western Himalayan environmental intelligence network.
       </p>
       <div className="grid grid-cols-2 gap-2">
         {[
-          { value: '12,400+', label: 'Records Submitted' },
-          { value: '38',      label: 'Partner Institutions' },
-          { value: '6',       label: 'Scientific Domains' },
-          { value: '22',      label: 'Districts Covered' },
-        ].map(({ value, label }) => (
+          {
+            value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedDatasetsCount, '0'),
+            label: 'Verified Datasets',
+            sub: 'Intake Open',
+          },
+          {
+            value: formatVerifiedDbCount(verifiedState, (m) => m.verifiedBilateralUniversityPartnersCount, '0'),
+            label: 'Signed University MoUs',
+            sub: 'Onboarding Open',
+          },
+          { value: '15', label: 'Scientific Divisions', sub: '15/15 Domains' },
+          { value: '46', label: 'Districts Covered', sub: '5 Subregions' },
+        ].map(({ value, label, sub }) => (
           <div key={label} className="rounded-xl bg-white/5 border border-white/5 p-3 text-center">
             <div className="text-lg font-bold text-white">{value}</div>
-            <div className="text-[10px] text-slate-400">{label}</div>
+            <div className="text-[10px] text-slate-300">{label}</div>
+            <div className="text-[9px] text-violet-300/80 mt-0.5">{sub}</div>
           </div>
         ))}
       </div>

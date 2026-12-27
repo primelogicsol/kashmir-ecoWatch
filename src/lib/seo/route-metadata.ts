@@ -711,6 +711,28 @@ const CURATED_STATIC_ROUTES: Record<
     description:
       'Founding leadership, 25-year Himalayan environmental assessment heritage since ESRO (2004), and institutional stewardship behind Kashmir EcoWatch Western Himalayan.',
   },
+  '/about/secretariat': {
+    title: 'Executive Secretariat & Institutional Communications Directorate',
+    description:
+      'Executive Secretariat & Institutional Communications Directorate of Dr. Kumar’s Kashmir EcoWatch, coordinating academic partnerships, government relations, research fellowships, scientific conferences, and international outreach.',
+    keywords: [
+      'Kashmir EcoWatch Executive Secretariat',
+      'Institutional Communications Directorate',
+      'Western Himalayan academic outreach',
+      'KEW research coordination',
+    ],
+  },
+  '/research-opportunities': {
+    title: 'Research & Capacity Building — Scientific Research, Ground-Truthing & Academic Collaboration',
+    description:
+      'Connect university faculty, doctoral scholars, students, and research institutions with empirical Western Himalayan ground-truthing, internships, apprenticeships, fellowships, and scientific collaboration at Dr. Kumar’s Kashmir EcoWatch.',
+    keywords: [
+      'Kashmir EcoWatch research opportunities',
+      'Western Himalayan ground-truthing',
+      'environmental science internships fellowships',
+      'KEW scientific collaboration',
+    ],
+  },
   '/about/mission': {
     title: 'Strategic Mission & Western Himalayan Ecological Mandate',
     description:

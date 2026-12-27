@@ -1,26 +1,114 @@
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/seo/admin-session';
 import pool from '@/lib/db';
 import { recordKewSubmissionConsentLedger } from '@/lib/himalayan-dispatch-correspondence';
-import { 
-  OperationRecord, 
-  INITIAL_OPERATIONS_RECORDS, 
-  generateTrackingId, 
-  SOURCE_PAGE_MAP, 
+import {
+  OperationRecord,
+  OperationStatus,
+  generateTrackingId,
+  SOURCE_PAGE_MAP,
   PublicSourcePage,
-  SubmissionPriority
+  SubmissionPriority,
+  TimelineEvent,
 } from '@/lib/operations';
 
-// Global in-memory storage for operations cache (persists across hot requests)
-let operationsMemoryStore: OperationRecord[] = [...INITIAL_OPERATIONS_RECORDS];
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
 
-function maskEmailForPublicLookup(email: string): string {
+function maskEmailForPublicLookup(email?: string | null): string {
   const [user, domain] = String(email || '').split('@');
-  if (!user || !domain) return '[redacted]';
+  if (!user || !domain) return '[protected]';
   return `${user.slice(0, 2)}***@${domain}`;
 }
 
-// GET /api/operations
+function maskNameForPublicLookup(name?: string | null, isAnonymous?: boolean): string {
+  if (isAnonymous) return 'Identity Protected';
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'Contributor';
+  return parts.map((p, idx) => (idx === 0 ? `${p[0]}***` : `${p[0]}.`)).join(' ');
+}
+
+function mapDbWorkflowToOperationStatus(workflowStatus?: string | null, verificationStatus?: string | null): OperationStatus {
+  const wf = String(workflowStatus || '').toUpperCase();
+  if (wf === 'APPROVED' || wf === 'ASSIGNMENT_ACTIVE') return 'APPROVED';
+  if (wf === 'COMPLETED' || wf === 'RESOLVED') return 'RESOLVED';
+  if (wf === 'INFO_REQUESTED') return 'INFO_REQUESTED';
+  if (wf === 'REFERRED') return 'REFERRED';
+  if (wf === 'REJECTED') return 'REJECTED';
+  if (
+    wf === 'IN_REVIEW' ||
+    wf === 'ELIGIBILITY_REVIEW' ||
+    wf === 'ALIGNMENT_REVIEW' ||
+    wf === 'DIVISION_REVIEW' ||
+    wf === 'DATA_VALIDATION'
+  ) {
+    return 'IN_REVIEW';
+  }
+  if (verificationStatus === 'EXPERT_VERIFIED') return 'APPROVED';
+  if (verificationStatus === 'REJECTED') return 'REJECTED';
+  return 'PENDING';
+}
+
+function mapOperationRowToRecord(row: any, timelineRows: any[]): OperationRecord {
+  const sourcePage = (row.source_page || '/submit-observation') as PublicSourcePage;
+  const meta = SOURCE_PAGE_MAP[sourcePage] || {
+    prefix: 'KEW-GEN',
+    managementCenter: 'SCIENTIFIC_INTAKE',
+    managementCenterLabel: 'Scientific Intake',
+    label: 'General Intake',
+    userDashboardSection: 'My Submissions',
+  };
+
+  const timeline: TimelineEvent[] =
+    timelineRows.length > 0
+      ? timelineRows.map((t) => ({
+          timestamp:
+            t.createdAt instanceof Date ? t.createdAt.toUTCString() : String(t.createdAt),
+          actor: t.reviewerName || 'KEW Operations Registry',
+          action: t.newStatus ? `Status: ${t.newStatus}` : t.action,
+          note: t.notes || undefined,
+        }))
+      : [
+          {
+            timestamp:
+              row.createdAt instanceof Date ? row.createdAt.toUTCString() : String(row.createdAt),
+            actor: 'KEW Operations Registry',
+            action: `Submitted via ${meta.label}`,
+          },
+        ];
+
+  return {
+    id: row.id,
+    trackingId: row.referenceId,
+    sourcePage,
+    sourcePageLabel: meta.label,
+    managementCenter: (row.management_center || meta.managementCenter) as any,
+    managementCenterLabel: meta.managementCenterLabel,
+    userDashboardSection: meta.userDashboardSection,
+    title: row.title,
+    category: row.category || 'General Ingestion',
+    priority: (row.priority_level || 'MEDIUM') as SubmissionPriority,
+    status: mapDbWorkflowToOperationStatus(row.workflow_status, row.status),
+    ownerName: row.contributorName,
+    ownerEmail: row.contributor_email || '',
+    organization: row.institution || undefined,
+    district: row.district || undefined,
+    assignmentCode: row.assignment_code || undefined,
+    details: row.details || row.abstract || '',
+    assignedTo: row.assigned_desk || row.reviewedBy || undefined,
+    slaDeadline: row.priority_level === 'CRITICAL' ? 'Immediate (< 4 Hours)' : '< 24 Hours SLA',
+    isEscalated: row.priority_level === 'CRITICAL',
+    isAnonymous: Boolean(row.is_anonymous),
+    timeline,
+    createdAt:
+      row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
+    updatedAt:
+      row.updatedAt instanceof Date ? row.updatedAt.toISOString() : String(row.updatedAt),
+  };
+}
+
+// GET /api/operations — Backed by PostgreSQL public.research_submissions + public.review_audit_trail
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
@@ -31,70 +119,108 @@ export async function GET(req: NextRequest) {
     const status = searchParams.get('status');
 
     const sessionAuth = await verifyAdminRequest(req);
-    let results = [...operationsMemoryStore];
 
     if (trackingId) {
-      const match = results.find(
-        (r) => r.trackingId.trim().toUpperCase() === trackingId.trim().toUpperCase()
+      const refUpper = trackingId.trim().toUpperCase();
+      const rowRes = await pool.query(
+        `SELECT *
+         FROM public.research_submissions
+         WHERE UPPER("referenceId") = $1
+           AND is_seed_demo = false
+         LIMIT 1`,
+        [refUpper]
       );
-      if (match) {
-        const safeMatch = sessionAuth.authorized
-          ? match
-          : {
-              ...match,
-              ownerName: match.isAnonymous ? 'Identity Protected' : match.ownerName,
-              ownerEmail: maskEmailForPublicLookup(match.ownerEmail),
-            };
-        return NextResponse.json({ success: true, data: safeMatch });
+
+      if (rowRes.rowCount === 0) {
+        return NextResponse.json(
+          { success: false, error: `No persistent record found for Tracking ID: ${refUpper}` },
+          { status: 404 }
+        );
       }
-      return NextResponse.json(
-        { success: false, error: `No record found for Tracking ID: ${trackingId}` },
-        { status: 404 }
+
+      const row = rowRes.rows[0];
+      const auditRes = await pool.query(
+        `SELECT action, "previousStatus", "newStatus", "reviewerName", notes, "createdAt"
+         FROM public.review_audit_trail
+         WHERE "entityId" = $1
+         ORDER BY "createdAt" ASC`,
+        [row.id]
       );
+
+      const fullRecord = mapOperationRowToRecord(row, auditRes.rows);
+      if (sessionAuth.authorized) {
+        return NextResponse.json({ success: true, data: fullRecord });
+      }
+
+      // Redact personal information for unauthenticated public tracking lookup
+      const safePublicRecord: OperationRecord = {
+        ...fullRecord,
+        ownerName: maskNameForPublicLookup(fullRecord.ownerName, fullRecord.isAnonymous),
+        ownerEmail: maskEmailForPublicLookup(fullRecord.ownerEmail),
+        organization: undefined,
+        details: '[Protected submission body — visible only to authorized reviewers]',
+        timeline: fullRecord.timeline.map((ev) => ({
+          timestamp: ev.timestamp,
+          actor: 'KEW Review Registry',
+          action: ev.action,
+        })),
+      };
+
+      return NextResponse.json({ success: true, data: safePublicRecord });
     }
 
     if (!sessionAuth.authorized) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Unauthorized: Listing contributor submissions requires an active administrator session. Public contributors may check status using their issued Tracking ID.',
+          error:
+            'Unauthorized: Listing contributor submissions requires an active administrator session. Public contributors may check status using their issued Tracking ID.',
         },
         { status: 401 }
       );
     }
 
+    const clauses = [`is_seed_demo = false`];
+    const params: unknown[] = [];
+
     if (email) {
-      results = results.filter(
-        (r) => r.ownerEmail.toLowerCase() === email.toLowerCase()
-      );
+      params.push(email.trim().toLowerCase());
+      clauses.push(`LOWER(contributor_email) = $${params.length}`);
     }
-
     if (center && center !== 'ALL') {
-      results = results.filter((r) => r.managementCenter === center);
+      params.push(center);
+      clauses.push(`management_center = $${params.length}`);
     }
-
     if (priority && priority !== 'ALL') {
-      results = results.filter((r) => r.priority === priority);
+      params.push(priority);
+      clauses.push(`priority_level = $${params.length}`);
     }
 
+    const listRes = await pool.query(
+      `SELECT *
+       FROM public.research_submissions
+       WHERE ${clauses.join(' AND ')}
+       ORDER BY "createdAt" DESC
+       LIMIT 200`,
+      params
+    );
+
+    let records = listRes.rows.map((r) => mapOperationRowToRecord(r, []));
     if (status && status !== 'ALL') {
-      results = results.filter((r) => r.status === status);
+      records = records.filter((r) => r.status === status);
     }
 
-    // Sort newest first
-    results.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    return NextResponse.json({ 
-      success: true, 
-      count: results.length,
-      data: results 
+    return NextResponse.json({
+      success: true,
+      count: records.length,
+      data: records,
     });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }
 }
 
-// POST /api/operations: Unified intake across 11 public pages
+// POST /api/operations — Durably persists to PostgreSQL (never swallows DB failures)
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -115,17 +241,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const trackingId = generateTrackingId(sourcePage);
-    const now = new Date().toISOString();
-
-    // Auto-classify priority if not specified
     let priority: SubmissionPriority = body.priority || 'MEDIUM';
     if (sourcePage === '/report-issue') {
-      const detailsLower = (body.details || '').toLowerCase();
+      const detailsLower = String(body.details || '').toLowerCase();
       if (
-        detailsLower.includes('chemical') || 
-        detailsLower.includes('effluent') || 
-        detailsLower.includes('fire') || 
+        detailsLower.includes('chemical') ||
+        detailsLower.includes('effluent') ||
+        detailsLower.includes('fire') ||
         detailsLower.includes('kill') ||
         detailsLower.includes('emergency') ||
         detailsLower.includes('toxic')
@@ -142,26 +264,116 @@ export async function POST(req: NextRequest) {
         ? 'himalayan_dispatch'
         : 'kashmir_ecowatch';
     const isAnonymous = body.isAnonymous === true;
-    const resolvedDetails = body.details || body.summary || body.title;
+    const resolvedDetails = String(body.details || body.summary || body.title);
+    const assignmentCode = body.assignmentCode
+      ? String(body.assignmentCode).trim().toUpperCase()
+      : null;
+
+    const trackingId = generateTrackingId(sourcePage);
+    const id = `op_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const auditId = `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+    const nowIso = new Date().toISOString();
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        `INSERT INTO public.research_submissions (
+          id, "referenceId", title, abstract, institution, "publicationStatus",
+          "contributorName", contributor_email, "contributorType",
+          "consentGiven", "qualityRating", "accessLevel", featured, status,
+          district, category, details,
+          source_page, assignment_code, workflow_status, lifecycle_stage,
+          assigned_desk, management_center, priority_level,
+          is_anonymous, is_seed_demo, "createdAt", "updatedAt"
+        ) VALUES (
+          $1, $2, $3, $4, $5, 'UNPUBLISHED'::"PublicationStatus",
+          $6, $7, 'contributor',
+          true, 'UNVERIFIED'::"DataQuality", 'RESTRICTED', false, 'PENDING'::"VerificationStatus",
+          $8, $9, $10,
+          $11, $12, 'PENDING', 1,
+          $13, $14, $15,
+          $16, false, NOW(), NOW()
+        )`,
+        [
+          id,
+          trackingId,
+          String(body.title).trim(),
+          resolvedDetails,
+          body.organization || 'Kashmir EcoWatch Contributor Network',
+          body.ownerName || 'Contributor',
+          String(body.ownerEmail).trim().toLowerCase(),
+          body.district || 'Srinagar',
+          body.category || 'General Ingestion',
+          resolvedDetails,
+          sourcePage,
+          assignmentCode,
+          priority === 'CRITICAL' ? 'Immediate Triage Officer' : meta.managementCenterLabel,
+          meta.managementCenter,
+          priority,
+          isAnonymous,
+        ]
+      );
+
+      await client.query(
+        `INSERT INTO public.review_audit_trail (
+          id, "entityType", "entityId", action, "previousStatus", "newStatus",
+          "reviewerId", "reviewerName", notes, metadata, "createdAt"
+        ) VALUES ($1, 'OPERATION_RECORD', $2, 'SUBMISSION_CREATED', NULL, 'PENDING',
+          NULL, 'KEW Unified Intake Engine', $3, $4, NOW())`,
+        [
+          auditId,
+          id,
+          `Submitted via ${meta.label} (${trackingId})${
+            assignmentCode ? ` [Linked Assignment: ${assignmentCode}]` : ''
+          }.`,
+          JSON.stringify({ sourcePage, assignmentCode, priority }),
+        ]
+      );
+
+      await client.query('COMMIT');
+    } catch (dbErr) {
+      await client.query('ROLLBACK');
+      throw dbErr;
+    } finally {
+      client.release();
+    }
+
+    // Record consent state in PostgreSQL KEW consent ledger
+    await recordKewSubmissionConsentLedger({
+      trackingId,
+      sourcePage,
+      sourceLabel: meta.label,
+      title: String(body.title).trim(),
+      category: body.category || 'General Ingestion',
+      district: body.district || 'Western Himalayas',
+      originatingPlatform,
+      editorialConsiderationConsent,
+      isAnonymous,
+      ownerName: body.ownerName || 'Contributor',
+      ownerEmail: String(body.ownerEmail).trim().toLowerCase(),
+      summaryText: resolvedDetails,
+    });
 
     const newRecord: OperationRecord = {
-      id: `op_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+      id,
       trackingId,
       sourcePage,
       sourcePageLabel: meta.label,
       managementCenter: meta.managementCenter,
       managementCenterLabel: meta.managementCenterLabel,
       userDashboardSection: meta.userDashboardSection,
-      title: body.title.trim(),
+      title: String(body.title).trim(),
       category: body.category || 'General Ingestion',
       priority,
       status: 'PENDING',
-      ownerName: body.ownerName || 'Verified Contributor',
-      ownerEmail: body.ownerEmail.trim().toLowerCase(),
+      ownerName: body.ownerName || 'Contributor',
+      ownerEmail: String(body.ownerEmail).trim().toLowerCase(),
       organization: body.organization || undefined,
       district: body.district || 'Srinagar',
+      assignmentCode: assignmentCode || undefined,
       details: resolvedDetails,
-      assignedTo: priority === 'CRITICAL' ? 'Immediate Triage Officer' : undefined,
+      assignedTo: priority === 'CRITICAL' ? 'Immediate Triage Officer' : meta.managementCenterLabel,
       isEscalated: priority === 'CRITICAL',
       slaDeadline: priority === 'CRITICAL' ? 'Immediate (< 4 Hours)' : '< 24 Hours SLA',
       originatingPlatform,
@@ -170,75 +382,33 @@ export async function POST(req: NextRequest) {
       timeline: [
         {
           timestamp: new Date().toUTCString(),
-          actor: isAnonymous ? 'Anonymous Contributor' : (body.ownerName || 'Public Contributor'),
+          actor: isAnonymous ? 'Identity Protected' : body.ownerName || 'Public Contributor',
           action: `Submitted via ${meta.label}`,
-          note: `Auto-assigned tracking ID ${trackingId} to ${meta.managementCenterLabel}${
-            editorialConsiderationConsent ? ' (Optional Himalayan Dispatch editorial consideration authorized).' : '.'
-          }`,
+          note: `Assigned persistent tracking ID ${trackingId} to ${meta.managementCenterLabel}.`,
         },
       ],
-      createdAt: now,
-      updatedAt: now,
+      createdAt: nowIso,
+      updatedAt: nowIso,
     };
-
-    // Prepend to in-memory store
-    operationsMemoryStore.unshift(newRecord);
-
-    // Record consent state in PostgreSQL KEW consent ledger (Phase 05 & Phase 09)
-    await recordKewSubmissionConsentLedger({
-      trackingId: newRecord.trackingId,
-      sourcePage: newRecord.sourcePage,
-      sourceLabel: newRecord.sourcePageLabel,
-      title: newRecord.title,
-      category: newRecord.category,
-      district: newRecord.district || 'Western Himalayas',
-      originatingPlatform,
-      editorialConsiderationConsent,
-      isAnonymous,
-      ownerName: newRecord.ownerName,
-      ownerEmail: newRecord.ownerEmail,
-      summaryText: newRecord.details,
-    });
-
-    // Also attempt PostgreSQL write if connected
-    try {
-      await pool.query(
-        `INSERT INTO research_submissions (
-          id, "referenceId", title, abstract, institution, 
-          "contributorName", contributor_email, "contributorType", 
-          district, category, details, status, "createdAt", "updatedAt"
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'PENDING', NOW(), NOW())
-        ON CONFLICT DO NOTHING`,
-        [
-          newRecord.id,
-          newRecord.trackingId,
-          newRecord.title,
-          newRecord.details,
-          newRecord.organization || 'Kashmir EcoWatch Contributor Network',
-          newRecord.ownerName,
-          newRecord.ownerEmail,
-          'contributor',
-          newRecord.district,
-          newRecord.category,
-          newRecord.details,
-        ]
-      );
-    } catch (dbErr) {
-      // In-memory record is safely preserved
-    }
 
     return NextResponse.json({
       success: true,
       trackingId,
       record: newRecord,
-      message: `Your submission has been recorded under tracking ID ${trackingId}.`,
+      message: `Your submission has been persistently recorded under tracking ID ${trackingId}.`,
     });
   } catch (err: any) {
-    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+    return NextResponse.json(
+      {
+        success: false,
+        error: `Database persistence error: ${err?.message || 'Unable to store submission.'}`,
+      },
+      { status: 500 }
+    );
   }
 }
 
-// PATCH /api/operations: Admin updates status, assignment, or priority
+// PATCH /api/operations — RBAC-protected persistent status & assignment transition
 export async function PATCH(req: NextRequest) {
   try {
     const sessionAuth = await verifyAdminRequest(req);
@@ -250,29 +420,93 @@ export async function PATCH(req: NextRequest) {
     }
 
     const { trackingId, status, assignedTo, priority, note, actor } = await req.json();
-
     if (!trackingId) {
       return NextResponse.json({ success: false, error: 'trackingId required' }, { status: 400 });
     }
 
-    const record = operationsMemoryStore.find((r) => r.trackingId === trackingId);
-    if (!record) {
-      return NextResponse.json({ success: false, error: 'Record not found' }, { status: 404 });
+    const refUpper = String(trackingId).trim().toUpperCase();
+    const dbVerificationStatus =
+      status === 'APPROVED' || status === 'RESOLVED'
+        ? 'EXPERT_VERIFIED'
+        : status === 'REJECTED'
+        ? 'REJECTED'
+        : status === 'INFO_REQUESTED'
+        ? 'FLAGGED'
+        : 'PENDING';
+
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query(
+        `SELECT * FROM public.research_submissions WHERE UPPER("referenceId") = $1 AND is_seed_demo = false FOR UPDATE`,
+        [refUpper]
+      );
+      if (existing.rowCount === 0) {
+        await client.query('ROLLBACK');
+        return NextResponse.json({ success: false, error: 'Record not found' }, { status: 404 });
+      }
+
+      const prevRow = existing.rows[0];
+      const nextWf = status || prevRow.workflow_status;
+      const nextDesk = assignedTo || prevRow.assigned_desk;
+      const nextPriority = priority || prevRow.priority_level;
+
+      const updatedRes = await client.query(
+        `UPDATE public.research_submissions
+         SET workflow_status = $1,
+             status = $2::"VerificationStatus",
+             assigned_desk = $3,
+             priority_level = $4,
+             "reviewedBy" = $5,
+             "reviewedAt" = NOW(),
+             "updatedAt" = NOW()
+         WHERE id = $6
+         RETURNING *`,
+        [
+          nextWf,
+          dbVerificationStatus,
+          nextDesk,
+          nextPriority,
+          actor || 'Platform Administrator',
+          prevRow.id,
+        ]
+      );
+
+      const auditId = `aud_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
+      await client.query(
+        `INSERT INTO public.review_audit_trail (
+          id, "entityType", "entityId", action, "previousStatus", "newStatus",
+          "reviewerId", "reviewerName", notes, "createdAt"
+        ) VALUES ($1, 'OPERATION_RECORD', $2, 'ADMIN_STATUS_UPDATE', $3, $4, NULL, $5, $6, NOW())`,
+        [
+          auditId,
+          prevRow.id,
+          prevRow.workflow_status,
+          nextWf,
+          actor || 'Platform Administrator',
+          note || (assignedTo ? `Assigned to ${assignedTo}` : `Status updated to ${nextWf}`),
+        ]
+      );
+
+      const historyRes = await client.query(
+        `SELECT action, "previousStatus", "newStatus", "reviewerName", notes, "createdAt"
+         FROM public.review_audit_trail
+         WHERE "entityId" = $1
+         ORDER BY "createdAt" ASC`,
+        [prevRow.id]
+      );
+
+      await client.query('COMMIT');
+      return NextResponse.json({
+        success: true,
+        record: mapOperationRowToRecord(updatedRes.rows[0], historyRes.rows),
+      });
+    } catch (dbErr) {
+      await client.query('ROLLBACK');
+      throw dbErr;
+    } finally {
+      client.release();
     }
-
-    if (status) record.status = status;
-    if (assignedTo) record.assignedTo = assignedTo;
-    if (priority) record.priority = priority;
-    record.updatedAt = new Date().toISOString();
-
-    record.timeline.push({
-      timestamp: new Date().toUTCString(),
-      actor: actor || 'Platform Administrator',
-      action: status ? `Status updated to ${status}` : 'Record updated',
-      note: note || (assignedTo ? `Assigned to ${assignedTo}` : undefined),
-    });
-
-    return NextResponse.json({ success: true, record });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

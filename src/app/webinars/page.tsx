@@ -182,13 +182,22 @@ export default function ScientificWebinarsHubPage() {
                 Kashmir EcoWatch is actively preparing its inaugural academic program for 2027. All dates and tracks are subject to final steering committee and institutional partner ratification.
               </p>
             </div>
-            <Link
-              href="/webinars/conferences"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-400 hover:text-teal-300 transition-colors shrink-0"
-            >
-              <span>Explore All Tracks</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/research-opportunities"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors shrink-0"
+              >
+                <span>Research Presentation Opportunities</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/webinars/conferences"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-400 hover:text-teal-300 transition-colors shrink-0"
+              >
+                <span>Explore All Tracks</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

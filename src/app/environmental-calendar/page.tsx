@@ -333,6 +333,16 @@ export default function EnvironmentalCalendarPage() {
                   Outdoor Classroom
                 </Button>
               </a>
+              <Link href="/research-opportunities/internships">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-bold transition-all"
+                  icon={<FlaskConical className="w-4 h-4" />}
+                >
+                  Explore Scientific Internships &amp; Research
+                </Button>
+              </Link>
               <Button
                 onClick={handlePrint}
                 size="sm"

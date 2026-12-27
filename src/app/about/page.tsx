@@ -178,6 +178,13 @@ export default function AboutPage() {
       tag: 'Leadership'
     },
     {
+      title: 'Executive Secretariat',
+      desc: 'Institutional communications, academic engagement, government relations, research coordination, and international outreach directorate.',
+      href: '/about/secretariat',
+      icon: Building2,
+      tag: 'Secretariat'
+    },
+    {
       title: 'Ecological Governance',
       desc: 'Bridging Sheikh Noor-ud-Din’s 14th-century forest ethics with 21st-century planetary boundaries and Rio frameworks.',
       href: '/about/governance',
@@ -197,6 +204,13 @@ export default function AboutPage() {
       href: '/about/partners',
       icon: GraduationCap,
       tag: 'Institutions'
+    },
+    {
+      title: 'Research Opportunities',
+      desc: 'Scientific field research, ground-truthing assignments, internships, apprenticeships, fellowships, and faculty associateships.',
+      href: '/research-opportunities',
+      icon: Compass,
+      tag: 'Capacity Building'
     },
     {
       title: 'Verification Protocols',

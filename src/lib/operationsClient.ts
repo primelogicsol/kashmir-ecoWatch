@@ -8,6 +8,7 @@ export interface ClientSubmitPayload {
   ownerEmail: string;
   organization?: string;
   district?: string;
+  assignmentCode?: string;
   details: string;
   priority?: SubmissionPriority;
   originatingPlatform?: 'kashmir_ecowatch' | 'himalayan_dispatch';

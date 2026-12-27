@@ -15,6 +15,7 @@ export type PublicSourcePage =
   | '/about/support-sponsorship'
   | '/about/csr-collaborations'
   | '/about/contact'
+  | '/about/secretariat'
   | '/submit-observation'
   | '/report-issue'
   | '/share-data'
@@ -23,7 +24,8 @@ export type PublicSourcePage =
   | '/become-research-partner'
   | '/get-involved/volunteer'
   | '/environmental-investigations/submit'
-  | '/ecovoices';
+  | '/ecovoices'
+  | '/research-opportunities/apply';
 
 export type SubmissionPriority = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
 
@@ -59,6 +61,7 @@ export interface OperationRecord {
   ownerEmail: string;
   organization?: string;
   district?: string;
+  assignmentCode?: string;
   details: string;
   assignedTo?: string;
   slaDeadline?: string;
@@ -104,6 +107,13 @@ export const SOURCE_PAGE_MAP: Record<PublicSourcePage, {
     managementCenter: 'COMMUNICATIONS',
     managementCenterLabel: 'Communications Center',
     label: 'Contact & Inquiries',
+    userDashboardSection: 'My Correspondence',
+  },
+  '/about/secretariat': {
+    prefix: 'KEW-SEC',
+    managementCenter: 'COMMUNICATIONS',
+    managementCenterLabel: 'Executive Secretariat & Communications Directorate',
+    label: 'Executive Secretariat & Institutional Communications',
     userDashboardSection: 'My Correspondence',
   },
   '/submit-observation': {
@@ -168,6 +178,13 @@ export const SOURCE_PAGE_MAP: Record<PublicSourcePage, {
     managementCenterLabel: 'EcoVoices Editorial & Creative Review',
     label: 'EcoVoices Creative Submissions',
     userDashboardSection: 'My Creative Submissions',
+  },
+  '/research-opportunities/apply': {
+    prefix: 'KEW-RCB',
+    managementCenter: 'SCIENTIFIC_INTAKE',
+    managementCenterLabel: 'Research & Capacity Building Review',
+    label: 'Research & Capacity Building Application',
+    userDashboardSection: 'My Research Applications',
   },
 };
 

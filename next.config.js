@@ -73,6 +73,7 @@ const nextConfig = {
       { source: '/himalayan-dispatch/contact/thread/:path*', headers: noIndexHeaders },
       { source: '/contact/track', headers: noIndexHeaders },
       { source: '/contact/thread/:path*', headers: noIndexHeaders },
+      { source: '/research-opportunities/application-status', headers: noIndexHeaders },
       { source: '/himalayan-dispatch/newsroom', headers: noIndexHeaders },
       { source: '/himalayan-dispatch/newsroom/:path*', headers: noIndexHeaders },
       { source: '/himalayan-dispatch/editorial-cms', headers: noIndexHeaders },

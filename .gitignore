@@ -6,6 +6,7 @@ node_modules/
 # Next.js build output
 .next/
 .next-dispatch-verify/
+.next-prod-check/
 out/
 build/
 dist/
@@ -91,4 +92,5 @@ data/generated-pdfs/
 data/backups/
 *.dump
 public/audit-screenshots/
+reports/local-review/
 

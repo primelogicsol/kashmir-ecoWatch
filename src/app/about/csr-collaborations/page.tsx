@@ -325,6 +325,13 @@ export default function CsrCollaborationsPage() {
               <Mail className="w-4 h-4 text-amber-400" />
               <span>Initiate Partnership Inquiry</span>
             </a>
+            <Link
+              href="/research-opportunities/fellowships"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold text-xs transition-colors"
+            >
+              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <span>Sponsor Research &amp; Fellowships</span>
+            </Link>
           </div>
         }
       />

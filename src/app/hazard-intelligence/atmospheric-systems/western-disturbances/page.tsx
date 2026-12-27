@@ -326,6 +326,14 @@ export default function WesternDisturbancesPage() {
             >
               Atmospheric Systems Hub
             </Button>
+            <Button
+              variant="outline"
+              className="border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 font-bold"
+              icon={<Snowflake className="w-5 h-5" />}
+              onClick={() => router.push('/research-opportunities/projects/kew-rcb-cryo-001')}
+            >
+              Explore Ground-Truthing Assignments
+            </Button>
           </div>
         }
         images={[
