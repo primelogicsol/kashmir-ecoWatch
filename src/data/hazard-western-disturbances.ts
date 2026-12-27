@@ -231,14 +231,15 @@ export interface HistoricalWDRecord {
   title: string;
   dates: string;
   season: 'Winter (Chillai Kalan)' | 'Late Winter / Spring' | 'Monsoon–WD Interaction' | 'Early Autumn';
-  intensityCategory: 'Extreme Compound WD' | 'Severe Blizzard WD' | 'Intense Convective WD' | 'Twin Synoptic WD';
-  min500hPaHeightGpm: number;
+  intensityCategory: 'Extreme Compound WD' | 'Severe Blizzard WD' | 'Intense Convective WD' | 'Twin Synoptic WD' | 'Heavy Snowfall WD';
+  min500hPaHeightGpm: number | null;
   peakPrecipOrSnow: string;
   subRegionsAffected: WDSubRegion[];
   triggeredHazards: Array<'Floods' | 'Flash Floods' | 'Landslides' | 'Avalanches'>;
   documentedImpact: string;
   primarySource: string;
-  provenanceTier: 'Observation';
+  sourceLinks?: Array<{ label: string; url: string }>;
+  provenanceTier: 'Observation' | 'Reported Observation';
 }
 
 export const WAVEGUIDE_LONGITUDE_SECTORS: Array<{ lon: number; label: string }> = [
@@ -325,6 +326,27 @@ export const OFFICIAL_WD_AGENCY_SOURCES: OfficialAgencySource[] = [
 ];
 
 export const HISTORICAL_WD_RECORDS: HistoricalWDRecord[] = [
+  {
+    id: 'hist-wd-2026-12-sonamarg',
+    eventCode: 'KEW-WD-2026-1226',
+    title: 'Sonamarg–Zoji La Extreme Snowfall | Priority Validation Corridor',
+    dates: '20–26 December 2026 (event ongoing as of 26 December)',
+    season: 'Winter (Chillai Kalan)',
+    intensityCategory: 'Heavy Snowfall WD',
+    min500hPaHeightGpm: null,
+    peakPrecipOrSnow: 'Sonamarg: ~305 cm total snow depth; ~122 cm fresh snowfall in 24h (media-reported, 26 Dec 13:13 IST).',
+    subRegionsAffected: ['Kashmir'],
+    triggeredHazards: ['Avalanches'],
+    documentedImpact: 'IMD issued a regional Western Disturbance outlook on 20 Dec at 14:20 IST, anticipating peak activity on 25–26 Dec. A 24 Dec regional outlook indicated heavy to very heavy high-altitude snowfall through 27 Dec. On 26 Dec, local reporting documented extreme snow accumulation in Sonamarg and substantial access disruption. Regional advance warning is documented; KEW pre-event corridor forecasts and exact snowfall skill remain under retrospective validation. Snow depth is distinct from fresh snowfall; Zoji La model output is not a Sonamarg ground measurement.',
+    primarySource: 'IMD advance bulletin (20 Dec), Kashmir Observer (24 Dec), Greater Kashmir (26 Dec), Zee News (26 Dec; reported avalanches)',
+    sourceLinks: [
+      { label: 'IMD 20 Dec bulletin', url: 'https://mausam.imd.gov.in/Forecast/marquee_data/Press%20Release%2020-12-2026.pdf' },
+      { label: '24 Dec outlook', url: 'https://kashmirobserver.net/2026/12/24/jk-braces-for-fresh-spell-of-heavy-snow-rain/' },
+      { label: '26 Dec snow report', url: 'https://www.greaterkashmir.com/kashmir/heavy-snowfall-buries-sonamarg-under-10-feet-of-snow-more-snow-likely-12950301' },
+      { label: '26 Dec avalanche report', url: 'https://english.zeenews.com/india/article-sonamarg-gurez-avalanches-jk-snowfall-qazigund-record-december-rainfall-dec-26-2026-3165873' },
+    ],
+    provenanceTier: 'Reported Observation',
+  },
   { id: 'hist-wd-2014-09', eventCode: 'WD-2014-SEP-EXT', title: 'September 2014 Kashmir Super-Flood (Deep WD–Monsoon Interaction)', dates: '2–7 September 2014', season: 'Monsoon–WD Interaction', intensityCategory: 'Extreme Compound WD', min500hPaHeightGpm: 5640, peakPrecipOrSnow: '558 mm (Qazigund) · 420+ mm across Pir Panjal & Jhelum basin in 96h', subRegionsAffected: ['Kashmir', 'Jammu', 'Azad Kashmir', 'Gilgit', 'Baltistan'], triggeredHazards: ['Floods', 'Flash Floods', 'Landslides'], documentedImpact: 'Stationary mid-tropospheric WD trough locked with a Bay of Bengal monsoon depression; Jhelum exceeded 110,000 cusecs at Sangam.', primarySource: 'IMD Monograph / Ray et al. (2015) Current Science & CWC Post-Flood Assessment', provenanceTier: 'Observation' },
   { id: 'hist-wd-2017-01', eventCode: 'WD-2017-JAN-BLZ', title: 'January 2017 Chillai Kalan Multi-Pulse Blizzard & Gurez Avalanche Cycle', dates: '23–27 January 2017', season: 'Winter (Chillai Kalan)', intensityCategory: 'Severe Blizzard WD', min500hPaHeightGpm: 5460, peakPrecipOrSnow: '150–240 cm snow (Gurez, Sonamarg, Gulmarg, Neelum & Astore)', subRegionsAffected: ['Kashmir', 'Ladakh', 'Azad Kashmir', 'Gilgit', 'Baltistan'], triggeredHazards: ['Avalanches', 'Landslides'], documentedImpact: 'Deep 500 hPa cyclonic cutoff triggered slab avalanches in Gurez (Bandipora), Sonamarg, Kupwara, and Neelum.', primarySource: 'IMD Met Centre Srinagar & SASE/DGRE Winter Snowpack Report (2017)', provenanceTier: 'Observation' },
   { id: 'hist-wd-2019-02', eventCode: 'WD-2019-FEB-NH44', title: 'February 2019 Pir Panjal Snowstorm & Jawahar Tunnel Avalanche Event', dates: '5–8 February 2019', season: 'Winter (Chillai Kalan)', intensityCategory: 'Severe Blizzard WD', min500hPaHeightGpm: 5495, peakPrecipOrSnow: '180 cm snow at Jawahar Tunnel / Qazigund · 115 mm rain in Ramban', subRegionsAffected: ['Kashmir', 'Jammu', 'Ladakh', 'Azad Kashmir'], triggeredHazards: ['Avalanches', 'Landslides'], documentedImpact: 'Triggered a major avalanche at Jawahar Tunnel North Portal and mudslides in Ramban, severing NH-44.', primarySource: 'IMD Annual Climate Summary 2019 & JKSDMA Situation Archive', provenanceTier: 'Observation' },

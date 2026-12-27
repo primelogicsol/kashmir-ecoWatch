@@ -117,9 +117,13 @@ export default function WesternDisturbancesDashboardPage() {
   }, [corridors, selectedRegion]);
 
   const filteredCorridorsByRegion = useMemo(() => {
-    return selectedRegion === 'All'
+    const filtered = selectedRegion === 'All'
       ? corridors
       : corridors.filter((c) => c.subRegion === selectedRegion);
+    // Presentation only: prioritize the existing Sonamarg–Zoji La validation corridor.
+    // Preserve the original records, forecast values, and relative order of all other corridors.
+    const priority = filtered.find((c) => c.id === 'wd-kas-03');
+    return priority ? [priority, ...filtered.filter((c) => c.id !== priority.id)] : filtered;
   }, [corridors, selectedRegion]);
 
   const modelCycleShort = meta?.modelRunInitUtc
@@ -662,7 +666,7 @@ export default function WesternDisturbancesDashboardPage() {
           <div className="space-y-6">
             <Card className="glass-intense border-purple-500/25 p-5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400">
-                Verified Climatological &amp; Post-Disaster Archive (2014–2025)
+                Documented Western Disturbance Event References (2014–2026)
               </span>
               <h2 className="text-lg font-bold text-white mt-1">
                 Benchmark Western Disturbance Events &amp; Multi-Hazard Cascades
@@ -678,7 +682,7 @@ export default function WesternDisturbancesDashboardPage() {
                       <div>
                         <div className="flex items-center gap-2 flex-wrap mb-1">
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                            {rec.eventCode} · Historical Record
+                            {rec.eventCode} · {rec.provenanceTier === 'Reported Observation' ? 'Reported Event' : 'Historical Record'}
                           </span>
                           <span className="text-xs text-slate-400">{rec.dates}</span>
                         </div>
@@ -688,7 +692,10 @@ export default function WesternDisturbancesDashboardPage() {
                     </div>
                     <p className="text-xs text-slate-300 leading-relaxed">{rec.documentedImpact}</p>
                     <div className="text-[11px] text-slate-400 font-mono">
-                      Peak: {rec.peakPrecipOrSnow} · Min Z500: {rec.min500hPaHeightGpm} gpm · Source: {rec.primarySource}
+                      Peak: {rec.peakPrecipOrSnow} · Min Z500: {rec.min500hPaHeightGpm === null ? 'Not verified' : `${rec.min500hPaHeightGpm} gpm`} · Source: {rec.primarySource}
+                       {rec.sourceLinks?.map((source) => (
+                         <React.Fragment key={source.url}> · <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">{source.label}</a></React.Fragment>
+                       ))}
                     </div>
                   </Card>
                 ))}
