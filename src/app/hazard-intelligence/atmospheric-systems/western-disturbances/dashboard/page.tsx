@@ -11,6 +11,7 @@ import { ModuleKpiStrip } from '@/components/common/ModuleKpiStrip';
 import { RelatedHazardIntelligence } from '@/components/hazard/RelatedHazardIntelligence';
 import { WesternDisturbanceMap } from '@/components/maps/WesternDisturbanceMap';
 import { useWesternDisturbanceIntelligence } from '@/hooks/useWesternDisturbanceIntelligence';
+import { SONAMARG_CORRIDOR_ID, SonamargArchivedModelContext, useSonamargArchive } from '@/components/hazard/SonamargArchivedModelContext';
 import { CompoundRiskLevel, WDSubRegion } from '@/data/hazard-western-disturbances';
 import {
   BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -64,28 +65,6 @@ function formatUtcFull(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
-// Dated external estimate, kept separate from live NWP forecast values.
-// Not a sensor observation, KEW prediction, or input to the hazard engine.
-const SONAMARG_SNOW_CONTEXT = {
-  corridorId: 'wd-kas-03',
-  location: 'Sonamarg',
-  totalDepthCm: 305,
-  fresh24hCm: 122,
-  publishedLabel: '26 Dec 2026, 13:13 IST',
-  sourceUrl: 'https://www.greaterkashmir.com/kashmir/heavy-snowfall-buries-sonamarg-under-10-feet-of-snow-more-snow-likely-12950301',
-} as const;
-
-function SonamargSnowContext({ corridorId }: { corridorId: string }) {
-  if (corridorId !== SONAMARG_SNOW_CONTEXT.corridorId) return null;
-  return (
-    <div className="mt-1 text-[10px] font-normal text-slate-300 leading-relaxed">
-      <div>{SONAMARG_SNOW_CONTEXT.location} snow depth: ~{SONAMARG_SNOW_CONTEXT.totalDepthCm} cm</div>
-      <div>Fresh snow (24h): ~{SONAMARG_SNOW_CONTEXT.fresh24hCm} cm</div>
-      <div className="text-slate-400">{SONAMARG_SNOW_CONTEXT.publishedLabel} · external estimate</div>
-    </div>
-  );
-}
-
 export default function WesternDisturbancesDashboardPage() {
   const router = useRouter();
   const {
@@ -105,6 +84,7 @@ export default function WesternDisturbancesDashboardPage() {
     refresh,
     updatedAt,
   } = useWesternDisturbanceIntelligence();
+  const sonamargArchive = useSonamargArchive();
 
   const [activeTab, setActiveTab] = useState<DashboardTabId>('overview');
   const [selectedRegion, setSelectedRegion] = useState<WDSubRegion | 'All'>('All');
@@ -143,7 +123,7 @@ export default function WesternDisturbancesDashboardPage() {
       ? corridors
       : corridors.filter((c) => c.subRegion === selectedRegion);
     // Prioritize the existing Sonamarg–Zoji La corridor without changing model telemetry.
-    const priority = filtered.find((c) => c.id === 'wd-kas-03');
+    const priority = filtered.find((c) => c.id === SONAMARG_CORRIDOR_ID);
     return priority ? [priority, ...filtered.filter((c) => c.id !== priority.id)] : filtered;
   }, [corridors, selectedRegion]);
 
@@ -546,7 +526,7 @@ export default function WesternDisturbancesDashboardPage() {
                     <tr key={c.id} className="hover:bg-white/[0.03]">
                       <td className="py-2.5 pr-3 font-semibold text-white">
                         {c.name}
-                        <SonamargSnowContext corridorId={c.id} />
+                        <SonamargArchivedModelContext corridorId={c.id} archive={sonamargArchive} />
                       </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2 font-mono text-slate-400">{c.elevation_m} / {c.provenance.modelGridElevationM}m</td>
@@ -621,7 +601,6 @@ export default function WesternDisturbancesDashboardPage() {
                     <tr key={c.id} className="hover:bg-white/[0.03]">
                       <td className="py-2.5 pr-3 font-semibold text-white">
                         {c.name}
-                        <SonamargSnowContext corridorId={c.id} />
                       </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.floods)} size="sm">{c.compoundTriggers.floods}</Badge></td>
@@ -740,9 +719,10 @@ export default function WesternDisturbancesDashboardPage() {
               <p className="text-xs text-slate-300">
                 {meta?.provenanceDisclosure}
               </p>
-              <p className="text-xs text-slate-300">
-                Sonamarg external snowfall estimate: approximately {SONAMARG_SNOW_CONTEXT.totalDepthCm} cm total snow depth and {SONAMARG_SNOW_CONTEXT.fresh24hCm} cm fresh snow in the preceding 24 hours, converted from approximate figures published in feet. Publication time: {SONAMARG_SNOW_CONTEXT.publishedLabel}. External estimates are not station gauges, NWP predictions, or hazard-trigger inputs. <a href={SONAMARG_SNOW_CONTEXT.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">Source: snowfall estimate</a>.
-              </p>
+              <div className="text-xs text-slate-300">
+                Sonamarg–Zoji La: archived ECMWF and NOAA/GFS output retrieved through Open-Meteo at the existing corridor coordinates. The 23 Dec 2026 00 UTC forecast is separate from the 25–26 Dec IST GFS model estimate and the live 168-hour forecast. Neither historical dataset is a station observation or hazard-trigger input.
+                <SonamargArchivedModelContext corridorId={SONAMARG_CORRIDOR_ID} archive={sonamargArchive} detailed />
+              </div>
               <div className="text-xs font-mono text-emerald-300 pt-1">
                 Audit Check: {meta?.dataIntegrity?.corridorsWithComplete168h ?? 31}/{meta?.dataIntegrity?.corridorsValidated ?? 31} Corridors Complete ({meta?.dataIntegrity?.totalHourlyValuesChecked ?? 5208}/{meta?.dataIntegrity?.expectedHourlyValues ?? 5208} hourly NWP values verified).
               </div>
