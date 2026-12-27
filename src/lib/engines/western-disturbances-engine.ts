@@ -28,6 +28,20 @@ import {
 
 const EARTH_RADIUS_M = 6371000;
 const DEG2RAD = Math.PI / 180;
+const NWP_ENSEMBLE_MODELS = ['ecmwf_ifs', 'gfs_global', 'icon_global'] as const;
+
+function meanFiniteValues(values: unknown[]): number | null {
+  let sum = 0;
+  let count = 0;
+  for (const v of values) {
+    const n = safeFinite(v);
+    if (n !== null) {
+      sum += n;
+      count += 1;
+    }
+  }
+  return count > 0 ? sum / count : null;
+}
 
 function bearingToCompass(bearingDeg: number): string {
   const dirs = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
@@ -55,6 +69,7 @@ function maxRisk(levels: CompoundRiskLevel[]): CompoundRiskLevel {
 function evaluateCompoundTriggers(params: {
   elevation_m: number;
   past48h_precip_mm: number | null;
+  past48h_rain_mm: number | null;
   past48h_snow_cm: number | null;
   f7d_precip_mm: number | null;
   f7d_rain_mm: number | null;
@@ -78,6 +93,7 @@ function evaluateCompoundTriggers(params: {
   }
 
   const p48 = params.past48h_precip_mm ?? 0;
+  const r48 = params.past48h_rain_mm ?? 0;
   const s48 = params.past48h_snow_cm ?? 0;
   const s7d = params.f7d_snow_cm ?? 0;
   const r7d = params.f7d_rain_mm ?? 0;
@@ -97,7 +113,7 @@ function evaluateCompoundTriggers(params: {
     };
   }
 
-  const totalEquivRain = p48 * 0.5 + r7d;
+  const totalEquivRain = r48 * 0.5 + r7d;
   const totalSnow = s48 + s7d;
   const fzl = params.freezing_level_m;
   const gust = params.max_gust_kmh ?? 0;
@@ -159,7 +175,7 @@ function evaluateCompoundTriggers(params: {
     landslides,
     avalanches,
     overallRisk: maxRisk([floods, flashFloods, landslides, avalanches]),
-    thresholdSummary: `Rain ${totalEquivRain.toFixed(1)}/20mm · Peak 24h ${params.peak_daily_precip_mm}/14mm · Snow ${totalSnow.toFixed(1)}/8cm`,
+    thresholdSummary: `Rain ${totalEquivRain.toFixed(1)}/20mm · Peak 24h ${params.peak_daily_precip_mm}/14mm · Snow (48h+7d) ${totalSnow.toFixed(1)}/8cm`,
   };
 }
 
@@ -613,16 +629,18 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
   }
 
   // 2. 37-node Upstream Checkpoints (6) + Regional Corridors (31)
+  const corridorLats = WD_CORRIDOR_STATIONS.map((s) => s.latitude);
+  const corridorLngs = WD_CORRIDOR_STATIONS.map((s) => s.longitude);
   const allLats = [
     ...UPSTREAM_SYNOPTIC_CORRIDOR.map((u) => u.latitude),
-    ...WD_CORRIDOR_STATIONS.map((s) => s.latitude),
+    ...corridorLats,
   ];
   const allLngs = [
     ...UPSTREAM_SYNOPTIC_CORRIDOR.map((u) => u.longitude),
-    ...WD_CORRIDOR_STATIONS.map((s) => s.longitude),
+    ...corridorLngs,
   ];
 
-  const [synopticBatch, regionalBatch, radarMeta, imdProbe, pmdProbe] = await Promise.all([
+  const [synopticBatch, regionalBatch, multiModelBatch, radarMeta, imdProbe, pmdProbe] = await Promise.all([
     fetchOpenMeteoManagedBatch({
       sourceName: 'Open-Meteo Synoptic Waveguide Pressure-Level Grid',
       modelName: 'ECMWF IFS 0.25° / NOAA GFS / DWD ICON Seamless',
@@ -664,6 +682,32 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
         freezing_level_height: ['m'],
         geopotential_height_500hPa: ['m'],
         wind_speed_300hPa: ['km/h', 'm/s'],
+      },
+      forceRefresh: opts.forceRefresh,
+      fetchImpl: fetchFn,
+    }),
+    fetchOpenMeteoManagedBatch({
+      sourceName: 'Open-Meteo Multi-Model 31-Corridor 168h Ensemble Grid (ECMWF IFS / NOAA GFS / DWD ICON)',
+      modelName: 'ECMWF IFS + NOAA GFS + DWD ICON Multi-Model Ensemble',
+      provenanceClass: 'Forecast',
+      latitudes: corridorLats,
+      longitudes: corridorLngs,
+      queryParams: {
+        models: 'ecmwf_ifs,gfs_global,icon_global',
+        hourly: 'precipitation,rain,snowfall',
+        daily: 'precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max,wind_gusts_10m_max,temperature_2m_max,temperature_2m_min',
+        timezone: 'GMT',
+        past_days: 2,
+        forecast_days: 8,
+      },
+      expectedUnits: {
+        precipitation_sum_ecmwf_ifs: ['mm'],
+        precipitation_sum_gfs_global: ['mm'],
+        precipitation_sum_icon_global: ['mm'],
+        snowfall_sum_ecmwf_ifs: ['cm'],
+        snowfall_sum_gfs_global: ['cm'],
+        snowfall_sum_icon_global: ['cm'],
+        wind_gusts_10m_max_ecmwf_ifs: ['km/h'],
       },
       forceRefresh: opts.forceRefresh,
       fetchImpl: fetchFn,
@@ -836,9 +880,44 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
     const modelGridElev = roundNullable(d.elevation, 0);
     const elevOffset = modelGridElev !== null ? modelGridElev - station.elevation_m : null;
 
-    const hPrecipAgg = aggregateNullableSeries((hourly.precipitation || []).slice(hIdx, hIdx + 168), 168, 1, 80);
-    const hRainAgg = aggregateNullableSeries((hourly.rain || []).slice(hIdx, hIdx + 168), 168, 1, 80);
-    const hSnowAgg = aggregateNullableSeries((hourly.snowfall || []).slice(hIdx, hIdx + 168), 168, 1, 80);
+    const mmNode = multiModelBatch.ok ? multiModelBatch.items[idx] : null;
+    const mmHourly = mmNode?.hourly || null;
+    const mmDaily = mmNode?.daily || null;
+    const hasMultiModelDaily =
+      Array.isArray(mmDaily?.time) && Array.isArray(mmDaily?.precipitation_sum_ecmwf_ifs);
+    const dDates: string[] = (hasMultiModelDaily ? mmDaily.time : daily.time) || [];
+    // Anchor forward 168-hour multi-model integral strictly to currentNowMs (never double-counting elapsed hours earlier today)
+    const mmHIdx = mmHourly ? findHourlyValidIndex(mmHourly.time, currentNowMs) : -1;
+    const hasMultiModelHourly =
+      mmHIdx >= 0 && Array.isArray(mmHourly?.precipitation_ecmwf_ifs);
+
+    const hourlyPrecipSlice: Array<number | null> = hasMultiModelHourly
+      ? Array.from({ length: 168 }, (_, offset) =>
+          meanFiniteValues(
+            NWP_ENSEMBLE_MODELS.map((m) => mmHourly[`precipitation_${m}`]?.[mmHIdx + offset])
+          )
+        )
+      : (hourly.precipitation || []).slice(hIdx, hIdx + 168);
+
+    const hourlyRainSlice: Array<number | null> = hasMultiModelHourly
+      ? Array.from({ length: 168 }, (_, offset) =>
+          meanFiniteValues(
+            NWP_ENSEMBLE_MODELS.map((m) => mmHourly[`rain_${m}`]?.[mmHIdx + offset])
+          )
+        )
+      : (hourly.rain || []).slice(hIdx, hIdx + 168);
+
+    const hourlySnowSlice: Array<number | null> = hasMultiModelHourly
+      ? Array.from({ length: 168 }, (_, offset) =>
+          meanFiniteValues(
+            NWP_ENSEMBLE_MODELS.map((m) => mmHourly[`snowfall_${m}`]?.[mmHIdx + offset])
+          )
+        )
+      : (hourly.snowfall || []).slice(hIdx, hIdx + 168);
+
+    const hPrecipAgg = aggregateNullableSeries(hourlyPrecipSlice, 168, 1, 80);
+    const hRainAgg = aggregateNullableSeries(hourlyRainSlice, 168, 1, 80);
+    const hSnowAgg = aggregateNullableSeries(hourlySnowSlice, 168, 1, 80);
     const fzlFutureAgg = aggregateNullableSeries((hourly.freezing_level_height || []).slice(hIdx, hIdx + 168), 168, 0, 50);
 
     totalHourlyChecked += hPrecipAgg.validCount;
@@ -846,6 +925,12 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
 
     const past48PrecipAgg = aggregateNullableSeries(
       (hourly.precipitation || []).slice(Math.max(0, hIdx - 48), hIdx),
+      Math.min(48, Math.max(0, hIdx)),
+      1,
+      75
+    );
+    const past48RainAgg = aggregateNullableSeries(
+      (hourly.rain || []).slice(Math.max(0, hIdx - 48), hIdx),
       Math.min(48, Math.max(0, hIdx)),
       1,
       75
@@ -867,41 +952,64 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
     const fzlNow = roundNullable(hourly.freezing_level_height?.[hIdx], 0);
     const tempNow = roundNullable(cur.temperature_2m, 1);
 
-    const dDates: string[] = daily.time || [];
+    const rawDailyPrecip: Array<number | null> = [];
+    const rawDailyRain: Array<number | null> = [];
+    const rawDailySnow: Array<number | null> = [];
+    const rawDailyProb: Array<number | null> = [];
+    const rawDailyGust: Array<number | null> = [];
+
     const forecastDaily = dDates.slice(2, 9).map((dt, k) => {
       const di = k + 2;
+      const pRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`precipitation_sum_${m}`]?.[di]))
+        : safeFinite(daily.precipitation_sum?.[di]);
+      const rRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`rain_sum_${m}`]?.[di]))
+        : safeFinite(daily.rain_sum?.[di]);
+      const sRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`snowfall_sum_${m}`]?.[di]))
+        : safeFinite(daily.snowfall_sum?.[di]);
+      const probRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`precipitation_probability_max_${m}`]?.[di]))
+        : safeFinite(daily.precipitation_probability_max?.[di]);
+      const tmaxRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`temperature_2m_max_${m}`]?.[di]))
+        : safeFinite(daily.temperature_2m_max?.[di]);
+      const tminRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`temperature_2m_min_${m}`]?.[di]))
+        : safeFinite(daily.temperature_2m_min?.[di]);
+      const gustRaw = hasMultiModelDaily
+        ? meanFiniteValues(NWP_ENSEMBLE_MODELS.map((m) => mmDaily[`wind_gusts_10m_max_${m}`]?.[di]))
+        : safeFinite(daily.wind_gusts_10m_max?.[di]);
+
+      rawDailyPrecip.push(pRaw);
+      rawDailyRain.push(rRaw);
+      rawDailySnow.push(sRaw);
+      rawDailyProb.push(probRaw);
+      rawDailyGust.push(gustRaw);
+
       return {
         date: dt,
-        precip_mm: roundNullable(daily.precipitation_sum?.[di], 1),
-        rain_mm: roundNullable(daily.rain_sum?.[di], 1),
-        snow_cm: roundNullable(daily.snowfall_sum?.[di], 1),
-        prob_pct: roundNullable(daily.precipitation_probability_max?.[di], 0),
-        tmax_c: roundNullable(daily.temperature_2m_max?.[di], 1),
-        tmin_c: roundNullable(daily.temperature_2m_min?.[di], 1),
-        gust_kmh: roundNullable(daily.wind_gusts_10m_max?.[di], 1),
+        precip_mm: roundNullable(pRaw, 1),
+        rain_mm: roundNullable(rRaw, 1),
+        snow_cm: roundNullable(sRaw, 1),
+        prob_pct: roundNullable(probRaw, 0),
+        tmax_c: roundNullable(tmaxRaw, 1),
+        tmin_c: roundNullable(tminRaw, 1),
+        gust_kmh: roundNullable(gustRaw, 1),
       };
     });
 
-    const dailyPrecipAgg = aggregateNullableSeries(forecastDaily.map((x) => x.precip_mm), 7, 1, 80);
-    const dailyRainAgg = aggregateNullableSeries(forecastDaily.map((x) => x.rain_mm), 7, 1, 80);
-    const dailySnowAgg = aggregateNullableSeries(forecastDaily.map((x) => x.snow_cm), 7, 1, 80);
-    const dailyProbAgg = aggregateNullableSeries(forecastDaily.map((x) => x.prob_pct), 7, 0, 50);
-    const dailyGustAgg = aggregateNullableSeries(forecastDaily.map((x) => x.gust_kmh), 7, 1, 50);
+    const dailyPrecipAgg = aggregateNullableSeries(rawDailyPrecip, 7, 1, 80);
+    const dailyRainAgg = aggregateNullableSeries(rawDailyRain, 7, 1, 80);
+    const dailySnowAgg = aggregateNullableSeries(rawDailySnow, 7, 1, 80);
+    const dailyProbAgg = aggregateNullableSeries(rawDailyProb, 7, 0, 50);
+    const dailyGustAgg = aggregateNullableSeries(rawDailyGust, 7, 1, 50);
 
-    const total7dPrecip =
-      hPrecipAgg.sum !== null && dailyPrecipAgg.sum !== null
-        ? Math.max(hPrecipAgg.sum, dailyPrecipAgg.sum)
-        : hPrecipAgg.sum ?? dailyPrecipAgg.sum;
-
-    const total7dRain =
-      hRainAgg.sum !== null && dailyRainAgg.sum !== null
-        ? Math.max(hRainAgg.sum, dailyRainAgg.sum)
-        : hRainAgg.sum ?? dailyRainAgg.sum;
-
-    const total7dSnow =
-      hSnowAgg.sum !== null && dailySnowAgg.sum !== null
-        ? Math.max(hSnowAgg.sum, dailySnowAgg.sum)
-        : hSnowAgg.sum ?? dailySnowAgg.sum;
+    // Prioritize the exact forward 168h hourly integral (now -> now + 168h) over full-day calendar sums that include past morning hours
+    const total7dPrecip = hPrecipAgg.sum ?? dailyPrecipAgg.sum;
+    const total7dRain = hRainAgg.sum ?? dailyRainAgg.sum;
+    const total7dSnow = hSnowAgg.sum ?? dailySnowAgg.sum;
 
     const peakDailyPrecip = dailyPrecipAgg.max;
     const peakPrecipDate =
@@ -991,6 +1099,7 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
     const compoundTriggers = evaluateCompoundTriggers({
       elevation_m: station.elevation_m,
       past48h_precip_mm: past48PrecipAgg.sum,
+      past48h_rain_mm: past48RainAgg.sum,
       past48h_snow_cm: past48SnowAgg.sum,
       f7d_precip_mm: total7dPrecip,
       f7d_rain_mm: total7dRain,
@@ -1215,6 +1324,7 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
       sourceEnvelopes: {
         synopticGrid: synopticBatch.envelope,
         regionalCorridors: regionalBatch.envelope,
+        ...(multiModelBatch.ok ? { multiModelForecast: multiModelBatch.envelope } : {}),
       },
       meta: {
         configuredCorridors: WD_CORRIDOR_STATIONS.length,
@@ -1241,7 +1351,11 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
           expectedHourlyValues: corridors.length * 168,
           completenessPct: Math.round((totalHourlyChecked / (corridors.length * 168)) * 100),
           unitValidationPassed:
-            synopticBatch.envelope.unitValidationPassed && regionalBatch.envelope.unitValidationPassed,
+            synopticBatch.envelope.unitValidationPassed &&
+            regionalBatch.envelope.unitValidationPassed &&
+            (multiModelBatch.ok && Array.isArray(multiModelBatch.items[0]?.daily?.precipitation_sum_ecmwf_ifs)
+              ? multiModelBatch.envelope.unitValidationPassed
+              : true),
         },
       },
     },

@@ -64,6 +64,17 @@ function formatUtcFull(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+function fmtVal(val: number | null | undefined, decimals = 2, unit = ''): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+  return `${val.toFixed(decimals)}${unit}`;
+}
+
+function fmtDelta(val: number | null | undefined, decimals = 2, unit = ''): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+  const sign = val > 0 ? '+' : '';
+  return `${sign}${val.toFixed(decimals)}${unit}`;
+}
+
 export default function WesternDisturbancesDashboardPage() {
   const router = useRouter();
   const {
@@ -77,6 +88,7 @@ export default function WesternDisturbancesDashboardPage() {
     officialAdvisories,
     historicalRecords,
     dataSources,
+    archivedRuns,
     meta,
     loading,
     refreshing,
@@ -660,6 +672,127 @@ export default function WesternDisturbancesDashboardPage() {
         {/* TAB 7: HISTORICAL RECORDS */}
         {activeTab === 'historical-records' && (
           <div className="space-y-6">
+            {archivedRuns?.success && archivedRuns.corridors.length > 0 && (
+              <>
+                <Card className="glass-intense border-sky-500/25 p-5 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                        Retrospective Multi-Model NWP Verification · Runtime In-Memory Retrieval (Zero Persistent Storage)
+                      </span>
+                      <h2 className="text-lg font-bold text-white mt-1">
+                        Archived Pre-Event Forecast Runs vs. 0h Historical Model Estimates ({archivedRuns.verificationWindow.label})
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-1">
+                        Compares archived individual runs (ECMWF IFS, NOAA GFS, DWD ICON) initialized {archivedRuns.verificationWindow.leadHoursToWindowStart}h prior to window onset against 0h assimilated historical model series. Strictly distinct from live operational forecasts; hourly completeness % reflects data availability, not prediction accuracy, and zero historical KEW warnings are claimed.
+                      </p>
+                    </div>
+                    <Badge variant="info" size="sm" className="text-[10px]">
+                      {archivedRuns.corridors.length}/31 Corridors Verified
+                    </Badge>
+                  </div>
+
+                  {/* Regional Mathematical Summary Strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {archivedRuns.regionalSummaries
+                      .filter((r) => selectedRegion === 'All' || r.subRegion === selectedRegion)
+                      .map((sr) => (
+                        <div key={sr.subRegion} className="p-3 rounded-xl bg-slate-950/80 border border-white/10 text-xs space-y-1">
+                          <div className="flex items-center justify-between">
+                            <strong className="text-white">{sr.subRegion}</strong>
+                            <span className="text-[10px] font-mono text-slate-400">{sr.verifiedCorridorCount}/{sr.corridorCount} corridors</span>
+                          </div>
+                          <div className="font-mono text-[11px] text-sky-300">
+                            Arch Max IFS: {fmtVal(sr.archivedEcmwfMaxPrecipMm, 2, ' mm')} · {fmtVal(sr.archivedEcmwfMaxSnowCm, 2, ' cm')}
+                          </div>
+                          <div className="font-mono text-[11px] text-purple-300">
+                            Arch Max GFS: {fmtVal(sr.archivedGfsMaxPrecipMm, 2, ' mm')} · {fmtVal(sr.archivedGfsMaxSnowCm, 2, ' cm')}
+                          </div>
+                          <div className="font-mono text-[10px] text-emerald-300">
+                            0h Est Max (IFS / GFS): {fmtVal(sr.historical0hEcmwfMaxSnowCm, 2, ' cm')} / {fmtVal(sr.historical0hGfsMaxSnowCm, 2, ' cm')} · Mean ΔSnow IFS {fmtDelta(sr.meanEcmwfSnowDriftCm, 2, ' cm')}
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+
+                  {/* Zoji La Pass DEM vs Sonamarg Valley Town Elevation Contrast */}
+                  {(selectedRegion === 'All' || selectedRegion === 'Kashmir') &&
+                    archivedRuns.pilotCorridor?.valleyTownContrast && (
+                      <div className="p-3.5 rounded-xl bg-sky-500/[0.06] border border-sky-500/25 text-xs space-y-1">
+                        <div className="font-bold text-sky-300">
+                          Pilot Elevation Contrast — Zoji La Saddle ({archivedRuns.pilotCorridor.modelGrid.elevationM ?? 3515} m DEM, Stn {archivedRuns.pilotCorridor.stationElevationM} m) vs. Sonamarg Valley Town ({archivedRuns.pilotCorridor.valleyTownContrast.modelGridElevationM ?? 2785} m DEM)
+                        </div>
+                        <div className="font-mono text-[11px] text-slate-200">
+                          Zoji La Saddle Archived ({archivedRuns.runInitUtc.slice(0, 16).replace('T', ' ')}Z): ECMWF {fmtVal(archivedRuns.pilotCorridor.archivedForecast.ecmwf_ifs.totalPrecipMm, 2, ' mm')} / {fmtVal(archivedRuns.pilotCorridor.archivedForecast.ecmwf_ifs.totalSnowCm, 2, ' cm')} / {fmtVal(archivedRuns.pilotCorridor.archivedForecast.ecmwf_ifs.peakGustKmh, 1, ' km/h')} · NOAA GFS {fmtVal(archivedRuns.pilotCorridor.archivedForecast.gfs_global.totalPrecipMm, 2, ' mm')} / {fmtVal(archivedRuns.pilotCorridor.archivedForecast.gfs_global.totalSnowCm, 2, ' cm')} / {fmtVal(archivedRuns.pilotCorridor.archivedForecast.gfs_global.peakGustKmh, 1, ' km/h')} — vs. Sonamarg Valley Floor: ECMWF {fmtVal(archivedRuns.pilotCorridor.valleyTownContrast.archivedRun.ecmwf_ifs.totalPrecipMm, 2, ' mm')} / {fmtVal(archivedRuns.pilotCorridor.valleyTownContrast.archivedRun.ecmwf_ifs.totalSnowCm, 2, ' cm')} · GFS {fmtVal(archivedRuns.pilotCorridor.valleyTownContrast.archivedRun.gfs_global.totalPrecipMm, 2, ' mm')} / {fmtVal(archivedRuns.pilotCorridor.valleyTownContrast.archivedRun.gfs_global.totalSnowCm, 2, ' cm')}.
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {archivedRuns.pilotCorridor.valleyTownContrast.scientificDisclosure}
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Corridor-by-Corridor Retrospective Verification Matrix */}
+                  <div className="overflow-x-auto pt-1">
+                    <table className="w-full text-left text-xs min-w-[980px]">
+                      <thead>
+                        <tr className="border-b border-white/10 text-[10px] uppercase text-slate-400">
+                          <th className="py-2 pr-3">Corridor (Stn / DEM)</th>
+                          <th className="py-2 px-2">Region</th>
+                          <th className="py-2 px-2">ECMWF IFS (P / S / Gust)</th>
+                          <th className="py-2 px-2">NOAA GFS (P / S / Gust)</th>
+                          <th className="py-2 px-2">DWD ICON (P / S)</th>
+                          <th className="py-2 px-2">0h Est IFS / GFS Snow</th>
+                          <th className="py-2 px-2">IFS Drift (ΔP / ΔS / Δt)</th>
+                          <th className="py-2 pl-2">Agreement &amp; Data Compl.</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5 font-mono text-[11px]">
+                        {archivedRuns.corridors
+                          .filter((c) => selectedRegion === 'All' || c.subRegion === selectedRegion)
+                          .map((c) => {
+                            const ifs = c.archivedForecast.ecmwf_ifs;
+                            const gfs = c.archivedForecast.gfs_global;
+                            const icn = c.archivedForecast.icon_global;
+                            const hIfs = c.historical0hEstimate.ecmwf_ifs;
+                            const hGfs = c.historical0hEstimate.gfs_global;
+                            const eIfs = c.verification.ecmwfVs0h;
+                            return (
+                              <tr key={c.corridorId} className="hover:bg-white/[0.03]">
+                                <td className="py-2 pr-3 font-sans">
+                                  <span className="font-semibold text-white">{c.name}</span>
+                                  <span className="block text-[10px] font-mono text-slate-400">
+                                    Stn {c.stationElevationM}m / DEM {c.modelGrid.elevationM ?? '—'}m
+                                  </span>
+                                </td>
+                                <td className="py-2 px-2 font-sans text-slate-300">{c.subRegion}</td>
+                                <td className="py-2 px-2 text-sky-300">
+                                  {fmtVal(ifs.totalPrecipMm, 2)}mm · {fmtVal(ifs.totalSnowCm, 2)}cm · {fmtVal(ifs.peakGustKmh, 1)}km/h
+                                </td>
+                                <td className="py-2 px-2 text-purple-200">
+                                  {fmtVal(gfs.totalPrecipMm, 2)}mm · {fmtVal(gfs.totalSnowCm, 2)}cm · {fmtVal(gfs.peakGustKmh, 1)}km/h
+                                </td>
+                                <td className="py-2 px-2 text-cyan-200">
+                                  {fmtVal(icn.totalPrecipMm, 2)}mm · {fmtVal(icn.totalSnowCm, 2)}cm
+                                </td>
+                                <td className="py-2 px-2 text-emerald-300">
+                                  {fmtVal(hIfs.totalSnowCm, 2)}cm / {fmtVal(hGfs.totalSnowCm, 2)}cm
+                                </td>
+                                <td className="py-2 px-2 text-amber-200">
+                                  {fmtDelta(eIfs.precipErrorMm, 1)}mm · {fmtDelta(eIfs.snowErrorCm, 1)}cm · {eIfs.timingErrorHours !== null ? fmtDelta(eIfs.timingErrorHours, 0, 'h') : '—'}
+                                </td>
+                                <td className="py-2 pl-2 font-sans text-slate-300">
+                                  {eIfs.thresholdOutcome} · {c.verification.interModelAgreement.agreementTier} ({ifs.hourlyCompleteness.completenessPct}% data)
+                                </td>
+                              </tr>
+                            );
+                          })}
+                      </tbody>
+                    </table>
+                  </div>
+                </Card>
+              </>
+            )}
+
             <Card className="glass-intense border-purple-500/25 p-5">
               <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400">
                 Verified Climatological &amp; Post-Disaster Archive (2014–2025)
@@ -711,6 +844,9 @@ export default function WesternDisturbancesDashboardPage() {
               </p>
               <div className="text-xs font-mono text-emerald-300 pt-1">
                 Audit Check: {meta?.dataIntegrity?.corridorsWithComplete168h ?? 31}/{meta?.dataIntegrity?.corridorsValidated ?? 31} Corridors Complete ({meta?.dataIntegrity?.totalHourlyValuesChecked ?? 5208}/{meta?.dataIntegrity?.expectedHourlyValues ?? 5208} hourly NWP values verified).
+              </div>
+              <div className="text-[11px] font-mono text-sky-300">
+                Archived NWP Verification Policy: Zero persistent meteorological disk/DB/browser storage ({archivedRuns?.storagePolicy?.cacheHeader ?? 'no-store'}) · Archived Feed: {archivedRuns?.status ?? 'STANDBY'} · NOAA NOMADS Reference: {archivedRuns?.nomadsStatus ? (archivedRuns.nomadsStatus.reachable ? `HTTP ${archivedRuns.nomadsStatus.httpStatus} Reachable` : 'Checked') : 'Configured'}.
               </div>
             </Card>
 

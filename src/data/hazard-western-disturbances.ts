@@ -336,9 +336,178 @@ export const HISTORICAL_WD_RECORDS: HistoricalWDRecord[] = [
 
 export const WD_VERIFIED_DATA_SOURCES = [
   { name: 'Open-Meteo Upper-Air & Surface Forecast API (Centralized Ingestion)', tier: 'Model Analysis & Forecast', endpoint: 'https://api.open-meteo.com/v1/forecast', parameters: 'Centered-difference 300/500 hPa Relative Vorticity (ζ), 500 hPa Geopotential Curvature (∇²Z₅₀₀), 0°C Freezing-Level Altitude, 168h Hourly Rain/Snow', resolution: '36-node synoptic waveguide (30°N–38°N, 25°E–80°E) + 31 DEM-verified corridors (ECMWF IFS / GFS / ICON)', cadence: '6-hourly synoptic trajectory linking & hourly corridor NWP series (UTC)', coverage: 'Eastern Mediterranean → Caspian → Hindu Kush → all 6 Western Himalayan sub-regions' },
+  { name: 'Open-Meteo Archived Single Runs API (Retrospective Pre-Event NWP Runs)', tier: 'Archived NWP Run', endpoint: 'https://single-runs-api.open-meteo.com/v1/forecast', parameters: 'Archived individual forecast initializations (ECMWF IFS, NOAA GFS, DWD ICON): precipitation, snowfall, liquid rain, 10m wind gusts, 2m temperature & GFS/ICON 0°C freezing-level altitude', resolution: '31 configured Western Himalayan corridors + Sonamarg valley-floor elevation reference (zero persistent disk/DB caching)', cadence: '6-hourly / 00Z archived NWP initialization cycles (UTC)', coverage: 'Kashmir (10), Jammu (7), Ladakh (4), Azad Kashmir (4), Gilgit (3), Baltistan (3)' },
+  { name: 'Open-Meteo Historical Forecast API (0h Assimilated Model Verification Baseline)', tier: 'Historical Model Estimate', endpoint: 'https://historical-forecast-api.open-meteo.com/v1/forecast', parameters: 'Stitched 0-hour assimilated historical NWP series (ECMWF IFS, NOAA GFS, DWD ICON) for forecast-vs-analysis convergence, timing offset & inter-model spread auditing', resolution: '9–25 km native model DEM grids across all 31 KEW corridors', cadence: 'Hourly & daily UTC verification slices (runtime memory-only processing)', coverage: 'All 6 Western Himalayan sub-regions (31 monitoring corridors)' },
+  { name: 'NOAA NCEP NOMADS Global Forecast System (GFS 0.25° Operational Access)', tier: 'Model Provenance Reference', endpoint: 'https://nomads.ncep.noaa.gov/', parameters: 'Operational NCEP GFS 0.25° cycle provenance & availability cross-check (archived GFS time series retrieved memory-only via Open-Meteo gfs_global without disk GRIB retention)', resolution: '0.25° global baroclinic grid', cadence: '00Z / 06Z / 12Z / 18Z synoptic cycles', coverage: 'Global / Western Himalayan waveguide' },
   { name: 'RainViewer Global Composite Weather Radar API', tier: 'Observation', endpoint: 'https://api.rainviewer.com/public/weather-maps.json', parameters: 'Observed composite precipitation radar reflectivity mosaic tiles', resolution: '1–2 km radar mosaic', cadence: 'Every 10 minutes (real-time observation)', coverage: 'South & Central Asia / Western Himalayan approach corridor' },
   { name: 'Hunt, Turner & Shaffrey (2018) Synoptic WD Vorticity Methodology', tier: 'Derived Index', endpoint: 'https://doi.org/10.1002/qj.3200', parameters: 'Upper-tropospheric relative vorticity feature identification (300 hPa ζ maxima) & eastward Rossby wave trajectory linking', resolution: 'Synoptic scale (500–2,000 km wavelength)', cadence: '6-hourly synoptic steps', coverage: 'Mediterranean to Western Himalaya storm-track waveguide' },
   { name: 'IMD (Srinagar / NWFC) & PMD (NWFC / FFD) Statutory Portals', tier: 'Official Advisory', endpoint: 'https://mausam.imd.gov.in/srinagar/ · https://www.pmd.gov.pk/en/', parameters: 'Statutory district color warnings & westerly wave bulletins (external portal links; no automated CAP JSON ingested)', resolution: 'District & basin level', cadence: 'Twice daily + special advisories', coverage: 'Jammu, Kashmir, Ladakh, Azad Kashmir, Gilgit & Baltistan (Gilgit-Baltistan)' },
 ];
 
 export type WDSourceEnvelopes = Record<string, SourceIngestionEnvelope>;
+
+// ─── KEW-WD-02: Archived Multi-Model NWP Runs & Retrospective Verification ───
+
+export type WDArchivedModelKey = 'ecmwf_ifs' | 'gfs_global' | 'icon_global';
+
+export type WDThresholdAgreementOutcome =
+  | 'Hit'
+  | 'Correct Negative'
+  | 'False Alarm'
+  | 'Miss'
+  | 'Not Assessed';
+
+export interface WDArchivedModelWindowMetrics {
+  modelKey: WDArchivedModelKey;
+  modelLabel: 'ECMWF IFS' | 'NOAA GFS' | 'DWD ICON';
+  available: boolean;
+  totalPrecipMm: number | null;
+  totalSnowCm: number | null;
+  liquidRainMm: number | null;
+  peakGustKmh: number | null;
+  meanTempC: number | null;
+  minTempC: number | null;
+  maxTempC: number | null;
+  minFreezingLevelM: number | null;
+  meanFreezingLevelM: number | null;
+  freezingLevelSupported: boolean;
+  peakPrecipHourUtc: string | null;
+  hourlyCompleteness: {
+    validAccumSteps: number;
+    expectedAccumSteps: number;
+    validStateSteps: number;
+    expectedStateSteps: number;
+    completenessPct: number;
+    disclosure: 'Hourly Data Completeness (Not Prediction Accuracy)';
+  };
+  wdForcingTriggered: boolean | null;
+  elevatedHazardTriggered: boolean | null;
+}
+
+export interface WDModelErrorMetrics {
+  precipErrorMm: number | null;
+  snowErrorCm: number | null;
+  peakGustErrorKmh: number | null;
+  timingErrorHours: number | null;
+  thresholdOutcome: WDThresholdAgreementOutcome;
+}
+
+export interface WDRetrospectiveVerificationMetrics {
+  referenceBasis: '0h Historical Assimilated Model Estimate (No Public Physical Station Gauge API)';
+  forecastLeadHours: number;
+  ecmwfVs0h: WDModelErrorMetrics;
+  gfsVs0h: WDModelErrorMetrics;
+  iconVs0h: WDModelErrorMetrics;
+  interModelAgreement: {
+    precipSpreadMm: number | null;
+    snowSpreadCm: number | null;
+    gustSpreadKmh: number | null;
+    modelsAgreeingOnElevatedHazard: number | null;
+    modelsEvaluated: number;
+    agreementTier: 'High Agreement' | 'Moderate Spread' | 'High Orographic Spread' | 'Unavailable';
+  };
+  operationalSeparationNote: string;
+  historicalKewWarningClaimed: false;
+}
+
+export interface WDValleyTownElevationContrast {
+  referenceName: string;
+  latitude: number;
+  longitude: number;
+  townElevationM: number;
+  modelGridElevationM: number | null;
+  elevationDropFromPassDemM: number | null;
+  archivedRun: Record<
+    WDArchivedModelKey,
+    {
+      totalPrecipMm: number | null;
+      totalSnowCm: number | null;
+      liquidRainMm: number | null;
+      peakGustKmh: number | null;
+    }
+  >;
+  historical0h: Record<
+    WDArchivedModelKey,
+    {
+      totalPrecipMm: number | null;
+      totalSnowCm: number | null;
+      peakGustKmh: number | null;
+    }
+  >;
+  scientificDisclosure: string;
+}
+
+export interface WDCorridorArchivedRecord {
+  corridorId: string;
+  name: string;
+  district: string;
+  subRegion: WDSubRegion;
+  stationLatitude: number;
+  stationLongitude: number;
+  stationElevationM: number;
+  modelGrid: {
+    latitude: number | null;
+    longitude: number | null;
+    elevationM: number | null;
+    elevationOffsetM: number | null;
+  };
+  runInitUtc: string;
+  verificationWindowStartUtc: string;
+  verificationWindowEndUtc: string;
+  archivedForecast: Record<WDArchivedModelKey, WDArchivedModelWindowMetrics>;
+  historical0hEstimate: Record<WDArchivedModelKey, WDArchivedModelWindowMetrics>;
+  verification: WDRetrospectiveVerificationMetrics;
+  valleyTownContrast: WDValleyTownElevationContrast | null;
+}
+
+export interface WDRegionalArchivedSummary {
+  subRegion: WDSubRegion;
+  corridorCount: number;
+  verifiedCorridorCount: number;
+  archivedEcmwfMaxPrecipMm: number | null;
+  archivedEcmwfMaxSnowCm: number | null;
+  archivedGfsMaxPrecipMm: number | null;
+  archivedGfsMaxSnowCm: number | null;
+  archivedIconMaxPrecipMm: number | null;
+  archivedIconMaxSnowCm: number | null;
+  historical0hEcmwfMaxPrecipMm: number | null;
+  historical0hEcmwfMaxSnowCm: number | null;
+  historical0hGfsMaxPrecipMm: number | null;
+  historical0hGfsMaxSnowCm: number | null;
+  meanEcmwfSnowDriftCm: number | null;
+  meanGfsSnowDriftCm: number | null;
+}
+
+export interface WDArchivedRunsPayload {
+  success: boolean;
+  status: 'OPERATIONAL' | 'PARTIAL' | 'UNAVAILABLE';
+  error?: string | null;
+  runInitUtc: string;
+  verificationWindow: {
+    startDate: string;
+    endDate: string;
+    startUtc: string;
+    endUtc: string;
+    leadHoursToWindowStart: number;
+    label: string;
+  };
+  storagePolicy: {
+    persistentStorageUsed: false;
+    diskBytesWritten: 0;
+    databaseWrites: 0;
+    browserStoragePersisted: false;
+    cacheHeader: 'no-store, no-cache, must-revalidate';
+    disclosure: string;
+  };
+  nomadsStatus: {
+    portalUrl: string;
+    reachable: boolean;
+    httpStatus: number | null;
+    checkedAtUtc: string;
+    role: string;
+  };
+  pilotCorridor: WDCorridorArchivedRecord | null;
+  regionalSummaries: WDRegionalArchivedSummary[];
+  corridors: WDCorridorArchivedRecord[];
+  fetchedAtUtc: string;
+}

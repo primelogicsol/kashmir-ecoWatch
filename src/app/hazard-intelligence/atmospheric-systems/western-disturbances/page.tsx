@@ -17,6 +17,7 @@ import { useGlobalFilter } from '@/context/GlobalFilterContext';
 import { useWesternDisturbanceIntelligence } from '@/hooks/useWesternDisturbanceIntelligence';
 import {
   WDCorridorLiveRecord,
+  WDCorridorArchivedRecord,
   CompoundRiskLevel,
   WDSubRegion,
 } from '@/data/hazard-western-disturbances';
@@ -62,12 +63,27 @@ function formatFullUtcTimestamp(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+function formatSigned(val: number | null | undefined, decimals = 2, unit = ''): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+  const sign = val > 0 ? '+' : '';
+  return `${sign}${val.toFixed(decimals)}${unit}`;
+}
+
+function formatFixedOrDash(val: number | null | undefined, decimals = 2, unit = ''): string {
+  if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+  return `${val.toFixed(decimals)}${unit}`;
+}
+
 function WDCorridorCard({
   record,
+  archivedRecord,
+  archivedWindowTag,
   index,
   onSelect,
 }: {
   record: WDCorridorLiveRecord;
+  archivedRecord?: WDCorridorArchivedRecord;
+  archivedWindowTag?: string | null;
   index: number;
   onSelect: (r: WDCorridorLiveRecord) => void;
 }) {
@@ -155,6 +171,11 @@ function WDCorridorCard({
           <div className="flex items-center justify-between text-[9px] text-slate-400">
             <span>Winter Terrain Zone: <strong className="text-slate-300">{record.winter_terrain_climatology}</strong></span>
           </div>
+          {archivedRecord?.archivedForecast?.ecmwf_ifs?.available && (
+            <div className="text-[9px] text-slate-400 font-mono truncate" title={archivedRecord.verification.operationalSeparationNote}>
+              Arch {archivedWindowTag || 'Run'}: IFS {formatFixedOrDash(archivedRecord.archivedForecast.ecmwf_ifs.totalPrecipMm, 2, 'mm')}/{formatFixedOrDash(archivedRecord.archivedForecast.ecmwf_ifs.totalSnowCm, 2, 'cm')} · GFS {formatFixedOrDash(archivedRecord.archivedForecast.gfs_global.totalPrecipMm, 2, 'mm')}/{formatFixedOrDash(archivedRecord.archivedForecast.gfs_global.totalSnowCm, 2, 'cm')}
+            </div>
+          )}
           <div className="flex flex-wrap gap-1.5">
             {record.primary_coupled_hazards.map((hz) => {
               const meta = HAZARD_ROUTE_META[hz];
@@ -187,12 +208,30 @@ export default function WesternDisturbancesPage() {
     waveguideDiagnostics,
     regionalSummaries,
     corridors,
+    archivedRuns,
     meta,
     loading,
     refreshing,
     refresh,
     updatedAt,
   } = useWesternDisturbanceIntelligence();
+
+  const archivedByCorridorId = useMemo(() => {
+    const map = new Map<string, WDCorridorArchivedRecord>();
+    if (archivedRuns?.corridors) {
+      for (const item of archivedRuns.corridors) {
+        map.set(item.corridorId, item);
+      }
+    }
+    return map;
+  }, [archivedRuns]);
+
+  const archivedWindowTag = useMemo(() => {
+    if (!archivedRuns?.verificationWindow) return null;
+    const initShort = archivedRuns.runInitUtc.slice(5, 13).replace('T', ' ') + 'Z';
+    const winShort = `${archivedRuns.verificationWindow.startDate.slice(5)}–${archivedRuns.verificationWindow.endDate.slice(5)}`;
+    return `${initShort}→${winShort}`;
+  }, [archivedRuns]);
 
   const [subRegionFilter, setSubRegionFilter] = useState<string>('all');
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
@@ -676,7 +715,14 @@ export default function WesternDisturbancesPage() {
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedCorridors.map((c, idx) => (
-                <WDCorridorCard key={c.id} record={c} index={idx} onSelect={setSelectedCorridor} />
+                <WDCorridorCard
+                  key={c.id}
+                  record={c}
+                  archivedRecord={archivedByCorridorId.get(c.id)}
+                  archivedWindowTag={archivedWindowTag}
+                  index={idx}
+                  onSelect={setSelectedCorridor}
+                />
               ))}
             </div>
           ) : (
@@ -916,6 +962,106 @@ export default function WesternDisturbancesPage() {
                 <div className="font-mono text-[11px] text-amber-200">{selectedCorridor.compoundTriggers.thresholdSummary}</div>
                 <div className="text-slate-300">{selectedCorridor.key_infrastructure_exposed}</div>
               </div>
+
+              {(() => {
+                const arch = archivedByCorridorId.get(selectedCorridor.id);
+                if (!arch) return null;
+                const modelRows = [
+                  {
+                    m: arch.archivedForecast.ecmwf_ifs,
+                    h: arch.historical0hEstimate.ecmwf_ifs,
+                    err: arch.verification.ecmwfVs0h,
+                  },
+                  {
+                    m: arch.archivedForecast.gfs_global,
+                    h: arch.historical0hEstimate.gfs_global,
+                    err: arch.verification.gfsVs0h,
+                  },
+                  {
+                    m: arch.archivedForecast.icon_global,
+                    h: arch.historical0hEstimate.icon_global,
+                    err: arch.verification.iconVs0h,
+                  },
+                ];
+                return (
+                  <div className="p-3.5 rounded-xl bg-slate-950 border border-purple-500/25 text-xs space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                          Archived Pre-Event NWP Run &amp; Retrospective Verification (Distinct from Live Forecast)
+                        </div>
+                        <div className="text-[11px] text-slate-300 font-mono mt-0.5">
+                          {archivedRuns?.verificationWindow.label} · Grid {arch.modelGrid.latitude ?? '—'}°N, {arch.modelGrid.longitude ?? '—'}°E (DEM {arch.modelGrid.elevationM ?? '—'} m, Δ {formatSigned(arch.modelGrid.elevationOffsetM, 0, ' m')})
+                        </div>
+                      </div>
+                      <Badge variant="outline" size="sm" className="text-[9px] text-purple-200 border-purple-500/40">
+                        {arch.verification.interModelAgreement.agreementTier}
+                      </Badge>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-[11px] font-mono min-w-[540px]">
+                        <thead>
+                          <tr className="border-b border-white/10 text-[9px] uppercase text-slate-400 font-sans">
+                            <th className="py-1.5 pr-2">Model</th>
+                            <th className="py-1.5 px-1.5">Arch Precip / Rain</th>
+                            <th className="py-1.5 px-1.5">Arch Snow</th>
+                            <th className="py-1.5 px-1.5">Peak Gust</th>
+                            <th className="py-1.5 px-1.5">Mean T / Min 0°C</th>
+                            <th className="py-1.5 px-1.5">0h Est (P / S)</th>
+                            <th className="py-1.5 px-1.5">Drift (ΔP / ΔS / Δt)</th>
+                            <th className="py-1.5 pl-1.5">Skill / Data</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/5">
+                          {modelRows.map(({ m, h, err }) => (
+                            <tr key={m.modelKey}>
+                              <td className="py-1.5 pr-2 font-sans font-semibold text-white">{m.modelLabel}</td>
+                              <td className="py-1.5 px-1.5 text-sky-300">
+                                {formatFixedOrDash(m.totalPrecipMm, 2, ' mm')} / {formatFixedOrDash(m.liquidRainMm, 2, ' mm')}
+                              </td>
+                              <td className="py-1.5 px-1.5 text-purple-200 font-bold">
+                                {formatFixedOrDash(m.totalSnowCm, 2, ' cm')}
+                              </td>
+                              <td className="py-1.5 px-1.5 text-slate-200">
+                                {formatFixedOrDash(m.peakGustKmh, 1, ' km/h')}
+                              </td>
+                              <td className="py-1.5 px-1.5 text-cyan-300">
+                                {formatFixedOrDash(m.meanTempC, 1, '°C')} / {m.freezingLevelSupported ? formatFixedOrDash(m.minFreezingLevelM, 0, 'm') : 'Unavail'}
+                              </td>
+                              <td className="py-1.5 px-1.5 text-emerald-300">
+                                {formatFixedOrDash(h.totalPrecipMm, 2)} / {formatFixedOrDash(h.totalSnowCm, 2)}
+                              </td>
+                              <td className="py-1.5 px-1.5 text-amber-200">
+                                {formatSigned(err.precipErrorMm, 1)}mm · {formatSigned(err.snowErrorCm, 1)}cm · {err.timingErrorHours !== null ? formatSigned(err.timingErrorHours, 0, 'h') : '—'}
+                              </td>
+                              <td className="py-1.5 pl-1.5 text-slate-300">
+                                {err.thresholdOutcome} ({m.hourlyCompleteness.completenessPct}% data)
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {arch.valleyTownContrast && (
+                      <div className="p-2.5 rounded-lg bg-sky-500/[0.06] border border-sky-500/20 text-[10px] space-y-1">
+                        <div className="font-bold text-sky-300">
+                          Orographic Grid Separation: Zoji La Saddle ({arch.modelGrid.elevationM ?? 3515} m DEM) vs. {arch.valleyTownContrast.referenceName} ({arch.valleyTownContrast.modelGridElevationM ?? 2785} m DEM)
+                        </div>
+                        <div className="font-mono text-slate-200">
+                          Sonamarg Valley Floor ({arch.valleyTownContrast.latitude.toFixed(4)}°N, {arch.valleyTownContrast.longitude.toFixed(4)}°E) Archived Run: ECMWF {formatFixedOrDash(arch.valleyTownContrast.archivedRun.ecmwf_ifs.totalPrecipMm, 2, ' mm')} / {formatFixedOrDash(arch.valleyTownContrast.archivedRun.ecmwf_ifs.totalSnowCm, 2, ' cm')} snow · GFS {formatFixedOrDash(arch.valleyTownContrast.archivedRun.gfs_global.totalPrecipMm, 2, ' mm')} / {formatFixedOrDash(arch.valleyTownContrast.archivedRun.gfs_global.totalSnowCm, 2, ' cm')} snow (0h Est: IFS {formatFixedOrDash(arch.valleyTownContrast.historical0h.ecmwf_ifs.totalSnowCm, 2, ' cm')} · GFS {formatFixedOrDash(arch.valleyTownContrast.historical0h.gfs_global.totalSnowCm, 2, ' cm')}).
+                        </div>
+                        <div className="text-slate-400">{arch.valleyTownContrast.scientificDisclosure}</div>
+                      </div>
+                    )}
+
+                    <div className="text-[10px] text-slate-400 leading-snug">
+                      Inter-Model Spread: Precip {formatFixedOrDash(arch.verification.interModelAgreement.precipSpreadMm, 2, ' mm')} · Snow {formatFixedOrDash(arch.verification.interModelAgreement.snowSpreadCm, 2, ' cm')} · Gust {formatFixedOrDash(arch.verification.interModelAgreement.gustSpreadKmh, 1, ' km/h')}. Drift compares {arch.verification.forecastLeadHours}h-lead archived runs against 0h assimilated historical model estimates (hourly completeness % denotes series coverage, not prediction accuracy; zero historical KEW warning records claimed).
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div className="flex flex-wrap gap-2">

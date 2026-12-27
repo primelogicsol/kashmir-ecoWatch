@@ -11,6 +11,7 @@ import {
   CompoundRiskLevel,
   WDSubRegion,
   WDSourceEnvelopes,
+  WDArchivedRunsPayload,
   OFFICIAL_WD_AGENCY_SOURCES,
   HISTORICAL_WD_RECORDS,
   WD_VERIFIED_DATA_SOURCES,
@@ -107,7 +108,7 @@ export interface WesternDisturbancePayload {
   updatedAt: string | null;
 }
 
-const CACHE_KEY = 'kew_western_disturbances_cache_v3';
+const CACHE_KEY = 'kew_western_disturbances_cache_v6';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 export function useWesternDisturbanceIntelligence() {
@@ -129,6 +130,33 @@ export function useWesternDisturbanceIntelligence() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // KEW-WD-02: Zero-persistent-storage archived NWP runs state (RAM only; never persisted to localStorage)
+  const [archivedRuns, setArchivedRuns] = useState<WDArchivedRunsPayload | null>(null);
+  const [archivedLoading, setArchivedLoading] = useState(true);
+
+  const fetchArchivedRuns = useCallback(async () => {
+    setArchivedLoading(true);
+    try {
+      const res = await fetch('/api/hazard-intelligence/western-disturbances/archived-runs', {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        setArchivedRuns(null);
+        return;
+      }
+      const json: WDArchivedRunsPayload = await res.json();
+      if (json?.success && Array.isArray(json.corridors)) {
+        setArchivedRuns(json);
+      } else {
+        setArchivedRuns(null);
+      }
+    } catch {
+      // Isolated failure: never disrupts operational dashboard or live forecasts
+      setArchivedRuns(null);
+    } finally {
+      setArchivedLoading(false);
+    }
+  }, []);
 
   const fetchTelemetry = useCallback(async (forceRefresh = false) => {
     if (forceRefresh) setRefreshing(true);
@@ -145,7 +173,10 @@ export function useWesternDisturbanceIntelligence() {
             Array.isArray(parsed.payload?.corridors) &&
             parsed.payload?.synopticSummary?.detectionStatus
           ) {
-            setState(parsed.payload);
+            setState({
+              ...parsed.payload,
+              dataSources: WD_VERIFIED_DATA_SOURCES,
+            });
             setError(null);
             setLoading(false);
             return;
@@ -195,13 +226,19 @@ export function useWesternDisturbanceIntelligence() {
 
   useEffect(() => {
     fetchTelemetry(false);
-  }, [fetchTelemetry]);
+    fetchArchivedRuns();
+  }, [fetchTelemetry, fetchArchivedRuns]);
 
   return {
     ...state,
+    archivedRuns,
+    archivedLoading,
     loading,
     refreshing,
     error,
-    refresh: () => fetchTelemetry(true),
+    refresh: () => {
+      fetchTelemetry(true);
+      fetchArchivedRuns();
+    },
   };
 }
