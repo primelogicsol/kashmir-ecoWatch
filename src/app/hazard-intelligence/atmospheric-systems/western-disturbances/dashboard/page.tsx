@@ -64,9 +64,9 @@ function formatUtcFull(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
-// Dated report reference, kept separate from live NWP forecast values.
+// Dated external estimate, kept separate from live NWP forecast values.
 // Not a sensor observation, KEW prediction, or input to the hazard engine.
-const SONAMARG_SNOW_REPORT = {
+const SONAMARG_SNOW_CONTEXT = {
   corridorId: 'wd-kas-03',
   location: 'Sonamarg',
   totalDepthCm: 305,
@@ -75,13 +75,13 @@ const SONAMARG_SNOW_REPORT = {
   sourceUrl: 'https://www.greaterkashmir.com/kashmir/heavy-snowfall-buries-sonamarg-under-10-feet-of-snow-more-snow-likely-12950301',
 } as const;
 
-function SonamargReportContext({ corridorId }: { corridorId: string }) {
-  if (corridorId !== SONAMARG_SNOW_REPORT.corridorId) return null;
+function SonamargSnowContext({ corridorId }: { corridorId: string }) {
+  if (corridorId !== SONAMARG_SNOW_CONTEXT.corridorId) return null;
   return (
     <div className="mt-1 text-[10px] font-normal text-slate-300 leading-relaxed">
-      <div>{SONAMARG_SNOW_REPORT.location} reported snow depth: ~{SONAMARG_SNOW_REPORT.totalDepthCm} cm</div>
-      <div>Reported fresh snow (24h): ~{SONAMARG_SNOW_REPORT.fresh24hCm} cm</div>
-      <div className="text-slate-400">{SONAMARG_SNOW_REPORT.publishedLabel} · report snapshot</div>
+      <div>{SONAMARG_SNOW_CONTEXT.location} snow depth: ~{SONAMARG_SNOW_CONTEXT.totalDepthCm} cm</div>
+      <div>Fresh snow (24h): ~{SONAMARG_SNOW_CONTEXT.fresh24hCm} cm</div>
+      <div className="text-slate-400">{SONAMARG_SNOW_CONTEXT.publishedLabel} · external estimate</div>
     </div>
   );
 }
@@ -546,7 +546,7 @@ export default function WesternDisturbancesDashboardPage() {
                     <tr key={c.id} className="hover:bg-white/[0.03]">
                       <td className="py-2.5 pr-3 font-semibold text-white">
                         {c.name}
-                        <SonamargReportContext corridorId={c.id} />
+                        <SonamargSnowContext corridorId={c.id} />
                       </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2 font-mono text-slate-400">{c.elevation_m} / {c.provenance.modelGridElevationM}m</td>
@@ -621,7 +621,7 @@ export default function WesternDisturbancesDashboardPage() {
                     <tr key={c.id} className="hover:bg-white/[0.03]">
                       <td className="py-2.5 pr-3 font-semibold text-white">
                         {c.name}
-                        <SonamargReportContext corridorId={c.id} />
+                        <SonamargSnowContext corridorId={c.id} />
                       </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.floods)} size="sm">{c.compoundTriggers.floods}</Badge></td>
@@ -741,7 +741,7 @@ export default function WesternDisturbancesDashboardPage() {
                 {meta?.provenanceDisclosure}
               </p>
               <p className="text-xs text-slate-300">
-                Sonamarg snow report snapshot: approximately {SONAMARG_SNOW_REPORT.totalDepthCm} cm total snow depth and {SONAMARG_SNOW_REPORT.fresh24hCm} cm fresh snow in the preceding 24 hours, converted from reported feet. Publication time: {SONAMARG_SNOW_REPORT.publishedLabel}. Reported values are not station gauges, NWP predictions, or hazard-trigger inputs. <a href={SONAMARG_SNOW_REPORT.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">Source: reported conditions</a>.
+                Sonamarg external snowfall estimate: approximately {SONAMARG_SNOW_CONTEXT.totalDepthCm} cm total snow depth and {SONAMARG_SNOW_CONTEXT.fresh24hCm} cm fresh snow in the preceding 24 hours, converted from approximate figures published in feet. Publication time: {SONAMARG_SNOW_CONTEXT.publishedLabel}. External estimates are not station gauges, NWP predictions, or hazard-trigger inputs. <a href={SONAMARG_SNOW_CONTEXT.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">Source: snowfall estimate</a>.
               </p>
               <div className="text-xs font-mono text-emerald-300 pt-1">
                 Audit Check: {meta?.dataIntegrity?.corridorsWithComplete168h ?? 31}/{meta?.dataIntegrity?.corridorsValidated ?? 31} Corridors Complete ({meta?.dataIntegrity?.totalHourlyValuesChecked ?? 5208}/{meta?.dataIntegrity?.expectedHourlyValues ?? 5208} hourly NWP values verified).
