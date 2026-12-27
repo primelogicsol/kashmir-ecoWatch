@@ -844,6 +844,26 @@ export default function OpenDataPortalPage() {
                     <p>
                       Where datasets originate from third-party monitoring agencies, attribution to the original producer is maintained in all derivative research.
                     </p>
+                    <div className="rounded-[6px] bg-slate-950/90 border border-emerald-500/25 px-4 py-3 mt-3 text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="font-semibold text-white">Institutional Charter &amp; Methodology (KEW-WP-2026-001):</span>
+                      <a
+                        href="https://doi.org/10.5281/zenodo.25684817"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-emerald-400 hover:text-emerald-300 font-mono underline underline-offset-2"
+                      >
+                        DOI: 10.5281/zenodo.25684817
+                      </a>
+                      <span className="text-slate-600">|</span>
+                      <a
+                        href="https://zenodo.org/communities/kashmir-ecowatch/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                      >
+                        Zenodo Repository
+                      </a>
+                    </div>
                   </Section>
 
                   <div className="border-t border-white/5" />

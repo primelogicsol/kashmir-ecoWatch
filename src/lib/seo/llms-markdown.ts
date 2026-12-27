@@ -29,6 +29,8 @@ export function buildLlmsSummaryMarkdown(): string {
 - **Institutional Support:** Dr. Kumar Foundation USA (https://dkf.sufisciencecenter.info/) & Kumar Trust USA (${KEW_IDENTITY.headquartersLocality}, ${KEW_IDENTITY.headquartersRegion}, ${KEW_IDENTITY.headquartersCountry})
 - **CSR Engineering Partner:** ${KEW_IDENTITY.csrTechnologyPartner.name} (${KEW_IDENTITY.csrTechnologyPartner.url})
 - **Canonical Website:** ${CANONICAL_SITE_URL}/
+- **Institutional Whitepaper (KEW-WP-2026-001):** https://doi.org/10.5281/zenodo.25684817 (Zenodo Record: https://zenodo.org/records/25684817)
+- **Zenodo Repository Community:** https://zenodo.org/communities/kashmir-ecowatch/
 - **Organization Entity ID:** ${KEW_IDENTITY.entityId}
 - **Full AI Discovery Manifest:** ${CANONICAL_SITE_URL}/llms-full.txt
 - **Press & Media Fact Sheet Hub:** ${CANONICAL_SITE_URL}/press

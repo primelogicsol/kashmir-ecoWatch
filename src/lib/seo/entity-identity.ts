@@ -15,6 +15,23 @@ export const FOUNDER_PERSON_ENTITY_ID = `${CANONICAL_SITE_URL}/about/founder#per
 export const DKF_ORGANIZATION_ENTITY_ID = 'https://dkf.sufisciencecenter.info/#organization';
 
 /**
+ * Verified Zenodo Institutional Whitepaper & Repository Identifiers (KEW-WP-2026-001).
+ * Verified against Zenodo REST API (/api/records/25684817 & /api/communities/kashmir-ecowatch).
+ */
+export const KEW_WHITEPAPER_ZENODO = {
+  code: 'KEW-WP-2026-001',
+  title:
+    'Kashmir EcoWatch (KEW): Integrated Environmental Intelligence, Satellite Change-Detection, and Ecological Synthesis Architecture for the Western Himalayas (KEW-WP-2026-001)',
+  doi: '10.5281/zenodo.25684817',
+  doiUrl: 'https://doi.org/10.5281/zenodo.25684817',
+  conceptDoi: '10.5281/zenodo.25684816',
+  conceptDoiUrl: 'https://doi.org/10.5281/zenodo.25684816',
+  recordUrl: 'https://zenodo.org/records/25684817',
+  communityUrl: 'https://zenodo.org/communities/kashmir-ecowatch/',
+  datePublished: '2026-12-27',
+} as const;
+
+/**
  * Single Authoritative Organizational Logo Asset Path for Kashmir EcoWatch.
  * Used universally across site navigation, footers, all 100 scientific report covers,
  * downloadable A4 PDFs, research cards, OpenGraph/social previews, and print layouts.
@@ -195,6 +212,9 @@ export const KEW_IDENTITY = {
     'https://www.linkedin.com/company/kashmir-ecowatch/',
     'https://www.youtube.com/channel/UCraDr3i5A3k0j7typ6tOOsQ',
     'https://www.youtube.com/playlist?list=PLhu9NyNCTr7jRfvo6ktcYSayRtURCDVnM',
+    'https://zenodo.org/communities/kashmir-ecowatch/',
+    'https://zenodo.org/records/25684817',
+    'https://doi.org/10.5281/zenodo.25684817',
   ],
   knowsAbout: [
     'Western Himalayan Environmental Science',

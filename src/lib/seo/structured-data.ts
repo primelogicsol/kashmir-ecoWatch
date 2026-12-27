@@ -11,6 +11,7 @@ import {
   DKF_ORGANIZATION_ENTITY_ID,
   FOUNDER_PERSON_ENTITY_ID,
   KEW_IDENTITY,
+  KEW_WHITEPAPER_ZENODO,
   ORGANIZATION_ENTITY_ID,
   WEBSITE_ENTITY_ID,
 } from './entity-identity';
@@ -95,6 +96,12 @@ export function buildRootEntityGraph() {
             name: region,
           })),
         ],
+        parentOrganization: {
+          '@type': ['Organization', 'NGO'],
+          '@id': DKF_ORGANIZATION_ENTITY_ID,
+          name: 'Dr. Kumar Foundation USA',
+          url: 'https://dkf.sufisciencecenter.info/',
+        },
         funder: [
           {
             '@type': ['Organization', 'NGO'],
@@ -112,6 +119,11 @@ export function buildRootEntityGraph() {
             '@type': 'Organization',
             name: KEW_IDENTITY.csrTechnologyPartner.name,
             url: KEW_IDENTITY.csrTechnologyPartner.url,
+          },
+        ],
+        subjectOf: [
+          {
+            '@id': KEW_WHITEPAPER_ZENODO.doiUrl,
           },
         ],
         knowsAbout: [...KEW_IDENTITY.knowsAbout],
@@ -139,6 +151,41 @@ export function buildRootEntityGraph() {
           },
           'query-input': 'required name=search_term_string',
         },
+      },
+      {
+        '@type': 'ScholarlyArticle',
+        '@id': KEW_WHITEPAPER_ZENODO.doiUrl,
+        headline: KEW_WHITEPAPER_ZENODO.title,
+        name: KEW_WHITEPAPER_ZENODO.title,
+        identifier: [
+          {
+            '@type': 'PropertyValue',
+            propertyID: 'DOI',
+            value: KEW_WHITEPAPER_ZENODO.doi,
+          },
+          KEW_WHITEPAPER_ZENODO.doiUrl,
+        ],
+        sameAs: [
+          KEW_WHITEPAPER_ZENODO.recordUrl,
+          KEW_WHITEPAPER_ZENODO.conceptDoiUrl,
+        ],
+        datePublished: KEW_WHITEPAPER_ZENODO.datePublished,
+        author: {
+          '@id': ORGANIZATION_ENTITY_ID,
+        },
+        about: {
+          '@id': ORGANIZATION_ENTITY_ID,
+        },
+        isPartOf: {
+          '@id': WEBSITE_ENTITY_ID,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Zenodo',
+          url: 'https://zenodo.org/',
+        },
+        license: KEW_DATASET_NONCOMMERCIAL_LICENSE_URL,
+        url: KEW_WHITEPAPER_ZENODO.doiUrl,
       },
     ],
   };

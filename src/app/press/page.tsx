@@ -154,14 +154,17 @@ export default function PressAndMediaKitPage() {
     },
   ];
 
-  const standardPressAttribution = `Source: Kashmir EcoWatch Western Himalayan (${CANONICAL_SITE_URL}), licensed under CC BY-NC 4.0 (Non-Commercial).`;
-  const apaCitation = `Kashmir EcoWatch. (2026). Kashmir EcoWatch Western Himalayan: Environmental Intelligence, Geospatial & Ecological Assessment Platform. Retrieved from ${CANONICAL_SITE_URL}/`;
-  const bibtexCitation = `@misc{kashmir_ecowatch_2026,
-  author       = {{Kashmir EcoWatch Western Himalayan}},
-  title        = {Kashmir EcoWatch: Western Himalayan Environmental Intelligence \\& Geospatial Platform},
+  const standardPressAttribution = `Source: Kashmir EcoWatch Western Himalayan (${CANONICAL_SITE_URL}; DOI: 10.5281/zenodo.25684817), licensed under CC BY-NC 4.0 (Non-Commercial).`;
+  const apaCitation = `Kashmir EcoWatch. (2026). Kashmir EcoWatch (KEW): Integrated Environmental Intelligence, Satellite Change-Detection, and Ecological Synthesis Architecture for the Western Himalayas (KEW-WP-2026-001). Zenodo. https://doi.org/10.5281/zenodo.25684817`;
+  const bibtexCitation = `@techreport{kashmir_ecowatch_2026,
+  author       = {{Kashmir EcoWatch}},
+  title        = {Kashmir EcoWatch (KEW): Integrated Environmental Intelligence, Satellite Change-Detection, and Ecological Synthesis Architecture for the Western Himalayas (KEW-WP-2026-001)},
+  institution  = {Kashmir EcoWatch Western Himalayan},
+  publisher    = {Zenodo},
   year         = {2026},
-  url          = {${CANONICAL_SITE_URL}/},
-  note         = {Historical origins in Environment Service Research Organization (ESRO, 1999-2001); revived 2026. Licensed under CC BY-NC 4.0.}
+  doi          = {10.5281/zenodo.25684817},
+  url          = {https://doi.org/10.5281/zenodo.25684817},
+  note         = {Portal: ${CANONICAL_SITE_URL}/ · Historical origins in Environment Service Research Organization (ESRO, 1999-2001); revived 2026. Licensed under CC BY-NC 4.0.}
 }`;
 
   const pageJsonLd = {

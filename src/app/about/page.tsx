@@ -340,6 +340,15 @@ export default function AboutPage() {
                 <Landmark className="w-3.5 h-3.5 text-emerald-400" />
                 <span>Historical Origins: ESRO (Environment Service Research Organization, 1999–2001) · Revived 2026</span>
               </Link>
+              <a
+                href="https://doi.org/10.5281/zenodo.25684817"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-slate-900 hover:bg-slate-800 border border-white/10 hover:border-emerald-500/30 text-[11px] font-mono font-medium text-slate-300 hover:text-emerald-300 transition-colors"
+              >
+                <span>Institutional Charter &amp; Methodology · DOI: 10.5281/zenodo.25684817</span>
+                <ExternalLink className="w-3 h-3 text-emerald-400" />
+              </a>
             </div>
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-8">
               A Knowledge Return System for Kashmir
