@@ -15,6 +15,7 @@ import { EnvironmentalObserveSpotlight } from '@/components/common/Environmental
 import { RelatedHazardIntelligence } from '@/components/hazard/RelatedHazardIntelligence';
 import { useGlobalFilter } from '@/context/GlobalFilterContext';
 import { useWesternDisturbanceIntelligence } from '@/hooks/useWesternDisturbanceIntelligence';
+import { SONAMARG_CORRIDOR_ID, SonamargArchivedModelContext, useSonamargArchive } from '@/components/hazard/SonamargArchivedModelContext';
 import {
   WDCorridorLiveRecord,
   CompoundRiskLevel,
@@ -66,8 +67,10 @@ function WDCorridorCard({
   record,
   index,
   onSelect,
+  archive,
 }: {
   record: WDCorridorLiveRecord;
+  archive: ReturnType<typeof useSonamargArchive>;
   index: number;
   onSelect: (r: WDCorridorLiveRecord) => void;
 }) {
@@ -108,6 +111,7 @@ function WDCorridorCard({
           <div className="text-[9px] font-normal opacity-85 truncate">
             {record.synopticEvidence}
           </div>
+          <SonamargArchivedModelContext corridorId={record.id} archive={archive} />
         </div>
 
         {/* Strict Provenance Separation: 0h NWP Model Analysis vs 7-Day Hourly Forecast */}
@@ -193,6 +197,7 @@ export default function WesternDisturbancesPage() {
     refresh,
     updatedAt,
   } = useWesternDisturbanceIntelligence();
+  const sonamargArchive = useSonamargArchive();
 
   const [subRegionFilter, setSubRegionFilter] = useState<string>('all');
   const [phaseFilter, setPhaseFilter] = useState<string>('all');
@@ -206,7 +211,7 @@ export default function WesternDisturbancesPage() {
   const subRegions: WDSubRegion[] = ['Kashmir', 'Jammu', 'Ladakh', 'Azad Kashmir', 'Gilgit', 'Baltistan'];
 
   const filteredCorridors = useMemo(() => {
-    return corridors.filter((c) => {
+    const filtered = corridors.filter((c) => {
       const matchSearch =
         filter.searchQuery === '' ||
         c.name.toLowerCase().includes(filter.searchQuery.toLowerCase()) ||
@@ -231,6 +236,8 @@ export default function WesternDisturbancesPage() {
 
       return matchSearch && matchScope && matchDistrict && matchSubRegion && matchPhase && matchCoupled && matchTypology;
     });
+    const priority = filtered.find(c => c.id === SONAMARG_CORRIDOR_ID);
+    return priority ? [priority, ...filtered.filter(c => c.id !== priority.id)] : filtered;
   }, [corridors, filter, subRegionFilter, phaseFilter, coupledFilter, activeTypology]);
 
   const totalPages = Math.ceil(filteredCorridors.length / ITEMS_PER_PAGE);
@@ -676,7 +683,7 @@ export default function WesternDisturbancesPage() {
           ) : viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {paginatedCorridors.map((c, idx) => (
-                <WDCorridorCard key={c.id} record={c} index={idx} onSelect={setSelectedCorridor} />
+                <WDCorridorCard key={c.id} record={c} index={idx} onSelect={setSelectedCorridor} archive={sonamargArchive} />
               ))}
             </div>
           ) : (
@@ -693,6 +700,7 @@ export default function WesternDisturbancesPage() {
                       <div className="text-[10px] text-slate-400 mt-0.5">
                         {c.district} · <strong>{c.subRegion}</strong> · Stn {c.elevation_m} m (DEM {c.provenance.modelGridElevationM} m)
                       </div>
+                      <SonamargArchivedModelContext corridorId={c.id} archive={sonamargArchive} />
                     </div>
                     <div className={`px-2.5 py-1 rounded border text-[10px] font-semibold ${phaseBadgeClasses(c.wdPhase)}`}>
                       {c.wdPhase}
@@ -878,6 +886,7 @@ export default function WesternDisturbancesPage() {
               <div className="p-3 rounded-xl bg-slate-950 border border-white/10 text-xs space-y-1">
                 <div className="text-[10px] uppercase tracking-wider text-sky-400 font-bold">Synoptic Evidence &amp; Provenance</div>
                 <div className="text-slate-200">{selectedCorridor.synopticEvidence}</div>
+                <SonamargArchivedModelContext corridorId={selectedCorridor.id} archive={sonamargArchive} detailed />
                 <div className="text-[11px] text-slate-400 font-mono">
                   NWP Init: {formatFullUtcTimestamp(selectedCorridor.provenance.modelRunInitUtc)} · 0h Analysis: {formatFullUtcTimestamp(selectedCorridor.provenance.analyzedAtUtc)} · Completeness: {selectedCorridor.forecastCompleteness.validHourlySteps}/168h ({selectedCorridor.forecastCompleteness.completenessPct}%)
                 </div>

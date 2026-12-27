@@ -11,6 +11,7 @@ import { ModuleKpiStrip } from '@/components/common/ModuleKpiStrip';
 import { RelatedHazardIntelligence } from '@/components/hazard/RelatedHazardIntelligence';
 import { WesternDisturbanceMap } from '@/components/maps/WesternDisturbanceMap';
 import { useWesternDisturbanceIntelligence } from '@/hooks/useWesternDisturbanceIntelligence';
+import { SONAMARG_CORRIDOR_ID, SonamargArchivedModelContext, useSonamargArchive } from '@/components/hazard/SonamargArchivedModelContext';
 import { CompoundRiskLevel, WDSubRegion } from '@/data/hazard-western-disturbances';
 import {
   BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -83,6 +84,7 @@ export default function WesternDisturbancesDashboardPage() {
     refresh,
     updatedAt,
   } = useWesternDisturbanceIntelligence();
+  const sonamargArchive = useSonamargArchive();
 
   const [activeTab, setActiveTab] = useState<DashboardTabId>('overview');
   const [selectedRegion, setSelectedRegion] = useState<WDSubRegion | 'All'>('All');
@@ -117,9 +119,12 @@ export default function WesternDisturbancesDashboardPage() {
   }, [corridors, selectedRegion]);
 
   const filteredCorridorsByRegion = useMemo(() => {
-    return selectedRegion === 'All'
+    const filtered = selectedRegion === 'All'
       ? corridors
       : corridors.filter((c) => c.subRegion === selectedRegion);
+    // Prioritize the existing Sonamarg–Zoji La corridor without changing model telemetry.
+    const priority = filtered.find((c) => c.id === SONAMARG_CORRIDOR_ID);
+    return priority ? [priority, ...filtered.filter((c) => c.id !== priority.id)] : filtered;
   }, [corridors, selectedRegion]);
 
   const modelCycleShort = meta?.modelRunInitUtc
@@ -519,7 +524,10 @@ export default function WesternDisturbancesDashboardPage() {
                 <tbody className="divide-y divide-white/5">
                   {filteredCorridorsByRegion.map((c) => (
                     <tr key={c.id} className="hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 font-semibold text-white">{c.name}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-white">
+                        {c.name}
+                        <SonamargArchivedModelContext corridorId={c.id} archive={sonamargArchive} />
+                      </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2 font-mono text-slate-400">{c.elevation_m} / {c.provenance.modelGridElevationM}m</td>
                       <td className="py-2.5 px-2 font-mono text-emerald-300">{c.forecastCompleteness.validHourlySteps}/168h</td>
@@ -591,7 +599,9 @@ export default function WesternDisturbancesDashboardPage() {
                 <tbody className="divide-y divide-white/5">
                   {filteredCorridorsByRegion.map((c) => (
                     <tr key={c.id} className="hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 font-semibold text-white">{c.name}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-white">
+                        {c.name}
+                      </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.floods)} size="sm">{c.compoundTriggers.floods}</Badge></td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.flashFloods)} size="sm">{c.compoundTriggers.flashFloods}</Badge></td>
@@ -709,6 +719,10 @@ export default function WesternDisturbancesDashboardPage() {
               <p className="text-xs text-slate-300">
                 {meta?.provenanceDisclosure}
               </p>
+              <div className="text-xs text-slate-300">
+                Sonamarg–Zoji La: archived ECMWF and NOAA/GFS output retrieved through Open-Meteo at the existing corridor coordinates. The 23 Dec 2026 00 UTC forecast is separate from the 25–26 Dec IST GFS model estimate and the live 168-hour forecast. Neither historical dataset is a station observation or hazard-trigger input.
+                <SonamargArchivedModelContext corridorId={SONAMARG_CORRIDOR_ID} archive={sonamargArchive} detailed />
+              </div>
               <div className="text-xs font-mono text-emerald-300 pt-1">
                 Audit Check: {meta?.dataIntegrity?.corridorsWithComplete168h ?? 31}/{meta?.dataIntegrity?.corridorsValidated ?? 31} Corridors Complete ({meta?.dataIntegrity?.totalHourlyValuesChecked ?? 5208}/{meta?.dataIntegrity?.expectedHourlyValues ?? 5208} hourly NWP values verified).
               </div>
