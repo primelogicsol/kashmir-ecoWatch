@@ -64,6 +64,28 @@ function formatUtcFull(iso: string | null | undefined): string {
   return `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
 }
 
+// Dated report reference, kept separate from live NWP forecast values.
+// Not a sensor observation, KEW prediction, or input to the hazard engine.
+const SONAMARG_SNOW_REPORT = {
+  corridorId: 'wd-kas-03',
+  location: 'Sonamarg',
+  totalDepthCm: 305,
+  fresh24hCm: 122,
+  publishedLabel: '26 Dec 2026, 13:13 IST',
+  sourceUrl: 'https://www.greaterkashmir.com/kashmir/heavy-snowfall-buries-sonamarg-under-10-feet-of-snow-more-snow-likely-12950301',
+} as const;
+
+function SonamargReportContext({ corridorId }: { corridorId: string }) {
+  if (corridorId !== SONAMARG_SNOW_REPORT.corridorId) return null;
+  return (
+    <div className="mt-1 text-[10px] font-normal text-slate-300 leading-relaxed">
+      <div>{SONAMARG_SNOW_REPORT.location} reported snow depth: ~{SONAMARG_SNOW_REPORT.totalDepthCm} cm</div>
+      <div>Reported fresh snow (24h): ~{SONAMARG_SNOW_REPORT.fresh24hCm} cm</div>
+      <div className="text-slate-400">{SONAMARG_SNOW_REPORT.publishedLabel} · report snapshot</div>
+    </div>
+  );
+}
+
 export default function WesternDisturbancesDashboardPage() {
   const router = useRouter();
   const {
@@ -522,7 +544,10 @@ export default function WesternDisturbancesDashboardPage() {
                 <tbody className="divide-y divide-white/5">
                   {filteredCorridorsByRegion.map((c) => (
                     <tr key={c.id} className="hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 font-semibold text-white">{c.name}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-white">
+                        {c.name}
+                        <SonamargReportContext corridorId={c.id} />
+                      </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2 font-mono text-slate-400">{c.elevation_m} / {c.provenance.modelGridElevationM}m</td>
                       <td className="py-2.5 px-2 font-mono text-emerald-300">{c.forecastCompleteness.validHourlySteps}/168h</td>
@@ -594,7 +619,10 @@ export default function WesternDisturbancesDashboardPage() {
                 <tbody className="divide-y divide-white/5">
                   {filteredCorridorsByRegion.map((c) => (
                     <tr key={c.id} className="hover:bg-white/[0.03]">
-                      <td className="py-2.5 pr-3 font-semibold text-white">{c.name}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-white">
+                        {c.name}
+                        <SonamargReportContext corridorId={c.id} />
+                      </td>
                       <td className="py-2.5 px-2 text-slate-300">{c.subRegion}</td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.floods)} size="sm">{c.compoundTriggers.floods}</Badge></td>
                       <td className="py-2.5 px-2"><Badge variant={riskVariant(c.compoundTriggers.flashFloods)} size="sm">{c.compoundTriggers.flashFloods}</Badge></td>
@@ -711,6 +739,9 @@ export default function WesternDisturbancesDashboardPage() {
               </h2>
               <p className="text-xs text-slate-300">
                 {meta?.provenanceDisclosure}
+              </p>
+              <p className="text-xs text-slate-300">
+                Sonamarg snow report snapshot: approximately {SONAMARG_SNOW_REPORT.totalDepthCm} cm total snow depth and {SONAMARG_SNOW_REPORT.fresh24hCm} cm fresh snow in the preceding 24 hours, converted from reported feet. Publication time: {SONAMARG_SNOW_REPORT.publishedLabel}. Reported values are not station gauges, NWP predictions, or hazard-trigger inputs. <a href={SONAMARG_SNOW_REPORT.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-300 underline underline-offset-2">Source: reported conditions</a>.
               </p>
               <div className="text-xs font-mono text-emerald-300 pt-1">
                 Audit Check: {meta?.dataIntegrity?.corridorsWithComplete168h ?? 31}/{meta?.dataIntegrity?.corridorsValidated ?? 31} Corridors Complete ({meta?.dataIntegrity?.totalHourlyValuesChecked ?? 5208}/{meta?.dataIntegrity?.expectedHourlyValues ?? 5208} hourly NWP values verified).
