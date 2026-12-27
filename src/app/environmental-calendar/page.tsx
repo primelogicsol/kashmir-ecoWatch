@@ -859,7 +859,14 @@ export default function EnvironmentalCalendarPage() {
                   </span>
                 </h2>
                 <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                  Pioneered by the Environment and Service Research Organization (ESRO) and eIEN Kashmir (2002–2006) and revived 
+                  Pioneered by the{' '}
+                  <Link
+                    href="/about/our-origins"
+                    className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 font-semibold transition-colors"
+                  >
+                    Environment Service Research Organization (ESRO)
+                  </Link>{' '}
+                  and eIEN Kashmir (2002–2006) and revived 
                   in 2026 as a complete 8-stage experiential learning lifecycle. Connecting school and college science curricula 
                   with empirical wetland audits, forest biodiversity transects, and digital competency certification.
                 </p>

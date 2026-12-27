@@ -1969,12 +1969,24 @@ export default function ConservationIntelligencePage() {
               <div className="kew-card-icon-box bg-emerald-500/15 border-emerald-500/30 text-emerald-400">
                 <Users className="w-5 h-5" />
               </div>
-              <h3 className="kew-card-title text-lg">Environment and Service Research Organization (ESRO) Legacy</h3>
+              <h3 className="kew-card-title text-lg">
+                <Link
+                  href="/about/our-origins"
+                  className="hover:text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 transition-colors"
+                >
+                  Environment Service Research Organization (ESRO)
+                </Link>{' '}
+                Legacy
+              </h3>
               <p className="kew-card-desc max-w-4xl">
-                EcoWatch integrates and digitalizes archives of ESRO, which operated four interconnected 
-                conservation networks in Kashmir. Led by a specialist board of 45 members covering wildlife, 
-                livestock, agriculture, forestry, taxonomy, fisheries, and biotechnology, their archives provide 
-                the core scientific baselines for our active model structures.
+                Kashmir EcoWatch integrates and digitalizes archival monitoring baselines associated with{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-medium"
+                >
+                  ESRO (historical origins 1999–2001)
+                </Link>
+                , covering four thematic conservation networks in Kashmir across wildlife, livestock, agriculture, forestry, taxonomy, fisheries, and biotechnology.
               </p>
               <p className="text-slate-500 text-xs">
                 Source: eIEN Kashmir monitoring archive files (bcn_eienkashmir.htm, cank_eienkashmir.htm, thcnp_eienkashmir.htm, cpep_eienkashmir.htm)

@@ -4112,6 +4112,144 @@ footer .kew-footer-inst-desc {
 }
 
 /* =========================================================================
+   OUR ORIGINS & INSTITUTIONAL LEADERSHIP — FOUNDER PORTRAIT HERO FRAMING
+   Strictly scoped to `.kew-origins-founder-hero` (`/about/our-origins`) and
+   `.kew-leadership-founder-hero` (`/about/founder`).
+   Companion framing to `.kew-kumar-message-hero` ensuring Dr. Fayaz Ahmad Khan's
+   portrait (`/images/founder-profile.jpg`, 1439x1687) never crops the face or
+   collides with left-column headline copy on any viewport.
+   ========================================================================= */
+.kew-origins-founder-hero,
+.kew-leadership-founder-hero {
+  background-color: #080e1c !important;
+}
+
+@media (orientation: portrait) {
+  .kew-origins-founder-hero,
+  .kew-leadership-founder-hero {
+    justify-content: flex-end;
+  }
+
+  .kew-origins-founder-hero [data-carousel-slide-index],
+  .kew-leadership-founder-hero [data-carousel-slide-index] {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: min(58%, 84vw);
+    -webkit-mask-image: linear-gradient(180deg, #000000 0%, #000000 68%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000000 0%, #000000 68%, transparent 100%);
+  }
+
+  .kew-origins-founder-hero .kew-carousel-media,
+  .kew-leadership-founder-hero .kew-carousel-media {
+    object-fit: cover;
+    object-position: 50% 20% !important;
+  }
+
+  .kew-origins-founder-hero .kew-hero-directional-scrim,
+  .kew-leadership-founder-hero .kew-hero-directional-scrim {
+    background-image: linear-gradient(
+      180deg,
+      rgba(8, 14, 28, 0.22) 0%,
+      rgba(8, 14, 28, 0.04) 18%,
+      rgba(8, 14, 28, 0.08) 36%,
+      rgba(8, 14, 28, 0.84) 52%,
+      rgba(8, 14, 28, 0.96) 66%,
+      rgba(8, 14, 28, 0.99) 100%
+    ) !important;
+  }
+
+  .kew-origins-founder-hero > .kew-heading-inner,
+  .kew-leadership-founder-hero > .kew-heading-inner {
+    padding-top: min(42svh, 64vw);
+  }
+}
+
+@media (max-width: 1023px) and (orientation: landscape) {
+  .kew-origins-founder-hero [data-carousel-slide-index],
+  .kew-leadership-founder-hero [data-carousel-slide-index] {
+    inset: 0 0 0 38%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.65) 18%, #000000 34%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.65) 18%, #000000 34%);
+  }
+
+  .kew-origins-founder-hero .kew-carousel-media,
+  .kew-leadership-founder-hero .kew-carousel-media {
+    object-fit: cover;
+    object-position: 50% 22% !important;
+  }
+
+  .kew-origins-founder-hero .kew-heading-scope,
+  .kew-leadership-founder-hero .kew-heading-scope {
+    max-width: min(52%, 32rem);
+  }
+
+  .kew-origins-founder-hero .kew-hero-directional-scrim,
+  .kew-leadership-founder-hero .kew-hero-directional-scrim {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(8, 14, 28, 0.97) 0%,
+        rgba(8, 14, 28, 0.92) 42%,
+        rgba(8, 14, 28, 0.34) 58%,
+        rgba(8, 14, 28, 0.06) 74%,
+        rgba(8, 14, 28, 0.04) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 14, 28, 0.28) 0%,
+        rgba(8, 14, 28, 0.04) 20%,
+        rgba(8, 14, 28, 0.06) 78%,
+        rgba(8, 14, 28, 0.82) 100%
+      ) !important;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .kew-origins-founder-hero [data-carousel-slide-index],
+  .kew-leadership-founder-hero [data-carousel-slide-index] {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: max(42%, calc(100% - 92svh));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.62) 16%, #000000 32%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.62) 16%, #000000 32%);
+  }
+
+  .kew-origins-founder-hero .kew-carousel-media,
+  .kew-leadership-founder-hero .kew-carousel-media {
+    object-fit: cover;
+    object-position: 50% 22% !important;
+  }
+
+  .kew-origins-founder-hero .kew-heading-scope,
+  .kew-leadership-founder-hero .kew-heading-scope {
+    max-width: min(50%, 42rem);
+  }
+
+  .kew-origins-founder-hero .kew-hero-directional-scrim,
+  .kew-leadership-founder-hero .kew-hero-directional-scrim {
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(8, 14, 28, 0.97) 0%,
+        rgba(8, 14, 28, 0.92) 42%,
+        rgba(8, 14, 28, 0.44) 55%,
+        rgba(8, 14, 28, 0.06) 68%,
+        rgba(8, 14, 28, 0.03) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(8, 14, 28, 0.26) 0%,
+        rgba(8, 14, 28, 0.03) 18%,
+        rgba(8, 14, 28, 0.05) 80%,
+        rgba(8, 14, 28, 0.84) 100%
+      ) !important;
+  }
+}
+
+/* =========================================================================
    WEBINAR HUB RESPONSIVE NAVIGATION — STICKY BASE & LIGHT-MODE COMPATIBILITY
    Preserves the Dark Mode desktop navigation design 100% unchanged while
    providing crisp WCAG-compliant Light Mode (html.light) surfaces & states.

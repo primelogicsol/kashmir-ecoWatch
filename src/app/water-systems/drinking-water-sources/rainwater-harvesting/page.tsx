@@ -125,7 +125,14 @@ export default function RainwaterHarvestingPage() {
             <div>
               <p className="text-sm text-sky-300 font-medium mb-1">ESRO Finding: Rainwater Loss</p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                The ESRO Environmental Impact Assessment Report documents: "As the major share of
+                The{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-sky-300 hover:text-sky-200 underline underline-offset-4 font-medium"
+                >
+                  Environment Service Research Organization (ESRO)
+                </Link>{' '}
+                Environmental Impact Assessment Report documents: "As the major share of
                 precious rainwater is lost as run off without recharging groundwater, the water
                 resources like springs, wells, baulies are drying up." This finding directly supports
                 the need for systematic rainwater harvesting infrastructure across Kashmir.

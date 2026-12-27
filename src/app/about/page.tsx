@@ -164,6 +164,13 @@ export default function AboutPage() {
   // Subpages Directory Hub
   const subpages = [
     {
+      title: 'Our Origins & Legacy',
+      desc: 'From the Environment Service Research Organization (1999–2001), through dormancy and NASA ARSET scientific reawakening, to Kashmir EcoWatch (2026).',
+      href: '/about/our-origins',
+      icon: Landmark,
+      tag: 'History'
+    },
+    {
       title: 'Our Mission & Roadmap',
       desc: 'The strategic vision, milestone roadmap (2026–2030), and operational values governing Kashmir EcoWatch.',
       href: '/about/mission',
@@ -254,9 +261,9 @@ export default function AboutPage() {
       {/* ─── Hero Surface ────────────────────────────────────────────────────────── */}
       <Heading 
         icon={<Shield className="w-5 h-5 text-emerald-400" />}
-        label="Independent Environmental Intelligence Observatory · Est. 2004"
+        label="Independent Environmental Intelligence Observatory · Historical Origins: 1999–2001"
         title="Western Himalayan About the Platform"
-        subtitle="Kashmir EcoWatch — formerly ESRO (Environment and Service Research Organization), established in 2004 — is a unified scientific observatory synthesising biodiversity, water systems, climate resilience, and hazard intelligence across the Kashmir Himalayas."
+        subtitle="Kashmir EcoWatch — tracing its historical origins to the Environment Service Research Organization (ESRO, 1999–2001) and revived in 2026 — is a unified scientific observatory synthesising biodiversity, water systems, climate resilience, and hazard intelligence across the Western Himalayas."
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'About Kashmir EcoWatch' }
@@ -326,10 +333,13 @@ export default function AboutPage() {
                 <span className="text-xs font-bold uppercase tracking-widest text-emerald-400">Our Core Thesis</span>
               </div>
               <span className="text-slate-600 hidden sm:inline">•</span>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[4px] bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono font-medium text-emerald-300">
+              <Link
+                href="/about/our-origins"
+                className="inline-flex items-center gap-2 px-3 py-1 rounded-[4px] bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-mono font-medium text-emerald-300 transition-colors"
+              >
                 <Landmark className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Formerly ESRO (Environment and Service Research Organization) · Established 2004</span>
-              </div>
+                <span>Historical Origins: ESRO (Environment Service Research Organization, 1999–2001) · Revived 2026</span>
+              </Link>
             </div>
             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight mb-8">
               A Knowledge Return System for Kashmir
@@ -342,7 +352,14 @@ export default function AboutPage() {
                     <strong className="text-emerald-400 font-semibold">Kashmir EcoWatch</strong>{' '}was conceived around a fundamental premise: <strong className="text-white font-semibold">knowledge about Kashmir belongs first and foremost to Kashmir.</strong>
                   </p>
                   <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-                    Originally established in <strong className="text-white font-semibold">2004</strong> as{' '}<strong className="text-emerald-400 font-semibold">ESRO (Environment and Service Research Organization)</strong>, our work began with grassroots field investigations, river and wetland monitoring, biodiversity surveys, and youth environmental education across the Kashmir Valley. Over more than two decades of dedicated scientific documentation, ESRO laid the foundation for{' '}<strong className="text-emerald-400 font-semibold">Kashmir EcoWatch</strong>{' '}— evolving from grassroots field reports and community service into a comprehensive, high-resolution digital intelligence observatory.
+                    Rooted in historical origins between <strong className="text-white font-semibold">1999 and 2001</strong> at the University of Jammu as the{' '}
+                    <Link
+                      href="/about/our-origins"
+                      className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 hover:decoration-emerald-300 underline-offset-4 font-semibold transition-colors"
+                    >
+                      Environment Service Research Organization (ESRO)
+                    </Link>
+                    , the initiative encountered operational dormancy when early web-hosting costs became financially unsustainable — before experiencing a scientific reawakening during NASA ARSET remote-sensing training on harmful algal blooms and reviving in <strong className="text-white font-semibold">2026</strong> as{' '}<strong className="text-emerald-400 font-semibold">Kashmir EcoWatch</strong>.
                   </p>
                   <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
                     For centuries, explorers, glaciologists, and naturalists have traversed the Pir Panjal, Zanskar, and Greater Himalayan ranges. Yet, the empirical results of that work often stayed trapped in overseas repositories, subscription journals, or departmental silos.
@@ -620,7 +637,14 @@ export default function AboutPage() {
                   </div>
                   <h3 className="text-2xl font-bold text-white">Mr. Fayaz Ahmad Khan</h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                    Kashmiri-American environmental scientist and SaaS platform architect with <strong className="text-white">25+ years of experience</strong> leading 600+ multi-disciplinary disaster and critical infrastructure teams. Founder of <strong className="text-emerald-400 font-semibold">ESRO (Environment and Service Research Organization)</strong> in 2004, establishing the two-decade research lineage culminating in{' '}<strong className="text-emerald-400 font-semibold">Kashmir EcoWatch</strong>. PhD in Environmental Geospatial Information Science with FEMA APS, EPA, and UN water security credentials.
+                    Kashmiri-American environmental scientist and SaaS platform architect with <strong className="text-white">25+ years of experience</strong> leading 600+ multi-disciplinary disaster and critical infrastructure teams. Conceived and founded the{' '}
+                    <Link
+                      href="/about/our-origins"
+                      className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 hover:decoration-emerald-300 underline-offset-4 font-semibold transition-colors"
+                    >
+                      Environment Service Research Organization (ESRO)
+                    </Link>{' '}
+                    during his academic years at the University of Jammu (<strong className="text-white">1999–2001</strong>), reviving that unfinished scientific commitment in 2026 as{' '}<strong className="text-emerald-400 font-semibold">Kashmir EcoWatch</strong>. PhD in Environmental Geospatial Information Science with FEMA APS, EPA, and UN water security credentials.
                   </p>
                   <div className="pt-2 flex items-center gap-4 flex-wrap">
                     <Link
@@ -628,6 +652,13 @@ export default function AboutPage() {
                       className="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300"
                     >
                       <span>Full Bio & Certifications</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                    <Link
+                      href="/about/our-origins"
+                      className="inline-flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-emerald-300"
+                    >
+                      <span>Our Origins &amp; Legacy</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -1103,8 +1134,14 @@ export default function AboutPage() {
                 <Link href="/" className="text-emerald-400 hover:underline font-mono">
                   https://kashmir-ecowatch.com/
                 </Link>
-                ) is an independent, non-commercial scientific environmental intelligence, GIS, satellite-monitoring, and ecological research platform headquartered in Loudoun County, Virginia, USA. It continues the environmental research lineage established in 2004 as the{' '}
-                <strong className="text-white">Environment and Service Research Organization (ESRO)</strong> and is operated and supported by{' '}
+                ) is an independent, non-commercial scientific environmental intelligence, GIS, satellite-monitoring, and ecological research platform headquartered in Loudoun County, Virginia, USA. It traces its historical origins to <strong className="text-white">1999–2001</strong> as the{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 hover:decoration-emerald-300 underline-offset-4 font-semibold transition-colors"
+                >
+                  Environment Service Research Organization (ESRO)
+                </Link>{' '}
+                (revived in <strong className="text-white">2026</strong> following an intervening period of operational dormancy) and is operated and supported by{' '}
                 <strong className="text-white">Dr. Kumar Foundation USA</strong> and{' '}
                 <strong className="text-white">Kumar Trust USA</strong>.
               </p>

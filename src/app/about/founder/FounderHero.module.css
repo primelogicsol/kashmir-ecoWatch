@@ -1,0 +1,51 @@
+/* ============================================================================
+   INSTITUTIONAL LEADERSHIP — HERO-ONLY TYPOGRAPHIC COMPANION STYLESHEET
+   Strictly scoped via CSS Modules to the hero of `/about/founder` (KEW-ILUI-01).
+   Matches `/about/message` hero typography 1:1 and touches zero content below hero.
+   ============================================================================ */
+
+.heroStage {
+  position: relative;
+}
+
+.heroHeadlineBlock {
+  display: block;
+  width: 100%;
+}
+
+.heroSubtitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 0.45rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.heroGoldSubtitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.05rem + 0.95vw, 2.05rem);
+  line-height: 1.25;
+  color: #cbb089 !important;
+  -webkit-text-fill-color: #cbb089 !important;
+  text-shadow: 0 2px 12px rgba(8, 13, 24, 0.85);
+}
+
+.heroCallingWrapper {
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: -0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.heroCallingLine {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(0.95rem, 0.88rem + 0.28vw, 1.15rem);
+  line-height: 1.6;
+  color: #e6dfd0 !important;
+  text-shadow: 0 1px 10px rgba(8, 13, 24, 0.85);
+}

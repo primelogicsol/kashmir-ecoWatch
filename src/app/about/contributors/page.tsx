@@ -20,7 +20,7 @@ export default function ContributorsPage() {
 
   // Provenance-backed Institutional & Coverage Counters (resolved from PLATFORM_METRICS)
   const macroStats = [
-    { value: '1', label: 'Verified Founding Lead', sub: 'Mr. Fayaz Ahmad Khan (ESRO 2004)', icon: Award, color: 'text-emerald-400' },
+    { value: '1', label: 'Verified Founding Lead', sub: 'Mr. Fayaz Ahmad Khan (ESRO 1999–2001)', icon: Award, color: 'text-emerald-400' },
     { value: 'Open', label: 'Academic Onboarding', sub: 'ORCID & signed consent required', icon: FileCheck, color: 'text-cyan-400' },
     { value: '15', label: 'Thematic Desk Scopes', sub: 'Functional analytical workstreams', icon: Building2, color: 'text-amber-400' },
     { value: '13', label: 'Upstream Public Feeds', sub: 'External space & scientific APIs', icon: Satellite, color: 'text-purple-400' },
@@ -35,7 +35,7 @@ export default function ContributorsPage() {
       name: 'Mr. Fayaz Ahmad Khan',
       role: 'Founder & Honorary Director (Verified Founding Leadership)',
       domain: 'Environmental Geospatial Information Science & Platform Architecture',
-      affiliation: 'Kashmir EcoWatch Western Himalayan · Founder of ESRO (Est. 2004)',
+      affiliation: 'Kashmir EcoWatch Western Himalayan · Founder of ESRO (Historical Origins: 1999–2001)',
       focus: 'Leads platform architecture, multidisciplinary synthesis standards, hazard intelligence integration, and institutional governance across the Western Himalayan observatory.',
       badge: 'Verified Leadership',
       icon: Award,
@@ -544,7 +544,21 @@ export default function ContributorsPage() {
                       </div>
 
                       <div className="pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
-                        <span className="truncate">{member.affiliation}</span>
+                        <span className="truncate">
+                          {member.affiliation.includes('ESRO (Historical Origins: 1999–2001)') ? (
+                            <>
+                              Kashmir EcoWatch Western Himalayan · Founder of{' '}
+                              <Link
+                                href="/about/our-origins"
+                                className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-semibold"
+                              >
+                                ESRO (1999–2001)
+                              </Link>
+                            </>
+                          ) : (
+                            member.affiliation
+                          )}
+                        </span>
                         <Link href="/about/partners#expert-form" className="text-emerald-400 hover:underline font-semibold shrink-0 ml-2">
                           {member.badge === 'Verified Leadership' ? 'Founder Dossier →' : 'Apply with ORCID →'}
                         </Link>

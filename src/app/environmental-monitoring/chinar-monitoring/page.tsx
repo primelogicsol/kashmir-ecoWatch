@@ -866,7 +866,14 @@ export default function ChinarOverviewPage() {
                 2026 Kashmir Valley Chinar Census Ledger
               </h2>
               <p className="text-xs text-slate-400">
-                Official reported aggregates across 10 administrative districts with historical ESRO reconciliation.
+                Official reported aggregates across 10 administrative districts with historical{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-medium"
+                >
+                  ESRO
+                </Link>{' '}
+                reconciliation.
               </p>
             </div>
             <Link

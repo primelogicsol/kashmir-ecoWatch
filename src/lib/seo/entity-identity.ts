@@ -120,8 +120,10 @@ export const KEW_IDENTITY = {
   organizationDescription:
     'Western Himalayan environmental intelligence, scientific research, GIS, satellite monitoring and ecological assessment platform.',
   platformDescriptor: 'Western Himalayan Environmental Intelligence Platform',
-  historicalPredecessor: 'Environment and Service Research Organization (ESRO)',
-  foundingYear: '2004',
+  historicalPredecessor: 'Environment Service Research Organization (ESRO)',
+  historicalOriginsPeriod: '1999–2001',
+  institutionalRevivalYear: '2026',
+  foundingYear: '1999–2001',
   entityId: ORGANIZATION_ENTITY_ID,
   websiteId: WEBSITE_ENTITY_ID,
   domain: 'kashmir-ecowatch.com',
@@ -153,8 +155,8 @@ export const KEW_IDENTITY = {
     'Kashmir Eco Watch',
     'Kashmir Ecowatch',
     'KEW',
-    'Environment and Service Research Organization (ESRO)',
-    'Environment and Service Research Organization',
+    'Environment Service Research Organization (ESRO)',
+    'Environment Service Research Organization',
     'ESRO',
   ],
   websiteAlternateNames: [

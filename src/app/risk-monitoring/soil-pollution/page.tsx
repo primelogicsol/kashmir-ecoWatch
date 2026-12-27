@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   Mountain, AlertTriangle, Map, BarChart3,
@@ -1001,7 +1002,14 @@ export default function SoilPollutionPage() {
                 <h3 className="text-sm font-bold text-white mb-2">ESRO Legacy Data Sources</h3>
                 <p className="text-sm text-slate-400 mb-3">
                   All soil degradation and fertility data on this page is sourced from the eIEN Kashmir
-                  Centre for Environment Studies archive (ESRO), preserved and modernized by Kashmir EcoWatch Western Himalayan.
+                  Centre for Environment Studies archive of the{' '}
+                  <Link
+                    href="/about/our-origins"
+                    className="text-amber-300 hover:text-amber-200 underline decoration-amber-400/50 underline-offset-4 font-medium transition-colors"
+                  >
+                    Environment Service Research Organization (ESRO)
+                  </Link>
+                  , preserved and modernized by Kashmir EcoWatch Western Himalayan.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="text-slate-500">

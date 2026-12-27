@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle, Map, BarChart3, ExternalLink,
@@ -685,7 +686,14 @@ export default function EarthquakeRiskMonitoringPage() {
             </div>
             <p className="text-slate-400 max-w-3xl">
               Evidence-based recommendations for strengthening Kashmir&apos;s earthquake resilience,
-              informed by the 2005 Muzaffarabad earthquake lessons and ESRO environmental assessments.
+              informed by the 2005 Muzaffarabad earthquake lessons and{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-medium"
+              >
+                Environment Service Research Organization (ESRO)
+              </Link>{' '}
+              environmental assessments.
             </p>
           </motion.div>
 

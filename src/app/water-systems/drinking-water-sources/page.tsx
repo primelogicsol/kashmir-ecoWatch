@@ -148,7 +148,14 @@ function AdditionalContent() {
             Critical Water Quality Challenges
           </h2>
           <p className="text-sm text-slate-400 mb-8">
-            Documented in the ESRO Environmental Impact Assessment Report for Jammu &amp; Kashmir
+            Documented in the{' '}
+            <Link
+              href="/about/our-origins"
+              className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-medium"
+            >
+              Environment Service Research Organization (ESRO)
+            </Link>{' '}
+            Environmental Impact Assessment Report for Jammu &amp; Kashmir
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {waterQualityChallenges.map((challenge, i) => (

@@ -226,7 +226,14 @@ export default function WaterQualityTestingPage() {
                 pollution of drinking water."
               </p>
               <p className="text-xs text-slate-400 mt-2">
-                — Environment and Service Research Organization (ESRO), Kashmir Environmental Archive.
+                —{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-teal-300 hover:text-teal-200 underline underline-offset-4 font-medium"
+                >
+                  Environment Service Research Organization (ESRO)
+                </Link>
+                , Kashmir Environmental Archive.
                 This module's testing framework is designed to address the gaps identified in
                 ESRO's water quality assessment.
               </p>
@@ -816,7 +823,14 @@ export default function WaterQualityTestingPage() {
             </div>
           </div>
           <div className="mt-4 text-xs text-slate-600">
-            Data sourced from ESRO/eIEN Kashmir environmental archive, PHED monitoring records,
+            Data sourced from the{' '}
+            <Link
+              href="/about/our-origins"
+              className="text-slate-400 hover:text-teal-300 underline underline-offset-4 transition-colors"
+            >
+              Environment Service Research Organization (ESRO)
+            </Link>{' '}
+            / eIEN Kashmir environmental archive, PHED monitoring records,
             and J&K Water Quality Laboratory reports. Testing parameters reference BIS 10500:2012
             and WHO Guidelines for Drinking-water Quality.
           </div>

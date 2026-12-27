@@ -56,7 +56,6 @@ export function buildRootEntityGraph() {
         },
         image: KEW_IDENTITY.logoUrl,
         description: KEW_IDENTITY.organizationDescription,
-        foundingDate: KEW_IDENTITY.foundingYear,
         founder: {
           '@type': 'Person',
           '@id': FOUNDER_PERSON_ENTITY_ID,
@@ -65,7 +64,7 @@ export function buildRootEntityGraph() {
           url: KEW_IDENTITY.founder.url,
           jobTitle: KEW_IDENTITY.founder.jobTitle,
         },
-        slogan: `${KEW_IDENTITY.shortInstitutionalName} — Continuing the research lineage of ${KEW_IDENTITY.historicalPredecessor} (Est. 2004)`,
+        slogan: `${KEW_IDENTITY.shortInstitutionalName} — Historical origins in ${KEW_IDENTITY.historicalPredecessor} (${KEW_IDENTITY.historicalOriginsPeriod}); revived in ${KEW_IDENTITY.institutionalRevivalYear}`,
         email: KEW_IDENTITY.contactEmail,
         address: {
           '@type': 'PostalAddress',

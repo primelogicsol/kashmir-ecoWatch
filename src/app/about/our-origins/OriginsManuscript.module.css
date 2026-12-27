@@ -1,0 +1,756 @@
+/* ============================================================================
+   DR. KUMAR'S KASHMIR ECOWATCH — OUR ORIGINS & LEGACY MANUSCRIPT STYLESHEET
+   Visual and philosophical companion to `/about/message` (`MessageManuscript.module.css`).
+   Strictly scoped via CSS Modules to `/about/our-origins`.
+   ============================================================================ */
+
+.pageShell {
+  background-color: #080d18;
+  min-height: 100vh;
+}
+
+/* ─── 01. Hero Stage & Antique-Gold Italic Subtitle ──────────────────────── */
+
+.heroStage {
+  position: relative;
+}
+
+.heroHeadlineBlock {
+  display: block;
+  width: 100%;
+}
+
+.heroSubtitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 0.45rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.heroGoldSubtitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 1.05rem + 0.95vw, 2.05rem);
+  line-height: 1.25;
+  color: #cbb089 !important;
+  -webkit-text-fill-color: #cbb089 !important;
+  text-shadow: 0 2px 12px rgba(8, 13, 24, 0.85);
+}
+
+.heroCallingWrapper {
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: -0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.heroCallingLine {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(0.95rem, 0.88rem + 0.28vw, 1.15rem);
+  line-height: 1.6;
+  color: #e6dfd0 !important;
+  text-shadow: 0 1px 10px rgba(8, 13, 24, 0.85);
+}
+
+/* ─── Below-Hero Manuscript Surface ──────────────────────────────────────── */
+
+.manuscriptSurface {
+  --msg-bg: #080d18;
+  --msg-ivory: #f0e9db;
+  --msg-gold: #bba078;
+  --msg-gold-soft: rgba(187, 160, 120, 0.72);
+  --msg-gold-rule: rgba(187, 160, 120, 0.28);
+  --msg-prose-primary: #ddd7ca;
+  --msg-prose-secondary: #b9bdc6;
+  --msg-prose-muted: #949aa6;
+  --msg-rule: #35363a;
+  --msg-rule-subtle: rgba(240, 233, 219, 0.09);
+
+  position: relative;
+  background-color: var(--msg-bg);
+  background-image: radial-gradient(
+    ellipse 80% 32rem at 50% 0%,
+    rgba(187, 160, 120, 0.045) 0%,
+    rgba(8, 13, 24, 0) 75%
+  );
+  color: var(--msg-prose-secondary);
+  padding-top: clamp(3.75rem, 6.5vw, 6.5rem);
+  padding-bottom: clamp(4.5rem, 8vw, 7.5rem);
+}
+
+.manuscriptContainer {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-left: max(clamp(1.25rem, 4.5vw, 3rem), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(1.25rem, 4.5vw, 3rem), env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+
+.readingColumn {
+  width: 100%;
+  max-width: 43.5rem;
+  margin-inline: auto;
+}
+
+/* ─── Eyebrow Rubrics & Ornamental Dividers ──────────────────────────────── */
+
+.rubric {
+  display: block;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--msg-gold) !important;
+  line-height: 1.5;
+}
+
+.ornamentalRule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.875rem;
+  margin-top: clamp(3.5rem, 6vw, 5.25rem);
+  margin-bottom: clamp(3.5rem, 6vw, 5.25rem);
+}
+
+.ornamentalRuleLine {
+  flex: 1 1 0%;
+  max-width: 12rem;
+  height: 1px;
+  background-color: var(--msg-rule);
+}
+
+.ornamentalDiamond {
+  width: 5px;
+  height: 5px;
+  background-color: var(--msg-gold);
+  transform: rotate(45deg);
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.shortGoldRule {
+  width: 3.25rem;
+  height: 1px;
+  background-color: var(--msg-gold-rule);
+  margin: 1.5rem 0 2rem;
+}
+
+/* ─── Opening & Closing Manuscript Typography ────────────────────────────── */
+
+.openingEpigraph {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.08rem, 1rem + 0.32vw, 1.28rem);
+  line-height: 1.72;
+  color: var(--msg-gold) !important;
+  margin-top: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.manuscriptTitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(1.95rem, 1.35rem + 2.1vw, 3.05rem);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+  color: var(--msg-ivory) !important;
+  margin-top: 0.75rem;
+  text-wrap: balance;
+}
+
+.leadProse {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.15rem, 1.03rem + 0.42vw, 1.375rem);
+  line-height: 1.82;
+  font-weight: 400;
+  color: var(--msg-ivory) !important;
+  margin-bottom: 1.5rem;
+}
+
+.bodyProseGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.bodyProse {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.03rem, 0.98rem + 0.22vw, 1.16rem);
+  line-height: 1.88;
+  font-weight: 400;
+  color: var(--msg-prose-primary) !important;
+}
+
+.strongIvory {
+  color: var(--msg-ivory) !important;
+  font-weight: 500;
+}
+
+/* ─── Three Foundational Commitments (Triad) ─────────────────────────────── */
+
+.triadSection {
+  border-top: 1px solid var(--msg-rule);
+  border-bottom: 1px solid var(--msg-rule);
+  padding-top: clamp(2rem, 3.5vw, 2.75rem);
+  padding-bottom: clamp(2rem, 3.5vw, 2.75rem);
+  margin-top: clamp(3rem, 5vw, 4.25rem);
+}
+
+.triadGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .triadGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+}
+
+.triadItem {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .triadItem + .triadItem {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--msg-rule-subtle);
+  }
+}
+
+@media (min-width: 768px) {
+  .triadItem {
+    padding-inline: 1.75rem;
+  }
+  .triadItem:first-child {
+    padding-left: 0;
+  }
+  .triadItem:last-child {
+    padding-right: 0;
+  }
+  .triadItem + .triadItem {
+    border-left: 1px solid var(--msg-rule);
+  }
+}
+
+.triadHeading {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--msg-gold) !important;
+  margin-bottom: 0.6rem;
+}
+
+.triadStatement {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  font-weight: 400;
+  line-height: 1.72;
+  color: var(--msg-ivory) !important;
+}
+
+/* ─── Nine Chapters of Institutional Evolution (I–IX) ────────────────────── */
+
+.chaptersIntro {
+  margin-bottom: clamp(2.75rem, 4.5vw, 4rem);
+}
+
+.sectionTitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.25rem + 1.7vw, 2.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+  color: var(--msg-ivory) !important;
+  margin-top: 0.65rem;
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+.sectionIntroProse {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  line-height: 1.82;
+  color: var(--msg-prose-secondary) !important;
+}
+
+.chapterList {
+  display: flex;
+  flex-direction: column;
+}
+
+.chapterArticle {
+  padding-top: clamp(2.5rem, 4.2vw, 3.5rem);
+  padding-bottom: clamp(2.5rem, 4.2vw, 3.5rem);
+  border-top: 1px solid var(--msg-rule);
+}
+
+.chapterArticle:last-child {
+  border-bottom: 1px solid var(--msg-rule);
+}
+
+.chapterLayout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 680px) {
+  .chapterLayout {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: 1.75rem;
+    align-items: baseline;
+  }
+}
+
+.chapterNumeral {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.75rem, 1.45rem + 0.9vw, 2.35rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  color: var(--msg-gold) !important;
+  user-select: none;
+}
+
+.chapterContent {
+  min-width: 0;
+  max-width: 41rem;
+}
+
+.chapterTitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.45rem, 1.25rem + 0.75vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.24;
+  color: var(--msg-ivory) !important;
+  margin-bottom: 0.4rem;
+}
+
+.chapterSubtitle {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(0.98rem, 0.94rem + 0.16vw, 1.08rem);
+  line-height: 1.55;
+  color: var(--msg-gold) !important;
+  opacity: 0.92;
+  margin-bottom: 1.4rem;
+}
+
+.chapterProseStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.chapterProse {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.02rem, 0.98rem + 0.2vw, 1.14rem);
+  line-height: 1.88;
+  color: var(--msg-prose-primary) !important;
+}
+
+.chapterEmphasisLine {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.22rem, 1.1rem + 0.4vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--msg-ivory) !important;
+  padding-left: 1.15rem;
+  border-left: 2px solid var(--msg-gold);
+  margin-top: 0.35rem;
+}
+
+.chapterInstitutionPlaque {
+  padding: 1.35rem 1.4rem;
+  border-left: 2px solid var(--msg-gold);
+  background-color: rgba(240, 233, 219, 0.025);
+  margin-block: 0.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.plaquePrimary {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.32rem, 1.18rem + 0.45vw, 1.62rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--msg-ivory) !important;
+}
+
+.plaqueSecondary {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--msg-gold) !important;
+}
+
+.plaqueTertiary {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--msg-prose-secondary) !important;
+}
+
+.chapterAuthenticityPanel {
+  margin-top: 1.65rem;
+  padding-top: 1.35rem;
+  padding-left: 1.15rem;
+  border-top: 1px solid var(--msg-rule);
+  border-left: 1px solid var(--msg-gold-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.authenticityNote {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.925rem;
+  line-height: 1.76;
+  color: var(--msg-prose-muted) !important;
+}
+
+.authenticityLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.75rem;
+}
+
+/* ─── Eight-Stage Institutional Continuity Visualization ─────────────────── */
+
+.continuumSection {
+  padding-top: 0.25rem;
+}
+
+.continuumList {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-left: 1.6rem;
+  border-left: 1px solid var(--msg-gold-rule);
+  margin-top: 2rem;
+}
+
+.continuumStep {
+  position: relative;
+  min-width: 0;
+}
+
+.continuumStep::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.6rem - 3px);
+  top: 0.44rem;
+  width: 5px;
+  height: 5px;
+  background-color: var(--msg-gold);
+  transform: rotate(45deg);
+}
+
+/* Stage 3: Operational Dormancy — Visually distinct interrupted state */
+.continuumStepDormant {
+  position: relative;
+  min-width: 0;
+  padding: 1.15rem 1.25rem;
+  border: 1px dashed rgba(148, 154, 166, 0.34);
+  background-color: rgba(15, 23, 42, 0.42);
+  border-radius: 0.25rem;
+}
+
+.continuumStepDormant::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.6rem - 5px);
+  top: 1.48rem;
+  width: 7px;
+  height: 7px;
+  background-color: var(--msg-bg);
+  border: 1px solid #949aa6;
+  transform: rotate(45deg);
+}
+
+.continuumHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.28rem;
+}
+
+.continuumRubric {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--msg-gold) !important;
+}
+
+.continuumRubricDormant {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--msg-prose-muted) !important;
+}
+
+.continuumPeriodTag {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--msg-gold-soft) !important;
+}
+
+.dormancyBadge {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid rgba(148, 154, 166, 0.35);
+  color: var(--msg-prose-muted) !important;
+}
+
+.continuumHeading {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--msg-ivory) !important;
+}
+
+.continuumHeadingDormant {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.25rem, 1.12rem + 0.45vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--msg-prose-secondary) !important;
+}
+
+.continuumSubline {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.985rem;
+  line-height: 1.72;
+  color: var(--msg-prose-secondary) !important;
+  margin-top: 0.25rem;
+}
+
+.continuumFootnote {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.68;
+  color: var(--msg-prose-muted) !important;
+  margin-top: 0.45rem;
+}
+
+/* ─── Historical Archive & Documentary Evidence ──────────────────────────── */
+
+.archiveLedger {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.archiveItem {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--msg-rule);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.archiveCategoryTag {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--msg-gold) !important;
+}
+
+.archiveItemTitle {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.25rem, 1.12rem + 0.4vw, 1.48rem);
+  font-weight: 500;
+  line-height: 1.28;
+  color: var(--msg-ivory) !important;
+}
+
+.archiveItemSummary {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.965rem;
+  line-height: 1.78;
+  color: var(--msg-prose-secondary) !important;
+}
+
+.archiveAssemblyNotice {
+  margin-top: 1.75rem;
+  padding: 1.35rem 1.5rem;
+  border-top: 1px solid var(--msg-rule);
+  border-bottom: 1px solid var(--msg-rule);
+  background-color: rgba(240, 233, 219, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ─── Closing Philosophical Highlight Block ──────────────────────────────── */
+
+.closingHighlightBlock {
+  margin-top: 2.5rem;
+  padding: 1.75rem 1.5rem;
+  border-top: 1px solid var(--msg-gold-rule);
+  border-bottom: 1px solid var(--msg-gold-rule);
+  background-color: rgba(187, 160, 120, 0.035);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.closingHighlightLine {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(1.22rem, 1.08rem + 0.5vw, 1.52rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--msg-ivory) !important;
+}
+
+/* ─── Colophon & Related Institutional Navigation ────────────────────────── */
+
+.colophonSection {
+  margin-top: clamp(3.25rem, 5.5vw, 4.5rem);
+  padding-top: clamp(2.25rem, 4vw, 3rem);
+  border-top: 1px solid var(--msg-rule);
+}
+
+.colophonStack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.colophonNote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.colophonLabel {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--msg-gold-soft) !important;
+}
+
+.colophonText {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.9125rem;
+  line-height: 1.75;
+  color: var(--msg-prose-muted) !important;
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--msg-gold) !important;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(187, 160, 120, 0.35);
+  padding-bottom: 0.125rem;
+  margin-top: 0.2rem;
+  width: fit-content;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.sourceLink:hover {
+  color: var(--msg-ivory) !important;
+  border-bottom-color: var(--msg-ivory);
+}
+
+.closingNavSection {
+  margin-top: clamp(3.25rem, 5.5vw, 4.5rem);
+  padding-top: clamp(2.5rem, 4.5vw, 3.5rem);
+  border-top: 1px solid var(--msg-rule);
+}
+
+.closingHeading {
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.4rem, 1.2rem + 0.7vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--msg-ivory) !important;
+  margin-top: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.closingSummary {
+  font-family: var(--font-msg-serif), Georgia, 'Times New Roman', serif;
+  font-size: 0.975rem;
+  line-height: 1.75;
+  color: var(--msg-prose-secondary) !important;
+  margin-bottom: 1.75rem;
+  max-width: 38rem;
+}
+
+.closingLinksRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.95rem;
+  column-gap: 2rem;
+}
+
+.closingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-msg-display), Georgia, 'Times New Roman', serif;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: var(--msg-ivory) !important;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(187, 160, 120, 0.38);
+  padding-bottom: 0.2rem;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.closingLink:hover {
+  color: #34d399 !important;
+  border-bottom-color: #34d399;
+}
+
+.closingLinkArrow {
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--msg-gold) !important;
+  transition: transform 180ms ease, color 180ms ease;
+}
+
+.closingLink:hover .closingLinkArrow {
+  transform: translateX(3px);
+  color: #34d399 !important;
+}

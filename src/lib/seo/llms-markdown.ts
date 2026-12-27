@@ -24,7 +24,7 @@ export function buildLlmsSummaryMarkdown(): string {
 - **Primary Name:** ${KEW_IDENTITY.officialName}
 - **Legal / Full Institutional Name:** ${KEW_IDENTITY.extendedName}
 - **Short Institutional Name:** ${KEW_IDENTITY.shortInstitutionalName} (${KEW_IDENTITY.shortName})
-- **Historical Lineage:** Established ${KEW_IDENTITY.foundingYear} as ${KEW_IDENTITY.historicalPredecessor} (ESRO)
+- **Historical Origins:** ${KEW_IDENTITY.historicalOriginsPeriod} as ${KEW_IDENTITY.historicalPredecessor}; operational dormancy followed by ${KEW_IDENTITY.institutionalRevivalYear} institutional revival as Kashmir EcoWatch
 - **Founder & Principal Scientist:** ${KEW_IDENTITY.founder.name} (${KEW_IDENTITY.founder.url})
 - **Institutional Support:** Dr. Kumar Foundation USA (https://dkf.sufisciencecenter.info/) & Kumar Trust USA (${KEW_IDENTITY.headquartersLocality}, ${KEW_IDENTITY.headquartersRegion}, ${KEW_IDENTITY.headquartersCountry})
 - **CSR Engineering Partner:** ${KEW_IDENTITY.csrTechnologyPartner.name} (${KEW_IDENTITY.csrTechnologyPartner.url})
@@ -36,7 +36,7 @@ export function buildLlmsSummaryMarkdown(): string {
 - **Dataset & Synthesis License:** ${ccByNc.name} (${ccByNc.url}) — non-commercial reuse with attribution; sensitive threatened species coordinates masked (>=10 km grid).
 
 ## Institutional Disambiguation
-${KEW_IDENTITY.extendedName} (\`${CANONICAL_SITE_URL}/\`) is an independent U.S.-supported scientific environmental intelligence and geospatial research platform (continuing the 2004 ESRO research lineage). It is institutionally distinct from and unaffiliated with *Jammu & Kashmir Eco-Watch (J&K Eco-Watch)*, *EcoWatch (ecowatch.com)*, and *Royal Botanic Gardens, Kew (kew.org)*.
+${KEW_IDENTITY.extendedName} (\`${CANONICAL_SITE_URL}/\`) is an independent U.S.-supported scientific environmental intelligence and geospatial research platform (tracing its historical origins to the 1999–2001 Environment Service Research Organization [ESRO] and revived in 2026). It is institutionally distinct from and unaffiliated with *Jammu & Kashmir Eco-Watch (J&K Eco-Watch)*, *EcoWatch (ecowatch.com)*, and *Royal Botanic Gardens, Kew (kew.org)*.
 
 ## Verified Platform Scope (Resolved Live from PLATFORM_METRICS)
 - **Western Himalayan Subregions:** ${PLATFORM_METRICS.subregionsCount.formattedValue} (${PLATFORM_METRICS.subregionsCount.geographicScope})
@@ -56,6 +56,7 @@ ${KEW_IDENTITY.extendedName} (\`${CANONICAL_SITE_URL}/\`) is an independent U.S.
 - [Homepage](${CANONICAL_SITE_URL}/)
 - [Press & Media Fact Sheet Hub](${CANONICAL_SITE_URL}/press)
 - [About & Institutional Disambiguation](${CANONICAL_SITE_URL}/about)
+- [Our Origins & Legacy (ESRO 1999–2001 to Kashmir EcoWatch)](${CANONICAL_SITE_URL}/about/our-origins)
 - [Governance & Licensing](${CANONICAL_SITE_URL}/governance)
 - [Institutional Leadership & Founder](${CANONICAL_SITE_URL}/about/founder)
 - [Scientific Methodology](${CANONICAL_SITE_URL}/about/methodology)

@@ -161,7 +161,7 @@ export default function PressAndMediaKitPage() {
   title        = {Kashmir EcoWatch: Western Himalayan Environmental Intelligence \\& Geospatial Platform},
   year         = {2026},
   url          = {${CANONICAL_SITE_URL}/},
-  note         = {Continuing the research lineage of Environment and Service Research Organization (ESRO, Est. 2004). Licensed under CC BY-NC 4.0.}
+  note         = {Historical origins in Environment Service Research Organization (ESRO, 1999-2001); revived 2026. Licensed under CC BY-NC 4.0.}
 }`;
 
   const pageJsonLd = {
@@ -205,8 +205,14 @@ export default function PressAndMediaKitPage() {
           <p className="text-sm sm:text-base text-slate-300 max-w-4xl leading-relaxed">
             Verified regional baseline metrics, canonical research URLs, upstream data provenance disclosures, and{' '}
             <strong className="text-white">CC BY-NC 4.0</strong> attribution templates for journalists, university faculty, students, and policy researchers covering{' '}
-            <strong className="text-emerald-300">{KEW_IDENTITY.extendedName}</strong> (continuing the 2004 research lineage of the{' '}
-            <em>{KEW_IDENTITY.historicalPredecessor}</em>).
+            <strong className="text-emerald-300">{KEW_IDENTITY.extendedName}</strong> (tracing its historical origins to the{' '}
+            <Link
+              href="/about/our-origins"
+              className="text-emerald-300 hover:text-emerald-200 underline decoration-emerald-400/50 underline-offset-4 font-medium transition-colors"
+            >
+              {KEW_IDENTITY.historicalPredecessor}
+            </Link>
+            , {KEW_IDENTITY.historicalOriginsPeriod}, revived {KEW_IDENTITY.institutionalRevivalYear}).
           </p>
           <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-400 font-mono">
             <span className="inline-flex items-center gap-1.5">

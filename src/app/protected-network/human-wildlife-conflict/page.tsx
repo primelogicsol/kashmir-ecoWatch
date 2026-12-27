@@ -216,7 +216,14 @@ export default function HumanWildlifeConflictOverviewPage() {
               </span>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
-              The 1,760 incidents, 69 fatalities, 1,215 injuries, and 1,377 livestock depredations represent a 20-year literature-derived regional historical synthesis (2006–2025) across five Western Himalayan administrative jurisdictions. These baseline totals are compiled from published departmental administration reports, the ESRO Monograph (Vol. 4), and WII telemetry studies. Detailed incident ledgers in the KEW database are undergoing record-level forensic digitization; eight structured audit-grade case studies are currently accessible for protocol evaluation.
+              The 1,760 incidents, 69 fatalities, 1,215 injuries, and 1,377 livestock depredations represent a 20-year literature-derived regional historical synthesis (2006–2025) across five Western Himalayan administrative jurisdictions. These baseline totals are compiled from published departmental administration reports, the{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-400 hover:text-emerald-300 underline underline-offset-4 font-medium"
+              >
+                Environment Service Research Organization (ESRO)
+              </Link>{' '}
+              Monograph (Vol. 4), and WII telemetry studies. Detailed incident ledgers in the KEW database are undergoing record-level forensic digitization; eight structured audit-grade case studies are currently accessible for protocol evaluation.
             </p>
             <div className="flex flex-wrap items-center gap-4 text-[10px] font-mono text-slate-400 pt-1 border-t border-white/5">
               <span>Location Protection: <strong className="text-emerald-400">±10km Centroid Fuzzing Active</strong></span>

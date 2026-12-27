@@ -290,7 +290,7 @@ export function WaterEntityDetailPageComponent({
             'SAC/ISRO National Wetland Inventory & Assessment (NWIA) J&K Atlas',
             'Copernicus Sentinel-2 MultiSpectral Instrument (10m–20m optical series)',
             'Regional Pollution Control & Limnological Field Survey Archives',
-            'Environment and Service Research Organization (ESRO) Historical Baselines (Est. 2004)',
+            'Environment Service Research Organization (ESRO) Historical Baselines (Historical Origins: 1999–2001)',
           ]}
           limitations={
             entity.slug === 'sheshnag-lake'

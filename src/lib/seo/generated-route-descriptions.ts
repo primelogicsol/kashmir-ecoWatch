@@ -36,8 +36,13 @@ export const EXTRACTED_ROUTE_METADATA: Record<string, { title?: string; descript
   },
   "/about": {
     "title": "Ecological Integrity",
-    "description": "Kashmir EcoWatch — formerly ESRO (Environment and Service Research Organization), established in 2004 — is a unified scientific observatory synthesising biodiversity, water systems, climate resilience, and hazard intelligence across the Kashmir Himalayas.",
-    "label": "Independent Environmental Intelligence Observatory · Est. 2004"
+    "description": "Kashmir EcoWatch — tracing its historical origins to the Environment Service Research Organization (ESRO, 1999–2001) and revived in 2026 — is a unified scientific observatory synthesising biodiversity, water systems, climate resilience, and hazard intelligence across the Western Himalayas.",
+    "label": "Independent Environmental Intelligence Observatory · Historical Origins 1999–2001"
+  },
+  "/about/our-origins": {
+    "title": "Our Origins & Legacy",
+    "description": "Discover Kashmir EcoWatch's ESRO origins (1999–2001), its scientific reawakening during NASA ARSET training on harmful algal blooms, and its 2026 institutional revival.",
+    "label": "Institutional Memory & Collective Conscience"
   },
   "/about/partners": {
     "title": "Institutional Grounding"

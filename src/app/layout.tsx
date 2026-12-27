@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   publisher: KEW_IDENTITY.extendedName,
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [KEW_IDENTITY.logoPath],
+    icon: [{ url: '/kew-favicon.png', type: 'image/png' }],
     apple: [KEW_IDENTITY.logoPath],
   },
   alternates: {

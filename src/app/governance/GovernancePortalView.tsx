@@ -44,9 +44,10 @@ const HISTORICAL_FACTS = [
     color: 'text-sky-400',
   },
   {
-    value: '2004',
-    label: 'ESRO Research Lineage',
-    sub: 'Founding environmental research roots in Kashmir',
+    value: '1999–2001',
+    label: 'ESRO Historical Origins',
+    sub: 'University of Jammu predecessor · Revived 2026',
+    href: '/about/our-origins',
     icon: Landmark,
     color: 'text-amber-400',
   },
@@ -261,7 +262,14 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
             </p>
 
             <p className="text-xs sm:text-sm md:text-base text-slate-200 max-w-2xl leading-relaxed mb-6">
-              Kashmir EcoWatch Western Himalayan operates under an explicit non-commercial institutional charter uniting founding scientific leadership since ESRO (2004), strict editorial and evidentiary independence, and ethical inspiration from Sheikh Noor-ud-Din Wali (Alamdar-e-Kashmir).
+              Kashmir EcoWatch Western Himalayan operates under an explicit non-commercial institutional charter uniting historical scientific origins in the{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-300 hover:text-emerald-200 underline decoration-emerald-400/50 underline-offset-4 font-semibold transition-colors"
+              >
+                Environment Service Research Organization (ESRO, 1999–2001)
+              </Link>{' '}
+              and its 2026 institutional revival, strict editorial and evidentiary independence, and ethical inspiration from Sheikh Noor-ud-Din Wali (Alamdar-e-Kashmir).
             </p>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -295,23 +303,38 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
       <section className="relative z-10 mt-6 sm:mt-8 container mx-auto px-4 sm:px-6 lg:px-8 mb-16">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-            {HISTORICAL_FACTS.map((fact) => (
-              <div
-                key={fact.label}
-                className="p-4 sm:p-5 rounded-lg border border-white/10 bg-slate-900/90 backdrop-blur-md flex flex-col justify-between shadow-xl"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className={`text-2xl sm:text-3xl font-black tracking-tight font-mono ${fact.color}`}>
-                    {fact.value}
-                  </span>
-                  <fact.icon className="w-4 h-4 text-slate-400 opacity-70 shrink-0" />
+            {HISTORICAL_FACTS.map((fact) => {
+              const inner = (
+                <>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className={`text-2xl sm:text-3xl font-black tracking-tight font-mono ${fact.color}`}>
+                      {fact.value}
+                    </span>
+                    <fact.icon className="w-4 h-4 text-slate-400 opacity-70 shrink-0" />
+                  </div>
+                  <div>
+                    <p className="text-xs sm:text-sm font-bold text-white leading-snug">{fact.label}</p>
+                    <p className="text-[11px] text-slate-400 leading-tight mt-1">{fact.sub}</p>
+                  </div>
+                </>
+              );
+              return 'href' in fact && fact.href ? (
+                <Link
+                  key={fact.label}
+                  href={fact.href}
+                  className="p-4 sm:p-5 rounded-lg border border-white/10 hover:border-emerald-500/40 bg-slate-900/90 backdrop-blur-md flex flex-col justify-between shadow-xl transition-colors"
+                >
+                  {inner}
+                </Link>
+              ) : (
+                <div
+                  key={fact.label}
+                  className="p-4 sm:p-5 rounded-lg border border-white/10 bg-slate-900/90 backdrop-blur-md flex flex-col justify-between shadow-xl"
+                >
+                  {inner}
                 </div>
-                <div>
-                  <p className="text-xs sm:text-sm font-bold text-white leading-snug">{fact.label}</p>
-                  <p className="text-[11px] text-slate-400 leading-tight mt-1">{fact.sub}</p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -330,7 +353,14 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
               Founding Leadership, Evidentiary Governance &amp; Advisory Transparency
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 max-w-3xl mt-2 leading-relaxed">
-              Founded by <strong className="text-white">Mr. Fayaz Ahmad Khan</strong>—continuing the regional environmental research lineage initiated in Kashmir in 2004 as the Environment and Service Research Organization (ESRO) and headquartered in Loudoun County, Virginia, USA—Kashmir EcoWatch enforces strict evidentiary standards across all scientific modules, investigations, and journalistic publications.
+              Founded by <strong className="text-white">Mr. Fayaz Ahmad Khan</strong>—tracing its historical origins to the{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 font-semibold transition-colors"
+              >
+                Environment Service Research Organization (ESRO, 1999–2001)
+              </Link>
+              , revived in 2026, and headquartered in Loudoun County, Virginia, USA—Kashmir EcoWatch enforces strict evidentiary standards across all scientific modules, investigations, and journalistic publications.
             </p>
           </div>
 
@@ -359,6 +389,13 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/about/our-origins"
+                className="px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/10 text-xs font-semibold transition-colors flex items-center gap-1.5"
+              >
+                <Landmark className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Our Origins &amp; Legacy (1999–2001)</span>
+              </Link>
               <Link
                 href="/about/founder"
                 className="px-3.5 py-2 rounded-md bg-slate-950 hover:bg-slate-800 border border-white/15 text-white font-semibold transition-colors"
@@ -818,6 +855,13 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
                 <span>Institutional Sponsorship &amp; CSR</span>
               </Link>
               <Link
+                href="/about/our-origins"
+                className="px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/10 text-xs font-semibold transition-colors flex items-center gap-1.5"
+              >
+                <Landmark className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Our Origins &amp; Legacy (1999–2001)</span>
+              </Link>
+              <Link
                 href="/about/founder"
                 className="px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-white/10 text-xs font-semibold transition-colors flex items-center gap-1.5"
               >
@@ -854,7 +898,14 @@ export function GovernancePortalView({ canonicalPath }: GovernancePortalViewProp
               <Link href="/" className="text-emerald-400 hover:underline font-mono">
                 https://kashmir-ecowatch.com/
               </Link>
-              ), established in 2004 as the Environment and Service Research Organization (ESRO) and headquartered in Loudoun County, Virginia, USA, operates independently and is unaffiliated with <em>Jammu &amp; Kashmir Eco-Watch (J&amp;K Eco-Watch)</em>, <em>EcoWatch (ecowatch.com)</em>, or the <em>Royal Botanic Gardens, Kew</em>.
+              ), tracing its historical origins to the{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 font-semibold transition-colors"
+              >
+                Environment Service Research Organization (ESRO, 1999–2001)
+              </Link>
+              , revived in 2026, and headquartered in Loudoun County, Virginia, USA, operates independently and is unaffiliated with <em>Jammu &amp; Kashmir Eco-Watch (J&amp;K Eco-Watch)</em>, <em>EcoWatch (ecowatch.com)</em>, or the <em>Royal Botanic Gardens, Kew</em>.
             </div>
           </div>
         </section>

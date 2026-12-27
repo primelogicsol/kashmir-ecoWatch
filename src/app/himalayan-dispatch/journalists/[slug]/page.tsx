@@ -11,6 +11,7 @@ import { EditorialBreadcrumbs } from '@/components/himalayan-dispatch/EditorialB
 import {
   HD_ROUTES,
   resolveCanonicalStoryUrl,
+  toKewPlatformUrl,
 } from '@/lib/himalayan-dispatch-routes';
 
 export const dynamic = 'force-dynamic';
@@ -92,11 +93,30 @@ export default async function JournalistPortfolioPage({
             </p>
 
             <div className="hd-prose pt-2">
-              {journalist.extendedBio.map((p, idx) => (
-                <p key={idx} className={idx === 0 ? 'hd-dropcap' : ''}>
-                  {p}
-                </p>
-              ))}
+              {journalist.extendedBio.map((p, idx) => {
+                const esroPhrase = 'Environment Service Research Organization (ESRO)';
+                const hasEsro = p.includes(esroPhrase);
+                const [before, after] = hasEsro ? p.split(esroPhrase) : [p, ''];
+                return (
+                  <p key={idx} className={idx === 0 ? 'hd-dropcap' : ''}>
+                    {hasEsro ? (
+                      <>
+                        {before}
+                        <a
+                          href={toKewPlatformUrl('/about/our-origins')}
+                          className="underline underline-offset-4"
+                          style={{ color: 'var(--hd-copper)' }}
+                        >
+                          {esroPhrase}
+                        </a>
+                        {after}
+                      </>
+                    ) : (
+                      p
+                    )}
+                  </p>
+                );
+              })}
             </div>
 
             <div

@@ -284,6 +284,7 @@ export function getGlobalDropdownItems(label: string): GlobalDropdownItem[] {
     case 'About':
       return [
         { name: '🏛️ About KEW', href: '/about', desc: 'Platform overview & scientific charter' },
+        { name: '🕰️ Our Origins & Legacy', href: '/about/our-origins', desc: 'From ESRO (1999–2001) to Kashmir EcoWatch' },
         { name: '📜 Message', href: '/about/message', desc: 'Reflections inspired by Dr. Ghulam Mohammad Kumar' },
         { name: '🎯 Mission', href: '/about/mission', desc: 'Ecological mandates & strategic vision' },
         { name: '⚖️ Governance', href: '/about/governance', desc: 'Institutional oversight & ethics' },

@@ -247,7 +247,14 @@ export default function AnnualPilotReportPage() {
           <div className="flex items-center gap-2.5">
             <Info className="w-5 h-5 text-cyan-400" />
             <h3 className="text-base sm:text-lg font-bold text-white">
-              Archival Provenance & Historical Context: ESRO & eIEN Kashmir (2002–2006)
+              Archival Provenance &amp; Historical Context:{' '}
+              <Link
+                href="/about/our-origins"
+                className="text-emerald-400 hover:text-emerald-300 underline decoration-emerald-500/40 underline-offset-4 transition-colors"
+              >
+                Environment Service Research Organization (ESRO)
+              </Link>{' '}
+              &amp; eIEN Kashmir (2002–2006)
             </h3>
           </div>
           <div className="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">

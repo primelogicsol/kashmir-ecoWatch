@@ -183,6 +183,8 @@ export function inferModuleOgImagePath(routePath: string): string {
   if (p.startsWith('/ngo-impact')) return '/images/ngo-module/community.jpg';
   if (p.startsWith('/governance') || p.startsWith('/about/governance'))
     return '/images/governance-alamdar-hero.jpg';
+  if (p.startsWith('/about/our-origins') || p.startsWith('/about/founder'))
+    return '/images/founder-profile.jpg';
   if (p.startsWith('/about/message'))
     return '/images/about/dr-ghulam-mohammad-kumar-life-and-work.png';
   if (
@@ -504,6 +506,7 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
     };
   }
 
+  const hasExplicitBrandSuffix = /\|\s*Kashmir EcoWatch\s*$/i.test(opts.title.trim());
   const cleanBaseTitle = opts.title
     .replace(/\s*\|\s*Kashmir EcoWatch.*$/i, '')
     .replace(/\s*—\s*Kashmir Environmental Intelligence Platform$/i, '')
@@ -512,6 +515,8 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
   const fullTitle =
     opts.canonicalPath === '/'
       ? KEW_IDENTITY.homepageTitle
+      : hasExplicitBrandSuffix
+      ? `${cleanBaseTitle} | ${KEW_IDENTITY.officialName}`
       : cleanBaseTitle.toLowerCase().includes('kashmir ecowatch')
       ? cleanBaseTitle
       : `${cleanBaseTitle} | ${KEW_IDENTITY.officialName}`;
@@ -696,8 +701,23 @@ const CURATED_STATIC_ROUTES: Record<
   '/about': {
     title: 'About Kashmir EcoWatch Western Himalayan — Institutional Identity & History',
     description:
-      'Learn about Kashmir EcoWatch Western Himalayan (KEW), established in 2004 as Environment and Service Research Organization (ESRO), delivering independent non-commercial environmental science across the Western Himalaya.',
-    keywords: ['About Kashmir EcoWatch', 'Kashmir EcoWatch Western Himalayan', 'ESRO 2004', 'Dr. Kumar Foundation USA'],
+      'Learn about Kashmir EcoWatch Western Himalayan (KEW), tracing its historical origins to the Environment Service Research Organization (ESRO, 1999–2001) and revived in 2026 to deliver independent non-commercial environmental science across the Western Himalaya.',
+    keywords: ['About Kashmir EcoWatch', 'Kashmir EcoWatch Western Himalayan', 'ESRO 1999-2001', 'Dr. Kumar Foundation USA'],
+  },
+  '/about/our-origins': {
+    title: 'Our Origins & Legacy: From ESRO to Kashmir EcoWatch | Kashmir EcoWatch',
+    description:
+      "Discover Kashmir EcoWatch's ESRO origins (1999–2001), its scientific reawakening during NASA ARSET training on harmful algal blooms, and its 2026 institutional revival.",
+    imagePath: '/images/founder-profile.jpg',
+    keywords: [
+      'Kashmir EcoWatch origins',
+      'Environment Service Research Organization',
+      'ESRO 1999-2001',
+      'University of Jammu',
+      'NASA ARSET harmful algal blooms',
+      'Fayaz Ahmad Khan',
+      'Kashmir EcoWatch history',
+    ],
   },
   '/about/message': {
     title: 'Message from Dr. Ghulam Mohammad Kumar — Nature, Humanity, Knowledge & Our Shared Responsibility',
@@ -721,7 +741,7 @@ const CURATED_STATIC_ROUTES: Record<
   '/governance': {
     title: 'Institutional Governance, Scientific Charter & Alamdar-e-Kashmir Ethos',
     description:
-      'Standalone institutional governance portal, scientific charter, editorial independence safeguards, founding ESRO (2004) leadership lineage, and Sheikh Noor-ud-Din Wali ecological ethics of Kashmir EcoWatch.',
+      'Standalone institutional governance portal, scientific charter, editorial independence safeguards, historical ESRO (1999–2001) origins and 2026 revival lineage, and Sheikh Noor-ud-Din Wali ecological ethics of Kashmir EcoWatch.',
     imagePath: '/images/governance-alamdar-hero.jpg',
     keywords: [
       'Kashmir EcoWatch governance',
@@ -738,7 +758,7 @@ const CURATED_STATIC_ROUTES: Record<
   '/about/founder': {
     title: 'Institutional Leadership & Founding Scientific Stewardship',
     description:
-      'Founding leadership, 25-year Himalayan environmental assessment heritage since ESRO (2004), and institutional stewardship behind Kashmir EcoWatch Western Himalayan.',
+      'Founding leadership, quarter-century environmental science heritage rooted in ESRO (1999–2001), and institutional stewardship behind Kashmir EcoWatch Western Himalayan.',
   },
   '/about/secretariat': {
     title: 'Executive Secretariat & Institutional Communications Directorate',

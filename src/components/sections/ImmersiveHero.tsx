@@ -422,7 +422,14 @@ export function ImmersiveHero({ initialData = FALLBACK_BASELINE_TELEMETRY }: Imm
             transition={{ duration: 0.8, delay: 0.4 }}
             className="text-xs sm:text-sm md:text-base lg:text-lg 3xl:text-[1.15rem] text-slate-300 mb-3 sm:mb-4 max-w-[74ch] leading-relaxed text-pretty"
           >
-            <span className="text-emerald-400 font-semibold">Dr. Kumar&apos;s Kashmir EcoWatch</span>, formerly the Environment and Service Research Organization (ESRO, established 2004), is a multidisciplinary environmental institute dedicated to scientific research, environmental intelligence, advanced education, ecological conservation and public engagement, operated and supported by Dr. Kumar Foundation USA and Kumar Trust USA.
+            <span className="text-emerald-400 font-semibold">Dr. Kumar&apos;s Kashmir EcoWatch</span>, tracing its historical origins to the{' '}
+            <Link
+              href="/about/our-origins"
+              className="text-slate-200 hover:text-emerald-300 underline decoration-emerald-500/40 hover:decoration-emerald-300 underline-offset-4 transition-colors"
+            >
+              Environment Service Research Organization (ESRO)
+            </Link>{' '}
+            (1999–2001) and revived in 2026, is a multidisciplinary environmental institute dedicated to scientific research, environmental intelligence, advanced education, ecological conservation and public engagement, operated and supported by Dr. Kumar Foundation USA and Kumar Trust USA.
           </motion.p>
 
           {/* Product descriptor */}

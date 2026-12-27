@@ -294,9 +294,25 @@ export function ScientificPublicationStandard({
                   Data Sources &amp; Provenance
                 </h4>
                 <ul className="space-y-1 text-slate-300">
-                  {dataSources.map((src, i) => (
-                    <li key={i}>• {src}</li>
-                  ))}
+                  {dataSources.map((src, i) => {
+                    const esroName = 'Environment Service Research Organization (ESRO)';
+                    if (src.includes(esroName)) {
+                      const [before, after] = src.split(esroName);
+                      return (
+                        <li key={i}>
+                          • {before}
+                          <Link
+                            href="/about/our-origins"
+                            className="text-emerald-300 hover:text-emerald-200 underline decoration-emerald-500/40 underline-offset-4 transition-colors"
+                          >
+                            {esroName}
+                          </Link>
+                          {after}
+                        </li>
+                      );
+                    }
+                    return <li key={i}>• {src}</li>;
+                  })}
                 </ul>
               </div>
               <div className="pt-2 border-t border-white/5">

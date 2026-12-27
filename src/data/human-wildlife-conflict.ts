@@ -962,7 +962,7 @@ export const RESEARCH_ARCHIVE: HwcResearchCitation[] = [
   {
     id: 'res-esro-2014',
     title: 'Assessment of Human–Wildlife Conflict in Kashmir Valley: Patterns, Drivers and Mitigation',
-    authors: 'Environment and Service Research Organization (ESRO)',
+    authors: 'Environment Service Research Organization (ESRO)',
     year: 2014,
     publication: 'ESRO Technical Monograph Series on Western Himalayan Wildlife, Vol. 4',
     regionFocus: 'Kashmir Valley',

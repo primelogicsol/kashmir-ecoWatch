@@ -379,12 +379,34 @@ export function buildRoutesAndTabsIndex(): {
       continue;
     }
 
-    const meta = extractPageMetadata(txt, route);
+    const meta =
+      route === '/about/our-origins'
+        ? {
+            title: 'Our Origins & Legacy: From ESRO to Kashmir EcoWatch',
+            description:
+              "Discover Kashmir EcoWatch's ESRO origins (1999–2001) at the University of Jammu, its operational dormancy, its scientific reawakening during NASA ARSET training on harmful algal blooms, and its 2026 institutional revival.",
+            label: 'Institutional Memory & Collective Conscience',
+          }
+        : extractPageMetadata(txt, route);
     const { domain, parentModule } = inferDomainFromRoute(route);
-    const segTags = route
-      .split('/')
-      .filter(Boolean)
-      .flatMap((s) => [s.replace(/-/g, ' '), s]);
+    const segTags = [
+      ...route
+        .split('/')
+        .filter(Boolean)
+        .flatMap((s) => [s.replace(/-/g, ' '), s]),
+      ...(route === '/about/our-origins'
+        ? [
+            'Our Origins & Legacy',
+            'ESRO',
+            'Environment Service Research Organization',
+            '1999-2001',
+            'University of Jammu',
+            'NASA ARSET',
+            'Harmful Algal Blooms',
+            'Institutional History',
+          ]
+        : []),
+    ];
 
     const lex = enrichWithMultilingualLexicon(`${meta.title} ${segTags.join(' ')}`);
 

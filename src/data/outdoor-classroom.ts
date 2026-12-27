@@ -2,7 +2,7 @@
  * Kashmir EcoWatch: Outdoor Classroom (OD) Framework
  * Western Himalayan Outdoor Environmental Education & Field Science Program
  * 
- * Historical Attribution: Environment and Service Research Organization (ESRO) & eIEN Kashmir (2002–2006).
+ * Historical Attribution: Environment Service Research Organization (ESRO) & eIEN Kashmir (2002–2006).
  * Architectural Principle: Every outdoor classroom connects a curriculum objective,
  * a real ecosystem, a scientific field activity, and a measurable learning outcome.
  */
@@ -1528,10 +1528,10 @@ export const RECENT_STUDENT_OBSERVATIONS: StudentObservationRecord[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const OUTDOOR_CLASSROOM_ARCHIVAL_NOTE = {
-  organization: 'Environment and Service Research Organization (ESRO) & eIEN Kashmir',
+  organization: 'Environment Service Research Organization (ESRO) & eIEN Kashmir',
   historicalOriginPeriod: '2002–2006',
   leadInitiators: 'Kashmiri environmental scientists, educators, and naturalists',
-  institutionalCharterSummary: `The Outdoor Classroom (OD) concept was originally framed in Kashmir between 2002 and 2006 by the Environment and Service Research Organization (ESRO) and the electronic Environmental Information Network (eIEN Kashmir). 
+  institutionalCharterSummary: `The Outdoor Classroom (OD) concept was originally framed in Kashmir between 2002 and 2006 by the Environment Service Research Organization (ESRO) and the electronic Environmental Information Network (eIEN Kashmir). 
 Its pioneering premise was to liberate environmental science education from passive textbook memorization and transform Kashmir's lakes, wetlands, forests, and alpine meadows into living educational observatories.
 Under this model, schools across Srinagar, Budgam, and Anantnag conducted the first organized student waterbird censuses at Hokersar, established tree girth measurement networks for heritage Chinars, and logged stream water temperatures along the Lidder and Sind rivers.
 

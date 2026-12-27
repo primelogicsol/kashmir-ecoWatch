@@ -302,6 +302,7 @@ const moduleGroups: ModuleGroup[] = [
     gradient: 'from-slate-500 to-zinc-600',
     modules: [
       { name: 'About', route: '/about', description: 'Platform overview and direction', icon: Info },
+      { name: 'Our Origins & Legacy', route: '/about/our-origins', description: 'From ESRO (1999–2001) to Kashmir EcoWatch', icon: BookOpen },
       { name: 'Mission', route: '/about/mission', description: 'Platform purpose and vision', icon: TargetIcon },
       { name: 'Contact', route: '/about/contact', description: 'Contact and coordination', icon: Phone },
       { name: 'Partners', route: '/about/partners', description: 'Institutional engagement', icon: Users },

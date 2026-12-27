@@ -257,12 +257,12 @@ export const JOURNALIST_PROFILES: JournalistProfile[] = [
       'Founder of Kashmir EcoWatch and Founding Editor-in-Chief of Himalayan Dispatch; writes on alpine hydrology, cryospheric thresholds, disaster resilience, and mountain commons across the Western Himalayas.',
     extendedBio: [
       'Dr. Fayaz Ahmad Khan brings more than twenty-five years of environmental geospatial science, mountain hydrology, and critical watershed resilience work to the founding masthead of Himalayan Dispatch, bridging empirical Earth observation with literary public witness.',
-      'Having founded ESRO in Kashmir in 2004 and conceptualized Kashmir EcoWatch as an enduring non-commercial knowledge return system for the Western Himalayas, his essays and dialogues examine where glacier physics, watershed memory, and human governance meet.',
+      'Having conceived and founded the Environment Service Research Organization (ESRO) during his university years (1999–2001) and revived that unfinished responsibility in 2026 as Kashmir EcoWatch — an enduring non-commercial knowledge return system for the Western Himalayas — his essays and dialogues examine where glacier physics, watershed memory, and human governance meet.',
     ],
     languages: ['English', 'Kashmiri', 'Urdu'],
     awardsAndFellowships: [
       'Ph.D., Environmental Geospatial Information Science',
-      'Founder, Kashmir EcoWatch Western Himalayan & ESRO (Est. 2004)',
+      'Founder, Kashmir EcoWatch Western Himalayan & ESRO (Historical Origins: 1999–2001)',
     ],
     pgpFingerprintNote:
       'Out-of-band secure contact options available upon request via the Editorial Desk; never submit Tier III confidential whistleblower files via standard web forms.',

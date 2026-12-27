@@ -102,7 +102,14 @@ export default function GroundwaterPage() {
                 &ldquo;As the major share of precious rainwater is lost as run off without recharging
                 groundwater, the water resources like springs, wells, baulies are drying up. Due to
                 climate change, the glaciers are receding at a very fast rate and snow-fed areas are
-                facing increasing aridity.&rdquo; — ESRO EIA Report for Jammu & Kashmir
+                facing increasing aridity.&rdquo; —{' '}
+                <Link
+                  href="/about/our-origins"
+                  className="text-amber-300 hover:text-amber-200 underline underline-offset-4 font-medium"
+                >
+                  Environment Service Research Organization (ESRO)
+                </Link>{' '}
+                EIA Report for Jammu &amp; Kashmir
               </p>
             </div>
           </div>

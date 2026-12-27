@@ -14,6 +14,7 @@ import { getKewToDispatchUrl } from '@/lib/himalayan-dispatch-routes';
 const footerLinks = {
   explore: [
     { label: 'About',         href: '/about' },
+    { label: 'Our Origins & Legacy', href: '/about/our-origins' },
     { label: 'Message',       href: '/about/message' },
     { label: 'Mission',       href: '/about/mission' },
     { label: 'Governance',    href: '/about/governance' },
