@@ -49,6 +49,11 @@ import { AjkRiverJusticeWorkbench } from './AjkRiverJusticeWorkbench';
 import { JammuEcologicalFrontiersWorkbench } from './JammuEcologicalFrontiersWorkbench';
 import { LadakhEcologicalFrontiersWorkbench } from './LadakhEcologicalFrontiersWorkbench';
 
+export type NextStoryPreview = Pick<
+  MagazineStory,
+  'slug' | 'editionSlug' | 'title' | 'departmentRubric' | 'bylineDisplay' | 'readingTimeMinutes'
+>;
+
 export function StoryReaderClient({
   story,
   journalist,
@@ -57,7 +62,7 @@ export function StoryReaderClient({
 }: {
   story: MagazineStory;
   journalist: JournalistProfile | null;
-  nextStory: MagazineStory | null;
+  nextStory: NextStoryPreview | null;
   disablePublicSharing?: boolean;
 }) {
   const progressBarRef = useRef<HTMLDivElement>(null);
@@ -299,14 +304,12 @@ export function StoryReaderClient({
                     <span>Constructed Editorial Dialogue</span>
                   </div>
                 )}
-                {gateBadge.isVerifiedRelease &&
-                story.hasCompletedIndependentReview &&
-                Boolean(story.scientificReviewer) ? (
+                {gateBadge.isVerifiedRelease ? (
                   <div
                     className="inline-flex items-center gap-2 px-3 py-1.5 border text-[10px] hd-font-sans tracking-[0.15em] uppercase"
                     style={{ borderColor: 'var(--hd-rule)', color: 'var(--hd-fg-muted)' }}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" style={{ color: 'var(--hd-copper)' }} />
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--hd-copper)' }} />
                     <span>{gateBadge.label}</span>
                   </div>
                 ) : (

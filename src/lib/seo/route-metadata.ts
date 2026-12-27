@@ -398,7 +398,7 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
     );
     const rssFeedHref = IS_DISPATCH_SUBDOMAIN_LIVE
       ? DISPATCH_IDENTITY.rssFeedUrl
-      : `${CANONICAL_SITE_URL}/himalayan-dispatch/feed.xml`;
+      : `${CANONICAL_SITE_URL}/himalayan-dispatch/rss.xml`;
     const shouldNoIndexDispatch = Boolean(opts.noIndex || isNonPublicRoute(opts.canonicalPath));
 
     return {
@@ -429,7 +429,12 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
       alternates: {
         canonical: dispatchCanonicalUrl,
         types: {
-          'application/rss+xml': rssFeedHref,
+          'application/rss+xml': [
+            {
+              url: rssFeedHref,
+              title: 'Himalayan Dispatch RSS Feed',
+            },
+          ],
         },
       },
       robots: shouldNoIndexDispatch

@@ -259,6 +259,115 @@ export function buildPreReleaseStage08GateLedger(options: {
   };
 }
 
+export function buildPublishedStage09GateLedger(options: {
+  scientificReviewApplicable: boolean;
+  evidenceSummary: string;
+  scientificNote?: string;
+  ethicsAndVisualNote: string;
+  adminApprovalNote?: string;
+  publishedAt?: string;
+  publicStatusSummary?: string;
+}): StoryPublicationGateLedger {
+  const releaseDate = options.publishedAt || '2026-11-27';
+  const gates: PublicationGateRecord[] = [
+    {
+      stageNumber: '01',
+      stageId: 'commissioned',
+      label: 'Commissioned',
+      status: 'completed',
+      verifiedBy: 'Himalayan Dispatch Founding Masthead',
+      completedAt: '2026-11-15',
+    },
+    {
+      stageNumber: '02',
+      stageId: 'research_in_progress',
+      label: 'Research in progress',
+      status: 'completed',
+      verifiedBy: 'Himalayan Dispatch Research & Observatory Desk',
+      completedAt: '2026-11-24',
+    },
+    {
+      stageNumber: '03',
+      stageId: 'manuscript_draft',
+      label: 'Manuscript draft',
+      status: 'completed',
+      verifiedBy: 'Assigned Author / Editorial Desk',
+      completedAt: '2026-11-27',
+    },
+    {
+      stageNumber: '04',
+      stageId: 'evidence_verification',
+      label: 'Evidence verification',
+      status: 'completed',
+      verifiedBy: 'Himalayan Dispatch Documentary & Citation Desk',
+      completedAt: '2026-11-27',
+      notes: options.evidenceSummary,
+    },
+    {
+      stageNumber: '05',
+      stageId: 'scientific_review',
+      label: 'Scientific review (where applicable)',
+      status: options.scientificReviewApplicable ? 'pending' : 'not_applicable',
+      notes: options.scientificReviewApplicable
+        ? options.scientificNote ||
+          'Internal scholarly synthesis completed; independent external specialist review ongoing.'
+        : 'Editorial or curatorial essay; empirical citations cross-checked under Stage 04.',
+    },
+    {
+      stageNumber: '06',
+      stageId: 'editorial_review',
+      label: 'Editorial review',
+      status: 'completed',
+      verifiedBy: 'Founding Editor-in-Chief Desk Review',
+      completedAt: '2026-11-27',
+    },
+    {
+      stageNumber: '07',
+      stageId: 'copyright_ethics_review',
+      label: 'Copyright and ethics review',
+      status: 'completed',
+      verifiedBy: 'Himalayan Dispatch Visual & Ethics Governance',
+      completedAt: '2026-11-27',
+      notes: options.ethicsAndVisualNote,
+    },
+    {
+      stageNumber: '08',
+      stageId: 'administrator_approval',
+      label: 'Administrator approval',
+      status: 'completed',
+      verifiedBy: 'Founding Administrator & Editor-in-Chief Release Sign-Off',
+      completedAt: releaseDate,
+      notes:
+        options.adminApprovalNote ||
+        'Cleared by Founding Administrator for public release and regional press syndication.',
+    },
+    {
+      stageNumber: '09',
+      stageId: 'published',
+      label: 'Published',
+      status: 'completed',
+      verifiedBy: 'Himalayan Dispatch Masthead Imprint',
+      completedAt: releaseDate,
+      notes: 'Published in Vol. 01 / No. 01 (The Inaugural Issue) and cleared for attribution-compliant republication.',
+    },
+    {
+      stageNumber: '10',
+      stageId: 'post_publication_corrections',
+      label: 'Post-publication corrections',
+      status: 'not_applicable',
+    },
+  ];
+
+  return {
+    currentStage: 'published',
+    currentStageNumber: '09',
+    publicStatusSummary:
+      options.publicStatusSummary || 'Stage 09 · Published Inaugural Cover Inquiry',
+    scientificReviewApplicable: options.scientificReviewApplicable,
+    gates,
+  };
+}
+
 /**
  * Determines whether a story has a genuine, completed independent review record
  * in the persistent HDN store. Public pages MUST NEVER display "Fact-Checked &

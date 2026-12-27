@@ -75,6 +75,7 @@ ${KEW_IDENTITY.extendedName} (\`${CANONICAL_SITE_URL}/\`) is an independent U.S.
 - [Open Environmental Data Catalog](${CANONICAL_SITE_URL}/open-data)
 - [Scientific Research Library](${CANONICAL_SITE_URL}/research-library)
 - [Himalayan Dispatch — Environmental Journalism](${CANONICAL_SITE_URL}/himalayan-dispatch)
+- [Himalayan Dispatch RSS 2.0 Syndication Feed](${CANONICAL_SITE_URL}/himalayan-dispatch/rss.xml)
 - [Scientific Webinars & Symposia](${CANONICAL_SITE_URL}/webinars)
 - [Academic Conferences](${CANONICAL_SITE_URL}/webinars/conferences)
 - [Universal Search & Cited Q&A](${CANONICAL_SITE_URL}/search)

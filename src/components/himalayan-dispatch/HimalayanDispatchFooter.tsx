@@ -315,7 +315,7 @@ export function HimalayanDispatchFooter() {
                 </Link>
               ))}
               <a
-                href={HD_ROUTES.feedXml}
+                href={HD_ROUTES.rssXml}
                 className="hd-folio-meta hover:underline underline-offset-4"
               >
                 RSS Syndication Feed

@@ -55,7 +55,7 @@ export function DailyDispatchClient({
                 <span>Chronological Archive</span>
               </Link>
               <a
-                href={HD_ROUTES.feedXml}
+                href={HD_ROUTES.rssXml}
                 className="hd-font-sans inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase hover:underline"
                 style={{ color: 'var(--hd-copper)' }}
               >

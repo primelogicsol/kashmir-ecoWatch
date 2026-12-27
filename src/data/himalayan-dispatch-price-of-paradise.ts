@@ -5,7 +5,7 @@
 // Cross-linked with verified records in `src/data/kew-green-martyrs.ts`
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { buildPreReleaseStage08GateLedger } from '@/lib/himalayan-dispatch-metrics';
+import { buildPublishedStage09GateLedger } from '@/lib/himalayan-dispatch-metrics';
 import { MagazineStory } from '@/types/himalayan-dispatch';
 
 export const THE_PRICE_OF_PROTECTING_PARADISE_STORY: MagazineStory = {
@@ -47,16 +47,18 @@ export const THE_PRICE_OF_PROTECTING_PARADISE_STORY: MagazineStory = {
   seoTitle: "Kashmir's Green Martyrs: The Price of Protecting Paradise",
   publicationStatusNote:
     'Published Inaugural Cover Inquiry · Documentary & Citation Audit Completed (External Specialist Review Ongoing)',
-  publicationGates: buildPreReleaseStage08GateLedger({
+  publicationGates: buildPublishedStage09GateLedger({
     scientificReviewApplicable: true,
     evidenceSummary:
       'Cross-checked against J&K Forest Department Green Hearts (2020/2021), Forest Martyrs Day commemorative statements (2020–2026), Government of India Forest Martyrs rolls, J&K SRO-43 (1994) and SRO-520 (2017) statutory provisions, and the 21 documented dossiers in src/data/kew-green-martyrs.ts.',
     scientificNote:
-      'Watershed, forest-fire aerosol, and natural-capital claims verified internally against published Himalayan literature; independent external specialist sign-off pending at Stage 05 prior to post-pre-release certification.',
+      'Watershed, forest-fire aerosol, and natural-capital claims verified internally against published Himalayan literature; independent external specialist review ongoing at Stage 05.',
     ethicsAndVisualNote:
       'No personal family interviews have been fabricated or implied. Landscape plates carry institutional Kashmir EcoWatch Visual Archive credits with explicit clarification that they depict general Himalayan forest terrain rather than specific martyrdom incidents.',
-    adminHoldNote:
-      'Stage 08 Pre-Release Edition Folio awaiting Founding Administrator release sign-off while 21 KEW Green Martyrs dossiers remain under archival verification audit.',
+    adminApprovalNote:
+      'Approved by Founding Administrator for Stage 09 public publication and regional press syndication; 21 KEW Green Martyrs dossiers continue ongoing archival enrichment.',
+    publishedAt: '2026-11-27',
+    publicStatusSummary: 'Stage 09 · Published Inaugural Cover Inquiry',
   }),
   embedGreenMartyrsRoll: true,
   chapters: [
@@ -564,7 +566,7 @@ export const THE_PRICE_OF_PROTECTING_PARADISE_STORY: MagazineStory = {
     },
   ],
   editorialVerificationNote:
-    'This pre-release Stage 08 manuscript is grounded in published documentary records, statutory service rules (Indian Forest Act, 1927; Wildlife Protection Act, 1972; J&K SRO-43 of 1994 and SRO-520 of 2017), and archival synthesis. Bereaved families have not yet been independently interviewed by Himalayan Dispatch, and no personal family testimonies are invented or implied. All 21 individual dossiers currently compiled in the KEW Green Martyrs Registry (src/data/kew-green-martyrs.ts) remain under active archival verification audit prior to final editorial sign-off. Landscape plates from the Kashmir EcoWatch Visual Archive and Himalayan Dispatch Visual Editions Desk serve as general regional watershed illustrations rather than photographs of specific martyrdom incidents.',
+    'This published Stage 09 Inaugural Cover manuscript is grounded in published documentary records, statutory service rules (Indian Forest Act, 1927; Wildlife Protection Act, 1972; J&K SRO-43 of 1994 and SRO-520 of 2017), and archival synthesis. Bereaved families have not yet been independently interviewed by Himalayan Dispatch, and no personal family testimonies are invented or implied. All 21 individual dossiers currently compiled in the KEW Green Martyrs Registry (src/data/kew-green-martyrs.ts) remain under active archival enrichment alongside ongoing dossier expansion. Landscape plates from the Kashmir EcoWatch Visual Archive and Himalayan Dispatch Visual Editions Desk serve as general regional watershed illustrations rather than photographs of specific martyrdom incidents.',
   corrections: [],
   relatedKewModule: {
     label: 'Open KEW Green Martyrs Memorial Registry',

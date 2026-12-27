@@ -53,7 +53,7 @@ export const DISPATCH_IDENTITY = {
   domain: DISPATCH_HOSTNAME,
   canonicalUrl: CANONICAL_DISPATCH_URL,
   canonicalHomepageUrl: `${CANONICAL_DISPATCH_URL}/`,
-  rssFeedUrl: `${CANONICAL_DISPATCH_URL}/feed.xml`,
+  rssFeedUrl: `${CANONICAL_DISPATCH_URL}/rss.xml`,
   sitemapUrl: `${CANONICAL_DISPATCH_URL}/sitemap.xml`,
   publisherName: 'Himalayan Dispatch',
   parentInstitutionName: 'Kashmir EcoWatch Western Himalayan',
@@ -108,6 +108,7 @@ export const ALLOWED_DISPATCH_ROOT_SEGMENTS = new Set<string>([
   'reporting-beats',
   'rights-permissions',
   'robots.txt',
+  'rss.xml',
   'scientific-review',
   'search',
   'sitemap.xml',
@@ -533,6 +534,9 @@ export const HD_ROUTES = {
     hdRoute(`/contact/thread/${encodeURIComponent(reference)}`),
   get adminCorrespondence() {
     return hdRoute('/admin/correspondence');
+  },
+  get rssXml() {
+    return hdRoute('/rss.xml');
   },
   get feedXml() {
     return hdRoute('/feed.xml');

@@ -82,10 +82,20 @@ export default async function IssueArticlePage({
     (s) => s.editionSlug === story.editionSlug
   );
   const idx = issueStories.findIndex((s) => s.slug === story.slug);
-  const nextStory =
+  const nextStoryRaw =
     idx >= 0 && issueStories.length > 1
       ? issueStories[(idx + 1) % issueStories.length]
       : null;
+  const nextStory = nextStoryRaw
+    ? {
+        slug: nextStoryRaw.slug,
+        editionSlug: nextStoryRaw.editionSlug,
+        title: nextStoryRaw.title,
+        departmentRubric: nextStoryRaw.departmentRubric,
+        bylineDisplay: nextStoryRaw.bylineDisplay,
+        readingTimeMinutes: nextStoryRaw.readingTimeMinutes,
+      }
+    : null;
 
   const activeOrigin = IS_DISPATCH_SUBDOMAIN_LIVE
     ? CANONICAL_DISPATCH_URL

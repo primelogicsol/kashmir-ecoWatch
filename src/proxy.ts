@@ -5,6 +5,7 @@ import {
   CANONICAL_DISPATCH_URL,
   CANONICAL_KEW_PLATFORM_URL,
   HD_LEGACY_PREFIX,
+  IS_DISPATCH_SUBDOMAIN_LIVE,
   isDispatchHostname,
   resolveLegacyDeptQueryToSlug,
   stripDispatchPrefix,
@@ -217,7 +218,11 @@ function resolveLegacyDispatchSubpath(
     }
   }
 
-  if (subpath === '/rss' || subpath === '/rss.xml' || subpath === '/feed') {
+  if (subpath === '/rss') {
+    return '/rss.xml';
+  }
+
+  if (subpath === '/feed') {
     return '/feed.xml';
   }
 
@@ -291,6 +296,39 @@ export function proxy(request: NextRequest) {
   // 1. DEDICATED PRODUCTION SUBDOMAIN (`dispatch.kashmir-ecowatch.com`)
   // ═══════════════════════════════════════════════════════════════════════════
   if (isDispatchHostname(rawHost)) {
+    // When standalone subdomain mode is disabled (`NEXT_PUBLIC_DISPATCH_SUBDOMAIN_LIVE !== 'true'`),
+    // permanently 308-redirect `dispatch.kashmir-ecowatch.com` (and any subpaths) directly to
+    // `https://kashmir-ecowatch.com/himalayan-dispatch...` so visitors and press editors
+    // always land on the canonical live periodical without duplicate hosts.
+    if (
+      !IS_DISPATCH_SUBDOMAIN_LIVE &&
+      (hostOnly === 'dispatch.kashmir-ecowatch.com' ||
+        hostOnly === 'www.dispatch.kashmir-ecowatch.com')
+    ) {
+      const stripped = stripDispatchPrefix(pathname);
+      const strippedNorm =
+        stripped.length > 1 && stripped.endsWith('/') ? stripped.slice(0, -1) : stripped;
+      const strippedFirstSeg = strippedNorm.split('/').filter(Boolean)[0] || '';
+      if (
+        strippedNorm !== '/' &&
+        !ALLOWED_DISPATCH_ROOT_SEGMENTS.has(strippedFirstSeg) &&
+        KNOWN_KEW_PLATFORM_ROOT_SEGMENTS.has(strippedFirstSeg)
+      ) {
+        const canonicalKewTarget = KEW_CANONICAL_ALIAS_REDIRECTS[strippedNorm] || strippedNorm;
+        return NextResponse.redirect(
+          new URL(`${canonicalKewTarget}${search}`, `${CANONICAL_KEW_PLATFORM_URL}/`),
+          308
+        );
+      }
+      const upgraded = resolveLegacyDispatchSubpath(strippedNorm, searchParams);
+      const internalTarget = toInternalDispatchPath(upgraded || strippedNorm);
+      const querySuffix = upgraded ? '' : search;
+      return NextResponse.redirect(
+        new URL(`${internalTarget}${querySuffix}`, `${CANONICAL_KEW_PLATFORM_URL}/`),
+        308
+      );
+    }
+
     if (hostOnly.startsWith('www.')) {
       const stripped = stripDispatchPrefix(pathname);
       const upgraded = resolveLegacyDispatchSubpath(stripped, searchParams);

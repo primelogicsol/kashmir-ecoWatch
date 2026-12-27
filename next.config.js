@@ -111,12 +111,6 @@ const nextConfig = {
       },
       {
         source: '/:path*',
-        has: [{ type: 'host', value: 'www.dispatch.kashmir-ecowatch.com' }],
-        destination: 'https://dispatch.kashmir-ecowatch.com/:path*',
-        permanent: true,
-      },
-      {
-        source: '/:path*',
         has: [{ type: 'host', value: 'kew-nu.vercel.app' }],
         destination: 'https://kashmir-ecowatch.com/:path*',
         permanent: true,
