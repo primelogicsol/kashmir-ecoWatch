@@ -134,6 +134,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${notoNastaliqUrdu.variable}`} suppressHydrationWarning>
       <head>
+        <link
+          rel="search"
+          type="application/opensearchdescription+xml"
+          title="Kashmir EcoWatch"
+          href="/opensearch.xml"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var raw=localStorage.getItem('kew_user_settings');var s=raw?JSON.parse(raw):{};var m=s.themeMode||'dark';var d=document.documentElement;var useLight=m==='light'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(useLight){d.classList.remove('dark');d.classList.add('light');}else{d.classList.remove('light');d.classList.add('dark');}if(s.highContrast){d.classList.add('high-contrast');}}catch(e){}})();`,

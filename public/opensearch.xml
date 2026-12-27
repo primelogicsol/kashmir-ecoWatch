@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Kashmir EcoWatch</ShortName>
+  <Description>Search Kashmir EcoWatch Western Himalayan environmental data, water systems, districts, species, investigations, and hazard intelligence.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <OutputEncoding>UTF-8</OutputEncoding>
+  <Image width="64" height="64" type="image/png">https://kashmir-ecowatch.com/kew_LOGO.png</Image>
+  <Url type="text/html" method="get" template="https://kashmir-ecowatch.com/search?q={searchTerms}" />
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://kashmir-ecowatch.com/opensearch.xml" />
+  <Language>en-US</Language>
+</OpenSearchDescription>

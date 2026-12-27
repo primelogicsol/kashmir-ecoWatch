@@ -97,7 +97,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: PRIVATE_AND_RESTRICTED_PATHS,
       },
     ],
-    sitemap: `${CANONICAL_SITE_URL}/sitemap.xml`,
+    sitemap: [
+      `${CANONICAL_SITE_URL}/sitemap.xml`,
+      `${CANONICAL_SITE_URL}/sitemap-news.xml`,
+    ],
     host: CANONICAL_SITE_URL,
   };
 }

@@ -31,7 +31,15 @@ import { buildPageMetadata, getStaticRouteMetadata } from './route-metadata';
 import { getCanonicalSpeciesSlug, shouldNoIndexDynamicEntity } from './sitemap-validator';
 import { getProtectedAreas } from '@/data/protected-network';
 import {
+  CANONICAL_DISTRICTS,
+  SUB_DISTRICT_TO_CANONICAL_DISTRICT,
+  type CanonicalDistrictRecord,
+  type CanonicalSubregionName,
+} from '@/data/geographic-registry';
+import {
+  buildBreadcrumbJsonLd,
   buildScholarlyArticleJsonLd,
+  buildTaxonJsonLd,
   buildWaterEntityJsonLd,
   toAbsoluteCanonicalUrl,
 } from './structured-data';
@@ -101,6 +109,52 @@ function collectMultilingualKeywords(doc?: SearchDocument): string[] {
   return out.slice(0, 18);
 }
 
+const SUBREGION_TO_ISO_GEO_REGION: Record<CanonicalSubregionName, 'IN-JK' | 'IN-LA' | 'PK-JK' | 'PK-GB'> = {
+  'Kashmir Valley': 'IN-JK',
+  'Jammu Region': 'IN-JK',
+  Ladakh: 'IN-LA',
+  'Azad Jammu & Kashmir': 'PK-JK',
+  'Gilgit-Baltistan': 'PK-GB',
+};
+
+function findCanonicalDistrict(slugOrName?: string): CanonicalDistrictRecord | undefined {
+  if (!slugOrName) return undefined;
+  const raw = slugOrName.trim().toLowerCase();
+  const mappedName = SUB_DISTRICT_TO_CANONICAL_DISTRICT[raw];
+  const target = (mappedName || raw).toLowerCase();
+  return CANONICAL_DISTRICTS.find(
+    (d) => d.slug === target || d.name.toLowerCase() === target
+  );
+}
+
+function resolveEntityGeoMeta(
+  districtOrSlug?: string,
+  entityName?: string,
+  coords?: { lat?: number; lng?: number }
+): {
+  regionCode: 'IN-JK' | 'IN-LA' | 'PK-JK' | 'PK-GB';
+  placename: string;
+  latitude?: number;
+  longitude?: number;
+} {
+  const dist = findCanonicalDistrict(districtOrSlug);
+  const regionCode = dist ? SUBREGION_TO_ISO_GEO_REGION[dist.subregion] : 'IN-JK';
+  const placename =
+    entityName && dist && entityName.toLowerCase() !== dist.name.toLowerCase()
+      ? `${entityName}, ${dist.name}, ${dist.subregion}`
+      : dist
+      ? `${dist.name}, ${dist.subregion}`
+      : entityName || 'Western Himalaya';
+
+  return {
+    regionCode,
+    placename,
+    ...(typeof coords?.lat === 'number' && typeof coords?.lng === 'number'
+      ? { latitude: coords.lat, longitude: coords.lng }
+      : {}),
+  };
+}
+
 /**
  * Resolves Metadata + optional JSON-LD payload for any dynamic route path.
  */
@@ -120,10 +174,18 @@ export function resolveDynamicPageSeo(exactPath: string): {
       const canonicalPath = `/water-systems/${segment}/${entity.slug}`;
       const doc = getSearchDocByCanonicalPath(canonicalPath);
       const isSheshnag = entity.slug === 'sheshnag-lake';
+      const isWaterQualityStation = segment === 'water-quality';
       const title = isSheshnag
         ? 'Sheshnag Lake: Glacial Origin, Alpine Ecology & Environmental Sensitivity'
-        : `${entity.name} (${entity.district}) — ${entity.category || 'Hydrology, Ecology & Water Quality'}`;
-      const description = `${entity.description} Elevation: ${entity.elevation}m, Watershed: ${entity.watershed}, District: ${entity.district}. Published by ${KEW_IDENTITY.extendedName}.`;
+        : isWaterQualityStation
+        ? `${entity.name} (${entity.district}) — Water Quality (DO, BOD, pH, WQI) & Limnological Baseline`
+        : `${entity.name} (${entity.district}) — ${entity.category || 'Hydrology, Water Quality (DO/BOD) & Ecology'}`;
+      const description = `${entity.description} Elevation: ${entity.elevation}m, Watershed: ${entity.watershed}, District: ${entity.district}. Includes archival physicochemical parameters (pH, DO, BOD, turbidity) and ecological stressors published by ${KEW_IDENTITY.extendedName}.`;
+      const waterGeo = resolveEntityGeoMeta(entity.district, entity.name, entity.coordinates);
+      const waterJsonLd = buildWaterEntityJsonLd({
+        ...entity,
+        routePrefix: `/water-systems/${segment}`,
+      });
 
       return {
         metadata: buildPageMetadata({
@@ -131,10 +193,13 @@ export function resolveDynamicPageSeo(exactPath: string): {
           description: description.slice(0, 300),
           canonicalPath,
           ogType: 'article',
-          modifiedTime: entity.updatedAt,
+          modifiedTime: entity.updatedAt || '2026-12-27',
+          geoMeta: waterGeo,
           noIndex: shouldNoIndexDynamicEntity(canonicalPath),
           keywords: [
             entity.name,
+            `${entity.name} water quality`,
+            `${entity.name} DO BOD`,
             `${entity.name} ecology`,
             `${entity.name} pollution`,
             entity.district,
@@ -151,10 +216,21 @@ export function resolveDynamicPageSeo(exactPath: string): {
             keywords: [entity.name, entity.district, entity.watershed, entity.category],
           },
         }),
-        jsonLd: buildWaterEntityJsonLd({
-          ...entity,
-          routePrefix: `/water-systems/${segment}`,
-        }),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            ...(Array.isArray((waterJsonLd as any)['@graph']) ? (waterJsonLd as any)['@graph'] : [waterJsonLd]),
+            buildBreadcrumbJsonLd(
+              [
+                { label: 'Home', href: '/' },
+                { label: 'Water Systems', href: '/water-systems' },
+                { label: segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()), href: `/water-systems/${segment}` },
+                { label: entity.name },
+              ],
+              canonicalPath
+            ),
+          ],
+        },
       };
     }
   }
@@ -368,7 +444,83 @@ export function resolveDynamicPageSeo(exactPath: string): {
     }
   }
 
-  // 6. Universal Search Corpus Lookup (Species, Protected Areas, Districts, NGOs, EIA, Alerts, Risk Updates, EcoVoices, etc.)
+  // 5b. Canonical District Profiles (/districts/[slug]) — Regional AQI, Water Systems & Climate Risk SEO
+  if (parts[0] === 'districts' && parts.length === 2) {
+    const dist = findCanonicalDistrict(parts[1]);
+    const distDoc = getSearchDocByCanonicalPath(cleanPath);
+    if (dist) {
+      const canonicalPath = `/districts/${dist.slug}`;
+      const coords =
+        distDoc?.coordinates && distDoc.coordinates.precision !== 'approximate'
+          ? { lat: distDoc.coordinates.lat, lng: distDoc.coordinates.lng }
+          : undefined;
+      const distGeo = resolveEntityGeoMeta(dist.slug, dist.name, coords);
+      const karewaNote =
+        dist.slug === 'pulwama'
+          ? ' Includes Pampore Karewas saffron plateaus, wetland complexes, and Jhelum floodplain baselines.'
+          : dist.slug === 'budgam'
+          ? ' Includes Pleistocene Karewa plateau excavation impacts, Doodhganga-Sukhnag watersheds, and Hokersar inflows.'
+          : '';
+      const distDesc = `${dist.name} District (${dist.subregion}, ${dist.elevationMinM}–${dist.elevationMaxM} m ASL): air quality (AQI & PM2.5), lakes, wetlands, river sub-basins, forest cover, biodiversity, and multi-hazard climate risk profile.${karewaNote}`;
+
+      return {
+        metadata: buildPageMetadata({
+          title: `${dist.name} District Air Quality (AQI), Water Systems & Climate Risk`,
+          description: distDesc.slice(0, 300),
+          canonicalPath,
+          ogType: 'article',
+          modifiedTime: distDoc?.lastUpdated || '2026-12-27',
+          geoMeta: distGeo,
+          keywords: [
+            `${dist.name} air quality`,
+            `${dist.name} AQI`,
+            `${dist.name} water systems`,
+            `${dist.name} climate risk`,
+            `${dist.name} district environment`,
+            dist.subregion,
+            ...(dist.slug === 'pulwama' ? ['Pampore Karewas', 'Pulwama Karewa excavation'] : []),
+            ...(dist.slug === 'budgam' ? ['Budgam Karewa excavation', 'Doodhganga pollution'] : []),
+            ...collectMultilingualKeywords(distDoc),
+          ],
+        }),
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': ['Place', 'AdministrativeArea'],
+              '@id': `${toAbsoluteCanonicalUrl(canonicalPath)}#district`,
+              name: `${dist.name} District`,
+              description: distDesc,
+              url: toAbsoluteCanonicalUrl(canonicalPath),
+              containedInPlace: {
+                '@type': 'AdministrativeArea',
+                name: `${dist.subregion}, Western Himalaya`,
+              },
+              ...(coords
+                ? {
+                    geo: {
+                      '@type': 'GeoCoordinates',
+                      latitude: coords.lat,
+                      longitude: coords.lng,
+                    },
+                  }
+                : {}),
+            },
+            buildBreadcrumbJsonLd(
+              [
+                { label: 'Home', href: '/' },
+                { label: 'Districts', href: '/districts' },
+                { label: `${dist.name} District` },
+              ],
+              canonicalPath
+            ),
+          ],
+        },
+      };
+    }
+  }
+
+  // 6. Universal Search Corpus Lookup (Species, Protected Areas, NGOs, EIA, Alerts, Risk Updates, EcoVoices, etc.)
   const doc = getSearchDocByCanonicalPath(cleanPath);
   if (doc) {
     const suffix = doc.subtitle
@@ -377,34 +529,66 @@ export function resolveDynamicPageSeo(exactPath: string): {
       ? `${doc.title} (${doc.district}) — ${doc.parentModule}`
       : `${doc.title} — ${doc.parentModule}`;
 
+    const breadcrumbs = buildBreadcrumbJsonLd(
+      parts.map((seg, i) => ({
+        label: i === parts.length - 1 ? doc.title : seg.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+        ...(i < parts.length - 1 ? { href: `/${parts.slice(0, i + 1).join('/')}` } : {}),
+      })),
+      cleanPath
+    );
+
     let jsonLd: Record<string, unknown> | undefined;
     if (doc.documentType === 'species') {
+      // Never attach exact coordinates to species (enforces >=10 km anti-poaching masking)
+      const taxonNode = buildTaxonJsonLd({
+        name: doc.title,
+        scientificName: doc.subtitle,
+        description: doc.description,
+        canonicalPath: cleanPath,
+        vernacularNames: collectMultilingualKeywords(doc).slice(0, 12),
+      });
       jsonLd = {
         '@context': 'https://schema.org',
-        '@type': 'Taxon',
-        name: doc.title,
-        description: doc.description,
-        url: toAbsoluteCanonicalUrl(cleanPath),
-        alternateName: collectMultilingualKeywords(doc).slice(0, 8),
+        '@graph': [taxonNode, breadcrumbs],
       };
     } else if (doc.documentType === 'protected_area' || doc.documentType === 'district') {
       jsonLd = {
         '@context': 'https://schema.org',
-        '@type': 'Place',
-        name: doc.title,
-        description: doc.description,
-        url: toAbsoluteCanonicalUrl(cleanPath),
-        ...(doc.coordinates && doc.coordinates.precision !== 'approximate'
-          ? {
-              geo: {
-                '@type': 'GeoCoordinates',
-                latitude: doc.coordinates.lat,
-                longitude: doc.coordinates.lng,
-              },
-            }
-          : {}),
+        '@graph': [
+          {
+            '@type': 'Place',
+            name: doc.title,
+            description: doc.description,
+            url: toAbsoluteCanonicalUrl(cleanPath),
+            ...(doc.coordinates && doc.coordinates.precision !== 'approximate'
+              ? {
+                  geo: {
+                    '@type': 'GeoCoordinates',
+                    latitude: doc.coordinates.lat,
+                    longitude: doc.coordinates.lng,
+                  },
+                }
+              : {}),
+          },
+          breadcrumbs,
+        ],
       };
+    } else {
+      jsonLd = breadcrumbs;
     }
+
+    const entityGeo =
+      doc.documentType === 'protected_area' || doc.documentType === 'district'
+        ? resolveEntityGeoMeta(
+            doc.district,
+            doc.title,
+            doc.coordinates && doc.coordinates.precision !== 'approximate'
+              ? { lat: doc.coordinates.lat, lng: doc.coordinates.lng }
+              : undefined
+          )
+        : doc.district
+        ? resolveEntityGeoMeta(doc.district, doc.title)
+        : undefined;
 
     const rawDesc = (doc.description || '').trim();
     const enrichedDesc =
@@ -431,7 +615,8 @@ export function resolveDynamicPageSeo(exactPath: string): {
         title: suffix,
         description: enrichedDesc.slice(0, 300),
         canonicalPath: effectiveCanonical,
-        modifiedTime: doc.lastUpdated,
+        modifiedTime: doc.lastUpdated || '2026-12-27',
+        geoMeta: entityGeo,
         noIndex: duplicateAliasNoIndex || shouldNoIndexDynamicEntity(cleanPath),
         keywords: collectMultilingualKeywords(doc),
       }),

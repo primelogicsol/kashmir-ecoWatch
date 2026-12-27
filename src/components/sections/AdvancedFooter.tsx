@@ -23,6 +23,7 @@ const footerLinks = {
     { label: 'Webinars & Conferences', href: '/webinars' },
     { label: 'Support KEW',   href: '/about/support-sponsorship' },
     { label: 'CSR & Grants',  href: '/about/csr-collaborations' },
+    { label: 'Press & Media Kit', href: '/press' },
     { label: 'Contact',       href: '/about/contact' },
     { label: 'KEW Q&A',       href: '/about/qna' },
     { label: 'Kashmir Craft Lifecycle', href: 'https://www.craftlore.org/clee' },

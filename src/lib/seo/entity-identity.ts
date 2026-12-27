@@ -11,6 +11,8 @@ export const CANONICAL_SITE_URL = (
 export const CANONICAL_HOMEPAGE_URL = `${CANONICAL_SITE_URL}/`;
 export const ORGANIZATION_ENTITY_ID = `${CANONICAL_SITE_URL}/#organization`;
 export const WEBSITE_ENTITY_ID = `${CANONICAL_SITE_URL}/#website`;
+export const FOUNDER_PERSON_ENTITY_ID = `${CANONICAL_SITE_URL}/about/founder#person`;
+export const DKF_ORGANIZATION_ENTITY_ID = 'https://dkf.sufisciencecenter.info/#organization';
 
 /**
  * Single Authoritative Organizational Logo Asset Path for Kashmir EcoWatch.
@@ -151,6 +153,9 @@ export const KEW_IDENTITY = {
     'Kashmir Eco Watch',
     'Kashmir Ecowatch',
     'KEW',
+    'Environment and Service Research Organization (ESRO)',
+    'Environment and Service Research Organization',
+    'ESRO',
   ],
   websiteAlternateNames: [
     'KEW Western Himalayan',
@@ -158,8 +163,16 @@ export const KEW_IDENTITY = {
     'KEW',
     'kashmir-ecowatch.com',
   ],
+  founder: {
+    entityId: FOUNDER_PERSON_ENTITY_ID,
+    name: 'Fayaz Ahmad Khan',
+    alternateName: ['Dr. Zarf-e-Noori'],
+    url: `${CANONICAL_SITE_URL}/about/founder`,
+    jobTitle: 'Founder & Environmental Emergency Scientist',
+  },
   institutionalBacking: [
     {
+      entityId: DKF_ORGANIZATION_ENTITY_ID,
       name: 'Dr. Kumar Foundation USA',
       url: 'https://dkf.sufisciencecenter.info/',
       relationship: 'Parent Philanthropic & Institutional Sponsor',
@@ -169,6 +182,11 @@ export const KEW_IDENTITY = {
       relationship: 'Supporting Institutional Trust',
     },
   ],
+  csrTechnologyPartner: {
+    name: 'Prime Logic Solutions USA',
+    url: 'https://primelogicsol.com',
+    relationship: 'Corporate Social Responsibility (CSR) Software & Cloud Partner',
+  },
   officialSocialProfiles: [
     'https://www.facebook.com/Kashmirecowatch/',
     'https://x.com/KashmirEcoWatch',

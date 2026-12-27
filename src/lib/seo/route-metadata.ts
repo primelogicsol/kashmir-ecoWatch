@@ -286,6 +286,12 @@ export interface PageMetadataOptions {
   publishedTime?: string;
   modifiedTime?: string;
   authors?: string[];
+  geoMeta?: {
+    regionCode: 'IN-JK' | 'IN-LA' | 'PK-JK' | 'PK-GB';
+    placename: string;
+    latitude?: number;
+    longitude?: number;
+  };
   scholarCitation?: {
     title: string;
     authors: string[];
@@ -541,6 +547,24 @@ export function buildPageMetadata(opts: PageMetadataOptions): Metadata {
     }
     if (sc.keywords && sc.keywords.length > 0) {
       otherMeta['citation_keywords'] = sc.keywords.join('; ');
+    }
+  }
+  if (opts.modifiedTime) {
+    otherMeta['article:modified_time'] = opts.modifiedTime;
+  }
+  if (opts.geoMeta) {
+    otherMeta['geo.region'] = opts.geoMeta.regionCode;
+    otherMeta['geo.placename'] = opts.geoMeta.placename;
+    if (
+      typeof opts.geoMeta.latitude === 'number' &&
+      Number.isFinite(opts.geoMeta.latitude) &&
+      typeof opts.geoMeta.longitude === 'number' &&
+      Number.isFinite(opts.geoMeta.longitude)
+    ) {
+      const latStr = opts.geoMeta.latitude.toFixed(4);
+      const lngStr = opts.geoMeta.longitude.toFixed(4);
+      otherMeta['geo.position'] = `${latStr};${lngStr}`;
+      otherMeta['ICBM'] = `${latStr}, ${lngStr}`;
     }
   }
 
@@ -896,19 +920,44 @@ const CURATED_STATIC_ROUTES: Record<
   '/hazard-intelligence': {
     title: 'Natural Hazard & Early Warning Intelligence — Floods, Earthquakes, Landslides & GLOFs',
     description:
-      'Multi-hazard environmental intelligence integrating USGS/EMSC seismic feeds, Open-Meteo hydro-meteorology, avalanche corridors, NH-44 landslide susceptibility, forest fires, and GLOF monitoring.',
+      'Multi-hazard environmental intelligence integrating USGS/EMSC seismic feeds, Open-Meteo hydro-meteorology, Tawi/Chenab/Jhelum flood screening, NH-44 landslides, Western Disturbances, and GLOF susceptibility.',
     imagePath: '/images/hazard-intelligence/hazard-command-center.jpg',
   },
-  '/sectoral-eia': {
-    title: 'Sectoral Environmental Impact Assessment (SEIAE) — Tourism, Agriculture, Horticulture & Crafts',
+  '/hazard-intelligence/glofs': {
+    title: 'Glacial Lake Outburst Flood (GLOF) Susceptibility & Cryosphere Watch — Ladakh, Kashmir & Karakoram',
     description:
-      'Quantitative environmental impact assessments for Kashmir tourism carrying capacity, paddy land conversion, orchard agrochemicals, and traditional handicraft lifecycles.',
+      'High-altitude moraine-dammed glacial lake monitoring, Kolahoi and Zanskar glacier retreat baselines, freeze-thaw thermal stress, and downstream GLOF hazard screening across the Western Himalaya.',
+    imagePath: '/images/hazard-intelligence/hazard-glofs-glacial-lakes.jpg',
+  },
+  '/hazard-intelligence/atmospheric-systems/western-disturbances': {
+    title: 'Western Disturbances Telemetry, 300 hPa Vorticity Tracker & Zoji La Multi-Model Cryosphere Hindcast',
+    description:
+      'Live 30°E–75°E upper-tropospheric vorticity tracking, 168h ECMWF IFS / NOAA GFS / DWD ICON ensemble forecasts, and archived NWP hindcast verification across 31 Western Himalayan corridors.',
+    imagePath: '/images/hazard-intelligence/hazard-avalanches-snow.jpg',
+  },
+  '/sectoral-eia': {
+    title: 'Sectoral Environmental Impact Assessment (SEIAE) — Tourism, Agriculture, Horticulture & Riverbed Mining',
+    description:
+      'Quantitative environmental impact assessments for Kashmir tourism carrying capacity, paddy conversion, orchard agrochemicals, riverbed sand mining, and traditional handicraft lifecycles.',
   },
   '/earth-human-impact': {
-    title: 'Earth & Human Impact Observatory — Satellite Change Detection & Land-Use Science',
+    title: 'Earth & Human Impact Observatory — Karewa Excavation, Glacier Retreat & Wetland Shrinkage',
     description:
-      'Multi-decadal remote sensing observatory tracking wetland shrinkage, glacier recession, Karewa excavation, urban sprawl, and ecological restoration across the Western Himalaya.',
+      'Multi-decadal remote sensing tracking Pleistocene Karewa excavation across Pulwama District (including Pampore Karewas) and Budgam District, Kolahoi glacier recession, riverbed sand mining, and wetland loss.',
     imagePath: '/images/earth-human-impact/ehii-command-center-satellite.jpg',
+  },
+  '/press': {
+    title: 'Press & Media Kit — Verified Regional Environmental Fact Sheets, Provenance & Citation Guide',
+    description:
+      'Official press and academic citation hub for Kashmir EcoWatch Western Himalayan: verified regional baselines across 5 subregions and 46 districts, canonical research links, data provenance, and CC BY-NC 4.0 attribution rules.',
+    imagePath: '/images/publications/geospatial-gis-earth-observation-lab.jpg',
+    keywords: [
+      'Kashmir EcoWatch press kit',
+      'Kashmir environmental statistics',
+      'Western Himalayan media fact sheet',
+      'Dal Lake water quality data',
+      'Kashmir wetland and glacier citations',
+    ],
   },
   '/field-reports': {
     title: 'Field Intelligence Reports & Ecological Survey Bulletins',

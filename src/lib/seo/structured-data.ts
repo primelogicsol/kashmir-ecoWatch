@@ -8,6 +8,8 @@
 import {
   CANONICAL_HOMEPAGE_URL,
   CANONICAL_SITE_URL,
+  DKF_ORGANIZATION_ENTITY_ID,
+  FOUNDER_PERSON_ENTITY_ID,
   KEW_IDENTITY,
   ORGANIZATION_ENTITY_ID,
   WEBSITE_ENTITY_ID,
@@ -39,7 +41,7 @@ export function buildRootEntityGraph() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Organization',
+        '@type': ['Organization', 'ResearchOrganization'],
         '@id': ORGANIZATION_ENTITY_ID,
         name: KEW_IDENTITY.officialName,
         legalName: KEW_IDENTITY.extendedName,
@@ -55,6 +57,14 @@ export function buildRootEntityGraph() {
         image: KEW_IDENTITY.logoUrl,
         description: KEW_IDENTITY.organizationDescription,
         foundingDate: KEW_IDENTITY.foundingYear,
+        founder: {
+          '@type': 'Person',
+          '@id': FOUNDER_PERSON_ENTITY_ID,
+          name: KEW_IDENTITY.founder.name,
+          alternateName: [...KEW_IDENTITY.founder.alternateName],
+          url: KEW_IDENTITY.founder.url,
+          jobTitle: KEW_IDENTITY.founder.jobTitle,
+        },
         slogan: `${KEW_IDENTITY.shortInstitutionalName} — Continuing the research lineage of ${KEW_IDENTITY.historicalPredecessor} (Est. 2004)`,
         email: KEW_IDENTITY.contactEmail,
         address: {
@@ -86,11 +96,25 @@ export function buildRootEntityGraph() {
             name: region,
           })),
         ],
-        funder: KEW_IDENTITY.institutionalBacking.map((org) => ({
-          '@type': 'Organization',
-          name: org.name,
-          ...('url' in org && org.url ? { url: org.url } : {}),
-        })),
+        funder: [
+          {
+            '@type': ['Organization', 'NGO'],
+            '@id': DKF_ORGANIZATION_ENTITY_ID,
+            name: 'Dr. Kumar Foundation USA',
+            url: 'https://dkf.sufisciencecenter.info/',
+          },
+          {
+            '@type': 'Organization',
+            name: 'Kumar Trust USA',
+          },
+        ],
+        sponsor: [
+          {
+            '@type': 'Organization',
+            name: KEW_IDENTITY.csrTechnologyPartner.name,
+            url: KEW_IDENTITY.csrTechnologyPartner.url,
+          },
+        ],
         knowsAbout: [...KEW_IDENTITY.knowsAbout],
         sameAs: [...KEW_IDENTITY.officialSocialProfiles],
         publishingPrinciples: `${CANONICAL_SITE_URL}/about/methodology`,
@@ -486,6 +510,238 @@ export function buildWaterEntityJsonLd(entity: {
           'Kashmir EcoWatch',
         ],
       }),
+    ],
+  };
+}
+
+/**
+ * ProfilePage + Person JSON-LD for /about/founder matching #organization.founder @id.
+ */
+export function buildFounderProfilePageJsonLd() {
+  const founderPageUrl = `${CANONICAL_SITE_URL}/about/founder`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': `${founderPageUrl}#profilepage`,
+        url: founderPageUrl,
+        name: `${KEW_IDENTITY.founder.name} — Institutional Leadership & Founder Profile`,
+        isPartOf: { '@id': WEBSITE_ENTITY_ID },
+        about: { '@id': FOUNDER_PERSON_ENTITY_ID },
+        mainEntity: { '@id': FOUNDER_PERSON_ENTITY_ID },
+      },
+      {
+        '@type': 'Person',
+        '@id': FOUNDER_PERSON_ENTITY_ID,
+        name: KEW_IDENTITY.founder.name,
+        alternateName: [...KEW_IDENTITY.founder.alternateName],
+        jobTitle: KEW_IDENTITY.founder.jobTitle,
+        url: founderPageUrl,
+        image: `${CANONICAL_SITE_URL}/images/founder-profile.jpg`,
+        worksFor: { '@id': ORGANIZATION_ENTITY_ID },
+        affiliation: { '@id': ORGANIZATION_ENTITY_ID },
+        homeLocation: {
+          '@type': 'Place',
+          name: 'Loudoun County, Virginia, USA',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: KEW_IDENTITY.headquartersLocality,
+            addressRegion: KEW_IDENTITY.headquartersRegion,
+            addressCountry: KEW_IDENTITY.headquartersCountry,
+          },
+        },
+        knowsAbout: [
+          'Environmental Geospatial Information Systems',
+          'Water Sector Resilience and Infrastructure Protection',
+          'Disaster Risk Reduction and Emergency Management',
+          'Western Himalayan Hydrology and Ecology',
+          'Satellite Remote Sensing',
+        ],
+      },
+      buildBreadcrumbJsonLd(
+        [
+          { label: 'Home', href: '/' },
+          { label: 'About', href: '/about' },
+          { label: 'Founder & Leadership' },
+        ],
+        '/about/founder'
+      ),
+    ],
+  };
+}
+
+/**
+ * NewsArticle JSON-LD builder for Himalayan Dispatch stories & daily dispatches.
+ */
+export function buildDispatchNewsArticleJsonLd(input: {
+  headline: string;
+  description: string;
+  canonicalPath: string;
+  datePublished?: string;
+  dateModified?: string;
+  authors?: string[];
+  imageUrl?: string;
+  section?: string;
+  keywords?: string[];
+}) {
+  const canonicalUrl = toAbsoluteCanonicalUrl(input.canonicalPath);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    '@id': `${canonicalUrl}#newsarticle`,
+    headline: input.headline,
+    description: input.description,
+    url: canonicalUrl,
+    mainEntityOfPage: canonicalUrl,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    ...(input.section ? { articleSection: input.section } : {}),
+    ...(input.imageUrl ? { image: [toAbsoluteCanonicalUrl(input.imageUrl)] } : {}),
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+    author:
+      input.authors && input.authors.length > 0
+        ? input.authors.map((name) => ({ '@type': 'Person', name }))
+        : [{ '@type': 'Organization', '@id': ORGANIZATION_ENTITY_ID, name: KEW_IDENTITY.extendedName }],
+    publisher: {
+      '@id': ORGANIZATION_ENTITY_ID,
+    },
+    ...(input.keywords && input.keywords.length > 0 ? { keywords: input.keywords.join(', ') } : {}),
+  };
+}
+
+/**
+ * Taxon JSON-LD builder with Kashmiri, Urdu, Dogri, and Ladakhi vernacular names.
+ */
+export function buildTaxonJsonLd(input: {
+  name: string;
+  scientificName?: string;
+  description: string;
+  canonicalPath: string;
+  vernacularNames?: string[];
+  parentTaxon?: string;
+}) {
+  const canonicalUrl = toAbsoluteCanonicalUrl(input.canonicalPath);
+  const alternates = Array.from(
+    new Set([input.scientificName, ...(input.vernacularNames || [])].filter(Boolean))
+  ) as string[];
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Taxon',
+    '@id': `${canonicalUrl}#taxon`,
+    name: input.scientificName || input.name,
+    description: input.description,
+    url: canonicalUrl,
+    ...(alternates.length > 0 ? { alternateName: alternates } : {}),
+    ...(input.parentTaxon ? { parentTaxon: input.parentTaxon } : {}),
+    isPartOf: { '@id': ORGANIZATION_ENTITY_ID },
+  };
+}
+
+/**
+ * Legislation / Judicial Docket ItemList JSON-LD strictly restricted to TIER_1_AUTHENTICATED PILs.
+ */
+export function buildVerifiedPilLegislationJsonLd(
+  cases: Array<{
+    id: string;
+    caseNumber: string;
+    caseTitle: string;
+    filingYear: number;
+    jurisdiction: string;
+    sector: string;
+    lastVerifiedDate?: string;
+    verificationTier?: string;
+    sourceDocketStatus?: string;
+  }>
+) {
+  const tier1Cases = cases.filter((c) => c.verificationTier === 'TIER_1_AUTHENTICATED');
+  const portalUrl = `${CANONICAL_SITE_URL}/resources/environmental-pil`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ItemList',
+        '@id': `${portalUrl}#verified-judicial-dockets`,
+        name: 'Authenticated Western Himalayan Environmental Public Interest Litigation (PIL) Orders',
+        description:
+          'Tier-1 court-authenticated environmental PIL orders and statutory judicial directives across the Western Himalaya.',
+        numberOfItems: tier1Cases.length,
+        itemListElement: tier1Cases.map((c, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'Legislation',
+            '@id': `${portalUrl}#${c.id}`,
+            name: `${c.caseTitle} (${c.caseNumber})`,
+            legislationIdentifier: c.caseNumber,
+            legislationDate: `${c.filingYear}`,
+            legislationType: 'Judicial Environmental Directive / PIL Order',
+            legislationJurisdiction: c.jurisdiction,
+            about: c.sector,
+            url: portalUrl,
+          },
+        })),
+      },
+      buildBreadcrumbJsonLd(
+        [
+          { label: 'Home', href: '/' },
+          { label: 'Resources', href: '/library' },
+          { label: 'Environmental PIL Portal' },
+        ],
+        '/resources/environmental-pil'
+      ),
+    ],
+  };
+}
+
+/**
+ * EducationEvent ItemList JSON-LD for /webinars and /webinars/conferences.
+ */
+export function buildWebinarEventsCatalogJsonLd(
+  events: Array<{
+    id: string;
+    title: string;
+    description: string;
+    canonicalPath: string;
+    startDate?: string;
+  }>,
+  catalogPath = '/webinars'
+) {
+  const catalogUrl = toAbsoluteCanonicalUrl(catalogPath);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ItemList',
+        '@id': `${catalogUrl}#events`,
+        name: 'Kashmir EcoWatch Scientific Webinars & Himalayan Environmental Conferences',
+        numberOfItems: events.length,
+        itemListElement: events.slice(0, 25).map((ev, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          item: {
+            '@type': 'EducationEvent',
+            '@id': `${toAbsoluteCanonicalUrl(ev.canonicalPath)}#event`,
+            name: ev.title,
+            description: ev.description,
+            url: toAbsoluteCanonicalUrl(ev.canonicalPath),
+            ...(ev.startDate ? { startDate: ev.startDate } : {}),
+            eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+            eventStatus: 'https://schema.org/EventScheduled',
+            organizer: { '@id': ORGANIZATION_ENTITY_ID },
+          },
+        })),
+      },
+      buildBreadcrumbJsonLd(
+        [
+          { label: 'Home', href: '/' },
+          { label: 'Webinars & Conferences' },
+        ],
+        catalogPath
+      ),
     ],
   };
 }
