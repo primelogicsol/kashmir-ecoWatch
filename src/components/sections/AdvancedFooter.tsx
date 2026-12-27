@@ -337,31 +337,31 @@ export function AdvancedFooter() {
               <div className="pt-0.5 text-[11px] text-slate-500">
                 <span>© 2026 Kashmir EcoWatch. All rights reserved (Platform Software) · Eligible KEW Syntheses: CC BY-NC 4.0 (Non-Commercial)</span>
               </div>
-              <div className="text-[11px] text-slate-400">
-                <span className="text-slate-500">Institutional Charter &amp; Methodology: </span>
+              <div className="mt-1 text-xs text-slate-400">
+                <span className="text-slate-500">Institutional Architecture Charter: </span>
                 <a
                   href="https://doi.org/10.5281/zenodo.25684817"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-400 hover:text-emerald-300 font-mono transition-colors"
+                  className="text-emerald-400 hover:text-emerald-300 underline underline-offset-2 font-mono transition-colors"
                 >
                   DOI: 10.5281/zenodo.25684817
                 </a>
-                <span className="text-slate-700 mx-1.5">|</span>
+                <span className="text-slate-600"> · </span>
                 <a
-                  href="https://zenodo.org/communities/kashmir-ecowatch/"
+                  href="https://zenodo.org/communities/kashmir-ecowatch"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-300 hover:text-emerald-300 transition-colors"
+                  className="text-slate-300 hover:text-emerald-300 underline underline-offset-2 transition-colors"
                 >
                   Zenodo Repository
                 </a>
-                <span className="text-slate-700 mx-1.5">|</span>
+                <span className="text-slate-600"> · </span>
                 <a
                   href="https://www.wikidata.org/wiki/Q143154527"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-slate-300 hover:text-emerald-300 font-mono transition-colors"
+                  className="text-slate-300 hover:text-emerald-300 underline underline-offset-2 font-mono transition-colors"
                 >
                   Wikidata: Q143154527
                 </a>

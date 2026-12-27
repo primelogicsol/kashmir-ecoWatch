@@ -73,8 +73,13 @@ export const metadata: Metadata = {
   publisher: KEW_IDENTITY.extendedName,
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: [{ url: '/kew-favicon.png', type: 'image/png' }],
-    apple: [KEW_IDENTITY.logoPath],
+    icon: [
+      { url: `${CANONICAL_SITE_URL}/favicon-kew-solid.png`, sizes: '192x192', type: 'image/png' },
+      { url: `${CANONICAL_SITE_URL}/favicon-kew-solid-512.png`, sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: `${CANONICAL_SITE_URL}/favicon-kew-solid.png`, sizes: '180x180', type: 'image/png' },
+    ],
   },
   alternates: {
     canonical: CANONICAL_HOMEPAGE_URL,

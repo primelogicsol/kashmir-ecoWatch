@@ -13,7 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['science', 'education', 'environment', 'navigation'],
     icons: [
       {
-        src: '/kew_LOGO.png',
+        src: '/favicon-kew-solid.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+      {
+        src: '/favicon-kew-solid-512.png',
         sizes: '512x512',
         type: 'image/png',
       },

@@ -174,6 +174,7 @@ export const KEW_IDENTITY = {
   organizationAlternateNames: [
     'Kashmir EcoWatch Western Himalayan',
     'KEW Western Himalayan',
+    'Kashmir Environmental Intelligence Platform',
     'Kashmir Eco Watch Western Himalayan',
     'Kashmir Eco Watch',
     'Kashmir Ecowatch',
@@ -215,7 +216,7 @@ export const KEW_IDENTITY = {
   officialSocialProfiles: [
     'https://www.wikidata.org/wiki/Q143154527',
     'https://www.wikidata.org/entity/Q143154527',
-    'https://zenodo.org/communities/kashmir-ecowatch/',
+    'https://zenodo.org/communities/kashmir-ecowatch',
     'https://zenodo.org/records/25684817',
     'https://doi.org/10.5281/zenodo.25684817',
     'https://www.facebook.com/Kashmirecowatch/',

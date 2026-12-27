@@ -60,11 +60,13 @@ export function buildRootEntityGraph() {
         logo: {
           '@type': 'ImageObject',
           '@id': `${CANONICAL_SITE_URL}/#logo`,
-          url: KEW_IDENTITY.logoUrl,
-          contentUrl: KEW_IDENTITY.logoUrl,
+          url: `${CANONICAL_SITE_URL}/favicon-kew-solid.png`,
+          contentUrl: `${CANONICAL_SITE_URL}/favicon-kew-solid.png`,
+          width: 192,
+          height: 192,
           caption: `${KEW_IDENTITY.extendedName} Official Emblem`,
         },
-        image: KEW_IDENTITY.logoUrl,
+        image: `${CANONICAL_SITE_URL}/favicon-kew-solid-512.png`,
         description: KEW_IDENTITY.organizationDescription,
         founder: {
           '@type': 'Person',
