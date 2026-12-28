@@ -4,8 +4,9 @@
 # ==============================================================================
 # Safely targets ONLY Kashmir EcoWatch (/var/www/kashmir-ecoWatch, port 3001,
 # PM2 process "kashmir-ecoWatch") without touching any other VPS apps or crons.
-# Uses KEW_VPS_BUILD=1 (2 workers) so each static worker stays ~1.1GB (<2GB V8
-# cap) while total RAM stays well within the 8GB VPS budget.
+# Uses KEW_VPS_BUILD=1 KEW_VPS_CPUS=1 + scripts/vps-worker-heap.cjs so Next.js
+# 16's isolatedMemory static worker receives a 3584 MB V8 heap (~2.15 GB peak)
+# while keeping total VPS RAM usage ~2.4 GB (well below 5.5 GB free RAM).
 # ==============================================================================
 
 set -euo pipefail
@@ -19,13 +20,19 @@ PM2_APP_NAME="${KEW_PM2_APP_NAME:-kashmir-ecoWatch}"
 INTERNAL_ORIGIN="${KEW_INTERNAL_ORIGIN:-http://127.0.0.1:3001}"
 LOG_FILE="${KEW_CRON_LOG:-/var/log/kew-telemetry-warmer.log}"
 
-echo "==> [1/4] Building Next.js production bundle in ${APP_DIR} (KEW_VPS_BUILD=1, 2 workers)..."
+KEW_WORKER_HEAP_MB="${KEW_WORKER_HEAP_MB:-3584}"
+
+echo "==> [1/4] Building Next.js production bundle in ${APP_DIR} (1 worker, ${KEW_WORKER_HEAP_MB}MB V8 heap)..."
 cd "${APP_DIR}"
-KEW_VPS_BUILD=1 KEW_VPS_CPUS="${KEW_VPS_CPUS:-2}" npm run build
+KEW_WORKER_HEAP_MB="${KEW_WORKER_HEAP_MB}" \
+  NODE_OPTIONS="--max-old-space-size=${KEW_WORKER_HEAP_MB} --require ${APP_DIR}/scripts/vps-worker-heap.cjs" \
+  KEW_VPS_BUILD=1 \
+  KEW_VPS_CPUS=1 \
+  npm run build
 
 echo "==> [2/4] Restarting ONLY PM2 process '${PM2_APP_NAME}'..."
 if [ -x "${PM2_BIN}" ]; then
-  "${PM2_BIN}" restart "${PM2_APP_NAME}" --update-env
+  "${PM2_BIN}" restart "${PM2_APP_NAME}"
 else
   echo "    [NOTE] pm2 binary not found at ${PM2_BIN}; restart '${PM2_APP_NAME}' manually."
 fi
