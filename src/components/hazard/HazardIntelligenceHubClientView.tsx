@@ -64,7 +64,7 @@ export function HazardIntelligenceHubClientView({
       icon: Snowflake,
       status: submoduleBadges.avalanches.status,
       statusColor: submoduleBadges.avalanches.statusColor,
-      desc: `30 alpine passes & corridors — DRDO-DGRE / NDMA CAP warnings + elevation-downscaled snowpack NWP`,
+      desc: `30 alpine passes & corridors — automated snow & avalanche hazard warnings + elevation-downscaled snowpack NWP`,
     },
     {
       id: 'algal-blooms',
@@ -139,7 +139,7 @@ export function HazardIntelligenceHubClientView({
             <KewBrandIdentity />
             <span className="block whitespace-normal break-words leading-[1.12] overflow-visible bg-gradient-to-r from-red-400 to-amber-300 bg-clip-text text-transparent">Hazard Intelligence</span>
           </>}
-        subtitle="Unified multi-hazard surveillance coupling live NDMA SACHET CAP 1.2 warnings, DRDO-DGRE avalanche advisories, J&K Traffic Police highway circulars, NCS/EMSC/USGS seismicity, and elevation-adjusted NWP telemetry across the Western Himalayas."
+        subtitle="Unified multi-hazard surveillance coupling automated snow & avalanche hazard warnings, highway closure advisories, NCS/EMSC/USGS seismicity, and elevation-adjusted NWP telemetry across the Western Himalayas."
         icon={<AlertTriangle className="w-6 h-6 text-red-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-4">
@@ -287,7 +287,7 @@ export function HazardIntelligenceHubClientView({
           observeCategory="hazard"
           observeTitle="Citizen Disaster &amp; Hazard Early Warning Sentinel Network"
           observeSubtitle="Dispatch immediate crowd-sourced field alerts for flash floods, slope tension cracks, road blockages, or avalanche chutes."
-          observeBadge="SDMA Disaster Protocol Active"
+          observeBadge="Portal Hazard Protocol Active"
           protocols={[
             {
               number: '1',
@@ -309,7 +309,7 @@ export function HazardIntelligenceHubClientView({
               number: '3',
               title: 'Avalanche Crown Fracture Observation',
               desc: 'Document visible fracture lines, shooting cracks in snowpack, or recent avalanche debris across backcountry and pass routes.',
-              benchmark: 'Defence Geoinformatics Research Establishment (DGRE)',
+              benchmark: 'Alpine Snowpack Fracture & Slope Stability Standard',
               icon: Snowflake,
               color: 'sky',
             },
@@ -610,7 +610,7 @@ export function HazardIntelligenceHubClientView({
                 <h3 className="text-sm font-bold text-white mb-1">Escalation to Risk &amp; Monitoring</h3>
                 <p className="text-sm text-slate-400">
                   When verified CAP alerts or official agency bulletins cross critical thresholds — river flood breaches, highway closures,
-                  DGRE high-danger avalanche warnings, or M4.5+ regional earthquakes — they are automatically reflected across all coupled KEW modules.
+                  high-danger alpine avalanche warnings, or M4.5+ regional earthquakes — they are automatically reflected across all coupled KEW modules.
                 </p>
               </div>
             </div>

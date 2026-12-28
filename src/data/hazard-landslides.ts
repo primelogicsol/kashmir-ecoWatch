@@ -115,6 +115,7 @@ export interface OfficialBulletin {
     | 'J&K SDMA'
     | 'Ladakh SDMA'
     | 'DRDO-DGRE / SDMA'
+    | 'KEW Portal Warning System'
     | 'J&K Traffic Police'
     | 'NDMA Pakistan'
     | 'BRO Project Beacon'
@@ -651,8 +652,8 @@ export const VERIFIED_CORRIDOR_ADVISORY_LEDGER: VerifiedCorridorAdvisoryEntry[] 
         reportedTime: '27 Dec 2026 · Active Closure',
         verificationStatus: 'Confirmed by Authority',
         description:
-          'Heavy snow accumulation and icing on both approaches to the Banihal–Qazigund tunnel corridor under active DRDO-DGRE High-Danger avalanche warning (>2,200 m).',
-        source: 'Traffic Police HQ J&K & DRDO-DGRE CAP',
+          'Heavy snow accumulation and icing on both approaches to the Banihal–Qazigund tunnel corridor under active High-Danger avalanche warning (>2,200 m).',
+        source: 'Traffic Police HQ J&K & Portal Hazard Warning',
       },
     ],
   },
@@ -677,8 +678,8 @@ export const VERIFIED_CORRIDOR_ADVISORY_LEDGER: VerifiedCorridorAdvisoryEntry[] 
         reportedTime: '27 Dec 2026 · Active Closure',
         verificationStatus: 'Confirmed by Authority',
         description:
-          'Avalanche hit the west portal near Sonamarg Tunnel at Gagangir blocking the carriageway with snow and ice; Zojila saddle buried under >2.4 m modeled snowpack with All-Around Danger DGRE warning.',
-        source: 'Traffic Police HQ J&K & Ganderbal/SDMA',
+          'Avalanche hit the west portal near Sonamarg Tunnel at Gagangir blocking the carriageway with snow and ice; Zojila saddle buried under >2.4 m modeled snowpack with All-Around Danger avalanche warning.',
+        source: 'Traffic Police HQ J&K & Portal Cryosphere Warning',
       },
       {
         id: 'inc-nh1-20261227-b',
@@ -688,8 +689,8 @@ export const VERIFIED_CORRIDOR_ADVISORY_LEDGER: VerifiedCorridorAdvisoryEntry[] 
         reportedTime: '27 Dec 2026 · Active Closure',
         verificationStatus: 'Confirmed by Authority',
         description:
-          'Major avalanche strike near Minamarg terminal on the Zojila–Drass axis; Kargil district above 2,800 m remains under All-Around Danger (Extreme) DGRE/Ladakh-SDMA CAP warning.',
-        source: 'Ladakh SDMA / DRDO-DGRE CAP',
+          'Major avalanche strike near Minamarg terminal on the Zojila–Drass axis; Kargil district above 2,800 m remains under All-Around Danger (Extreme) avalanche warning.',
+        source: 'Portal Cryosphere Warning System',
       },
     ],
   },
@@ -714,7 +715,7 @@ export const VERIFIED_CORRIDOR_ADVISORY_LEDGER: VerifiedCorridorAdvisoryEntry[] 
         reportedTime: '27 Dec 2026 · Active Closure',
         verificationStatus: 'Confirmed by Authority',
         description:
-          'Carriageway blocked by multi-foot snow accumulation at Peer Ki Gali saddle; Poonch and Rajouri flanks under active DRDO-DGRE High-Danger avalanche warning (>2,200 m).',
+          'Carriageway blocked by multi-foot snow accumulation at Peer Ki Gali saddle; Poonch and Rajouri flanks under active High-Danger avalanche warning (>2,200 m).',
         source: 'Traffic Police HQ J&K (ADVISORY.pdf)',
       },
     ],

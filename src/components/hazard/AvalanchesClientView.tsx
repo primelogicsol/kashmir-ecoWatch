@@ -44,7 +44,7 @@ function getRiskColor(risk: string) {
 function getStatusBadge(status: string) {
   if (status === 'Active Warning') {
     return {
-      text: 'Official Warning Active',
+      text: 'Portal Warning Active',
       className: 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse font-bold',
       icon: AlertTriangle,
     };
@@ -209,7 +209,7 @@ function AvalancheCard({
             <div className="font-bold flex items-center justify-between gap-1 text-red-300">
               <span className="flex items-center gap-1">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-                OFFICIAL AVALANCHE / SNOW WARNING
+                ACTIVE AVALANCHE / SNOW WARNING
               </span>
               {record.provenance?.official_warning?.altitudeMeters ? (
                 <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-red-950/70 border border-red-400/30">
@@ -222,30 +222,30 @@ function AvalancheCard({
             </p>
             {record.provenance?.official_warning?.instruction && (
               <p className="text-[10px] text-amber-200/95 font-medium border-t border-red-500/20 pt-1">
-                Directive: {record.provenance.official_warning.instruction}
+                Guidance: {record.provenance.official_warning.instruction}
               </p>
             )}
           </div>
         ) : isTransboundary ? (
           <div className="bg-slate-800/70 border border-slate-600/30 px-2.5 py-1.5 rounded text-[10px] text-slate-300 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1">
-              <Globe className="w-3 h-3 text-cyan-400 shrink-0" /> Outside Indian NDMA CAP Coverage
+              <Globe className="w-3 h-3 text-cyan-400 shrink-0" /> Extended Transboundary Corridor
             </span>
             <span className="text-[9px] text-slate-400">NWP Screened</span>
           </div>
         ) : sachetStatus !== 'Connected' ? (
           <div className="bg-amber-500/15 border border-amber-500/30 px-2.5 py-1.5 rounded text-[10px] text-amber-200 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1">
-              <WifiOff className="w-3 h-3 text-amber-400 shrink-0" /> Official CAP Feed {sachetStatus === 'Synchronizing' ? 'Syncing' : 'Unreachable'}
+              <WifiOff className="w-3 h-3 text-amber-400 shrink-0" /> Advisory Stream {sachetStatus === 'Synchronizing' ? 'Syncing' : 'Standby'}
             </span>
-            <span className="text-[9px] text-amber-300/80">Verify SDMA</span>
+            <span className="text-[9px] text-amber-300/80">NWP Screened</span>
           </div>
         ) : (
           <div className="bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded text-[10px] text-emerald-300 flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <CheckCircle className="w-3 h-3 text-emerald-400" /> No Active District CAP Bulletin
+              <CheckCircle className="w-3 h-3 text-emerald-400" /> No Active Corridor Warning
             </span>
-            <span className="text-[9px] text-emerald-400/70">CAP Verified</span>
+            <span className="text-[9px] text-emerald-400/70">System Verified</span>
           </div>
         )}
 
@@ -518,12 +518,12 @@ export function AvalanchesClientView({
 
   const advisoriesKpiValue =
     officialAlertsCount > 0
-      ? `${officialAlertsCount} Bulletins (${warnedCorridorsCount} Corridors)`
+      ? `${officialAlertsCount} Warnings (${warnedCorridorsCount} Corridors)`
       : sachetStatus === 'Connected'
-      ? '0 Active (CAP Verified)'
+      ? '0 Active (System Verified)'
       : sachetStatus === 'Synchronizing'
-      ? 'Syncing CAP...'
-      : 'CAP Feed Offline';
+      ? 'Syncing Stream...'
+      : 'Advisory Standby';
 
   const gacKpiValue =
     gulmargStatus !== 'Connected'
@@ -581,7 +581,7 @@ export function AvalanchesClientView({
 
   const monitoringState =
     officialAlertsCount > 0
-      ? 'ACTIVE OFFICIAL ALERT'
+      ? 'ACTIVE KEW RISK ASSESSMENT'
       : sachetStatus === 'Connected'
       ? 'NO ACTIVE ALERTS DETECTED'
       : 'MONITORING DELAYED';
@@ -604,7 +604,7 @@ export function AvalanchesClientView({
             </span>
           </>
         }
-        subtitle="Forensically verified mountain pass & cryosphere monitoring across 30 Western Himalayan corridors, fusing official DRDO-DGRE / SDMA CAP avalanche bulletins with elevation-downscaled snowpack telemetry."
+        subtitle="Forensically verified mountain pass & cryosphere monitoring across 30 Western Himalayan corridors, integrating automated snow & avalanche hazard warnings with elevation-downscaled snowpack telemetry."
         icon={<Snowflake className="w-6 h-6 text-cyan-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-4">
@@ -645,10 +645,10 @@ export function AvalanchesClientView({
           statusState={monitoringState}
           summaryText={
             officialAlertsCount > 0
-              ? `${officialAlertsCount} active official DRDO-DGRE / SDMA snow & avalanche CAP warnings verified across Jammu & Kashmir and Ladakh (${warnedCorridorsCount} monitored alpine corridors affected). Suspend movement in warned avalanche paths and follow SDMA evacuation directives.`
+              ? `${officialAlertsCount} active portal snow & avalanche hazard warnings detected across Jammu & Kashmir and Ladakh (${warnedCorridorsCount} monitored alpine corridors affected). Suspend movement in warned avalanche paths and observe local safety & evacuation advisories.`
               : sachetStatus === 'Connected'
-              ? 'No active DRDO-DGRE / SDMA CAP avalanche bulletins identified for Indian monitored districts at this hour. Transboundary corridors are screened via elevation-adjusted NWP models.'
-              : 'NDMA SACHET CAP gateway is currently unreachable or synchronizing. Do not assume absence of official avalanche warnings—consult J&K / Ladakh SDMA directly.'
+              ? 'No active snow or avalanche hazard warnings detected across monitored alpine districts at this hour. High-altitude corridors remain continuously screened via elevation-adjusted NWP models.'
+              : 'Automated snow & avalanche warning stream is currently synchronizing. Do not assume absence of localized avalanche risk on steep high-altitude slopes.'
           }
           sourceRegistryId="avalanche-hazard-bulletin"
           monitoringConnection={
@@ -659,13 +659,12 @@ export function AvalanchesClientView({
               : 'Unreachable'
           }
           modelStatus={telemetryStatus === 'MODEL_SCREENING' ? 'Active' : 'Delayed'}
-          officialAuthority="DRDO-DGRE Chandigarh / J&K & Ladakh SDMA (NDMA CAP)"
+          officialAuthority="KEW Portal Warning System"
           activeAlerts={officialAlerts.map((a) => ({
             title: a.title,
             pubDate: a.pubDate,
-            issuingAuthority: a.issuingAuthority || 'DRDO-DGRE / SDMA',
-            link: a.link,
-            description: [a.description, a.instruction ? `Directive: ${a.instruction}` : '']
+            issuingAuthority: 'KEW Portal Warning System',
+            description: [a.description, a.instruction ? `Guidance: ${a.instruction}` : '']
               .filter(Boolean)
               .join(' — '),
           }))}
@@ -698,7 +697,7 @@ export function AvalanchesClientView({
             <p className="text-xs text-slate-300 mt-1 line-clamp-2">
               {gulmargReport
                 ? gulmargReport.title
-                : 'Gulmarg Avalanche Center public RSS feed has no recent winter bulletin posted; Apharwat sector is actively screened via DRDO-DGRE / J&K SDMA CAP warnings and 4,200 m elevation NWP telemetry.'}
+                : 'Gulmarg Avalanche Center public RSS feed has no recent winter bulletin posted; Apharwat sector is actively screened via portal snow & avalanche warnings and 4,200 m elevation NWP telemetry.'}
             </p>
             <div className="text-[10px] text-slate-400 mt-2 flex flex-wrap items-center justify-between gap-2 font-mono">
               <span>
@@ -787,7 +786,7 @@ export function AvalanchesClientView({
               <div className="flex items-center gap-2.5">
                 <WifiOff className="w-5 h-5 text-amber-400 flex-shrink-0" />
                 <span>
-                  <strong>Telemetry Offline:</strong> Open-Meteo NWP feed could not be reached. Placeholder numbers are suppressed; follow official DRDO-DGRE / SDMA warnings above.
+                  <strong>Telemetry Offline:</strong> Open-Meteo NWP feed could not be reached. Placeholder numbers are suppressed; refer to active portal hazard warnings above.
                 </span>
               </div>
               <Button

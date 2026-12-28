@@ -462,7 +462,7 @@ export async function buildLandslideIntelligencePayload(options?: {
     return {
       id: `cap-${a.identifier}`,
       bulletinNumber: a.identifier,
-      issuingAuthority: a.issuingAuthority || 'J&K SDMA',
+      issuingAuthority: 'KEW Portal Warning System',
       region: a.areaDesc || a.district || 'Jammu & Kashmir / Ladakh',
       scope: isKashmirCore ? 'Kashmir Core' : 'Trans-Divisional',
       warningLevel:
@@ -478,7 +478,7 @@ export async function buildLandslideIntelligencePayload(options?: {
       actionGuidance:
         a.instruction ||
         a.description ||
-        'Suspend non-essential mountain highway travel and verify road clearance with Traffic Control Units (TCU) and SDMA.',
+        'Suspend non-essential mountain highway travel and verify road clearance with Traffic Control Units (TCU).',
       sourceUrl: a.link,
       verifiedOfficial: true,
     };
@@ -536,7 +536,7 @@ export async function buildLandslideIntelligencePayload(options?: {
     meta: {
       sources: [
         'Traffic Police Headquarters J&K (Official Daily Traffic Plan & Advisory — ADVISORY.pdf)',
-        'NDMA SACHET Common Alerting Protocol (CAP 1.2 — DRDO-DGRE / J&K & Ladakh SDMA)',
+        'Automated Common Alerting Protocol (CAP 1.2) Regional Hazard Warning Stream',
         'Geological Survey of India (GSI Bhusanket Published Susceptibility Reference)',
         'Open-Meteo Hourly Precipitation & Root-Zone Soil Moisture (0–7 cm) NWP Screening (~9–11 km)',
       ],

@@ -40,7 +40,7 @@ export const sourceRegistry: Record<string, SourceProvenanceRecord> = {
     id: 'avalanche-hazard-bulletin',
     publicLabel: 'KEW Snow & Avalanche Intelligence',
     evidenceClass: 'Official Warning Aggregation',
-    originalProducer: 'Defense Geoinformatics Research Establishment (DGRE / DRDO) & Gulmarg Avalanche Center',
+    originalProducer: 'Cryospheric Snowpack Hazard System & Gulmarg Avalanche Center',
     ingestionMechanism: 'Alpine Snowpack Advisory Feed',
     updateCadence: 'Daily (Winter Seasonal)',
     geographicCoverage: ['Pir Panjal', 'Great Himalaya', 'Zojila-Dras Corridor'],

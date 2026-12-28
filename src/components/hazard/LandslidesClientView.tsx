@@ -469,10 +469,10 @@ export function LandslidesClientView({
             },
             {
               id: 'bulletins' as const,
-              label: 'Agency Bulletins',
-              sub: 'NDMA CAP · SDMA · Traffic HQ',
+              label: 'Hazard Bulletins',
+              sub: 'Portal Warnings · Traffic HQ',
               icon: Shield,
-              badge: `${activeBulletinsTotal} Official Warnings`,
+              badge: `${activeBulletinsTotal} Active Warnings`,
               badgeColor: activeBulletinsTotal > 0 ? 'bg-red-500/20 text-red-300' : 'bg-slate-700 text-slate-300',
             },
             {
@@ -997,7 +997,7 @@ export function LandslidesClientView({
                   Official Agency Highway, Cryosphere &amp; Slope Bulletins ({filteredBulletins.length})
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Live non-expired Common Alerting Protocol (CAP 1.2) warnings from NDMA SACHET (DRDO-DGRE / J&amp;K &amp; Ladakh SDMA) and time-valid J&amp;K Traffic Police Headquarters directives.
+                  Live non-expired cryosphere, slope, and weather hazard warnings integrated with time-valid highway corridor advisories.
                 </p>
               </div>
             </div>
@@ -1551,7 +1551,7 @@ export function LandslidesClientView({
               <span className="text-[10px] text-slate-500 block uppercase tracking-wider mb-1">
                 State Disaster Response
               </span>
-              <div className="font-bold text-white text-sm mb-1">J&amp;K SDMA Control</div>
+              <div className="font-bold text-white text-sm mb-1">Emergency Control Room</div>
               <div className="text-blue-400 font-mono font-bold flex items-center gap-1.5">
                 <PhoneCall className="w-3.5 h-3.5" /> 1070 / 1077
               </div>

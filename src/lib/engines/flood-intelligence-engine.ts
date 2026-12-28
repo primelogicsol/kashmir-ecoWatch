@@ -40,10 +40,10 @@ export const VERIFIED_FLOOD_BREACH_LEDGER: VerifiedFloodBreachNotice[] = [
     zoneId: 'FZ-TD-008',
     district: 'Reasi',
     riverOrTributary: 'Chenab Basin — Ans Tributary at Dharmari (CWC Gauge)',
-    authority: 'Central Water Commission (CWC) / NDMA SACHET CAP & J&K SDMA',
+    authority: 'Central Water Commission (CWC) & Portal Hydrological Warning System',
     title: 'CWC Severe Flood Situation Observed on River Chenab / Ans Tributary at Dharmari (Reasi)',
     summary:
-      'Central Water Commission (CWC) and J&K SDMA reported an observed Severe Flood situation at Dharmari in Reasi district alongside a Moderate Flash Flood Risk guidance across Jammu & Kashmir catchments.',
+      'Observed Severe Flood situation recorded at Dharmari in Reasi district alongside a Moderate Flash Flood Risk guidance across Jammu & Kashmir catchments.',
     issuedAt: '2026-12-27T06:51:00+05:30',
     validUntil: '2026-12-28T18:00:00+05:30',
     severity: 'Critical',

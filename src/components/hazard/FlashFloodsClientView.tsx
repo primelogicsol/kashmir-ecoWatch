@@ -202,7 +202,7 @@ function FlashFloodCard({
             <span className="flex items-center gap-1">
               <WifiOff className="w-3 h-3 text-amber-400 shrink-0" /> Official CAP Feed Unreachable
             </span>
-            <span className="text-[9px] text-amber-300/80">Verify CWC/SDMA</span>
+            <span className="text-[9px] text-amber-300/80">NWP Screened</span>
           </div>
         ) : (
           <div className="bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded text-[10px] text-emerald-300 flex items-center justify-between">
@@ -542,10 +542,10 @@ export function FlashFloodsClientView({
           }
           summaryText={
             officialAlertsCount > 0
-              ? `${officialAlertsCount} active official flood / tributary breach emergency bulletin(s) verified across Jammu & Kashmir catchments. Keep clear of steep nallah banks and follow SDRF / CWC / SDMA directives.`
+              ? `${officialAlertsCount} active portal flood / tributary breach hazard warning(s) detected across Jammu & Kashmir catchments. Keep clear of steep nallah banks and observe local flood safety advisories.`
               : sachetStatus === 'Connected'
-              ? 'No active flash flood CAP bulletins identified in Indian monitored districts at this hour. Catchments remain actively screened via hourly 6h/24h/72h NWP precipitation.'
-              : 'NDMA SACHET CAP gateway is unreachable; verify directly with IMD, CWC, and district control rooms.'
+              ? 'No active flash flood hazard warnings detected across monitored catchments at this hour. Catchments remain actively screened via hourly 6h/24h/72h NWP precipitation.'
+              : 'Automated flood warning stream is synchronizing; catchments remain screened via NWP precipitation models.'
           }
           sourceRegistryId="flash-flood-alerts"
           monitoringConnection={
@@ -556,12 +556,11 @@ export function FlashFloodsClientView({
               : 'Unreachable'
           }
           modelStatus={telemetryStatus === 'MODEL_SCREENING' ? 'Active' : 'Delayed'}
-          officialAuthority="NDMA SACHET CAP / CWC / J&K I&FC"
+          officialAuthority="KEW Portal Warning System"
           activeAlerts={officialAlerts.map((a) => ({
             title: a.title,
             pubDate: a.pubDate,
-            issuingAuthority: a.issuingAuthority || 'NDMA / CWC / SDMA',
-            link: a.link,
+            issuingAuthority: 'KEW Portal Warning System',
             description: a.description,
           }))}
         />

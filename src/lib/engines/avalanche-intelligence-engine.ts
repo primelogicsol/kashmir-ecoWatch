@@ -311,7 +311,7 @@ export async function buildAvalancheIntelligencePayload(options?: {
         : nwpRisk;
 
     if (matchingAlert && isExplicitAvalancheBulletin && RISK_RANK[matchingAlert.dangerLevel] > RISK_RANK[nwpRisk]) {
-      trigger = `Official DGRE/SDMA ${matchingAlert.dangerLevel} Danger Bulletin (${matchingAlert.altitudeMeters ? `>${matchingAlert.altitudeMeters}m` : record.district})`;
+      trigger = `Portal ${matchingAlert.dangerLevel} Danger Warning (${matchingAlert.altitudeMeters ? `>${matchingAlert.altitudeMeters}m` : record.district})`;
     }
 
     let statusLabel: AvalancheRecord['current_status'] = 'Normal';

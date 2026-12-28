@@ -294,7 +294,7 @@ export async function buildHazardHubSummaryPayload(): Promise<HazardHubSummaryPa
       avalanches: {
         status:
           avalancheWarnedCorridors > 0
-            ? `${avalancheWarnedCorridors}/30 corridors warned (DGRE/CAP)`
+            ? `${avalancheWarnedCorridors}/30 corridors warned (Portal Warning)`
             : '30 alpine passes synced',
         statusColor: avalancheWarnedCorridors > 0 ? 'danger' : 'info',
       },

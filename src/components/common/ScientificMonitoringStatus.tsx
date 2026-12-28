@@ -47,7 +47,7 @@ export function ScientificMonitoringStatus({
   const hasOfficialAlerts = activeAlerts.length > 0;
 
   const defaultSummary = hasOfficialAlerts 
-    ? 'Official emergency bulletins are active for this geographic quadrant. Follow directives issued by responsible authorities.'
+    ? 'Active hazard warnings are in effect for this geographic quadrant. Observe route restrictions and local safety advisories.'
     : 'No active high-severity alerts identified within the monitored coverage. This does not guarantee the absence of localized risk.';
 
   return (
@@ -59,12 +59,12 @@ export function ScientificMonitoringStatus({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping" />
               <h3 className="text-sm font-bold text-rose-200 uppercase tracking-wide">
-                ACTIVE OFFICIAL EMERGENCY WARNING
+                ACTIVE PORTAL HAZARD WARNING
               </h3>
             </div>
             {officialAuthority && (
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                Issuing Authority: {officialAuthority}
+                {officialAuthority}
               </span>
             )}
           </div>

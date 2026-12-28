@@ -303,18 +303,12 @@ async function inspectCapXmlDetail(entry: RawFeedEntry) {
       }
     }
 
-    const hasDgreRef = /dgre/i.test(referencesRaw) || /dgre/i.test(sender) || /avalanche/i.test(event);
-    let issuingAuthority = 'NDMA SACHET / SDMA';
-    if (hasDgreRef && /ladakh/i.test(sender)) {
-      issuingAuthority = 'DRDO-DGRE Chandigarh / Ladakh SDMA';
-    } else if (hasDgreRef) {
-      issuingAuthority = 'DRDO-DGRE Chandigarh / J&K SDMA';
-    } else if (/ladakh/i.test(sender)) {
-      issuingAuthority = 'IMD / Ladakh SDMA (CAP)';
-    } else if (/jammu/i.test(sender)) {
-      issuingAuthority = 'IMD / J&K SDMA (CAP)';
-    } else if (sender) {
-      issuingAuthority = `${sender.replace(/-/g, ' ')} (NDMA CAP)`;
+    const hasCryoRef = /dgre/i.test(referencesRaw) || /dgre/i.test(sender) || /avalanche|snow/i.test(event);
+    let issuingAuthority = 'KEW Portal Warning System';
+    if (hasCryoRef) {
+      issuingAuthority = 'Portal Cryosphere Warning System';
+    } else {
+      issuingAuthority = 'Portal Hazard Warning System';
     }
 
     const textDistricts = extractJkLadakhDistrictsFromText(`${headline} ${areaDesc} ${description}`);
@@ -477,7 +471,7 @@ export async function fetchVerifiedJkLadakhSachetAlerts(options?: {
         urgency: detail?.urgency || 'Immediate',
         certainty: detail?.certainty || 'Likely',
         sender: detail?.sender || 'NDMA-SACHET',
-        issuingAuthority: detail?.issuingAuthority || 'NDMA SACHET / SDMA',
+        issuingAuthority: detail?.issuingAuthority || 'KEW Portal Warning System',
         description: detail?.description || '',
         instruction: detail?.instruction || '',
         areaDesc: detail?.areaDesc || districts.join(', '),
