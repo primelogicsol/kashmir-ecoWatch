@@ -98,7 +98,7 @@ export default function TransportationPollutionOverviewPage() {
             </span>
           </>
         }
-        subtitle="Comprehensive environmental monitoring of motorized transport across 42 districts in Kashmir Valley, Jammu, Ladakh, AJK, and Gilgit-Baltistan. Tracking 3.32M registered vehicles, active road traffic flow, COPERT Tier 3 exhaust emissions, acoustic noise dB(A), non-exhaust tyre wear particles, and sensitive human exposure."
+        subtitle="Comprehensive environmental monitoring of motorized transport across 42 districts in Kashmir Valley, Jammu, Ladakh, AJK, and Gilgit-Baltistan. Tracking ~3.29M district-reconciled vehicles (3,285,000 across 42 districts; 3,319,000+ cumulative lifetime registrations), COPERT Tier 3 exhaust emissions, acoustic noise dB(A), non-exhaust tyre wear particles, and sensitive human exposure."
         icon={<Car className="w-6 h-6 text-amber-400" />}
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
@@ -137,7 +137,7 @@ export default function TransportationPollutionOverviewPage() {
               ~{(BASIN_TRANSPORT_TOTALS.totalCumulativeRegisteredVehicles / 1000000).toFixed(2)}M
             </div>
             <div className="text-[11px] text-slate-300 font-medium">
-              3,319,000+ Lifetime Registrations
+              3,285,000 District-Reconciled (3.32M Cumulative)
             </div>
             <div className="text-[10px] text-slate-500 font-mono pt-1 border-t border-white/5">
               Source: VAHAN, Dataful, AJK &amp; GB Ledgers
@@ -548,9 +548,14 @@ export default function TransportationPollutionOverviewPage() {
               <Card key={spot.id} className="bg-slate-900/80 border-white/10 p-5 rounded-lg space-y-3">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                      {spot.district} · {spot.region}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-[4px] bg-rose-500/20 text-rose-300 border border-rose-500/40">
+                        {spot.district} · {spot.region}
+                      </span>
+                      <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-[4px] bg-slate-800 text-amber-300 border border-amber-500/30">
+                        COPERT Tier 3 Annual Baseline Profile
+                      </span>
+                    </div>
                     <h4 className="text-base font-bold text-white mt-1.5">{spot.name}</h4>
                   </div>
                   <div className="text-right">
@@ -590,14 +595,14 @@ export default function TransportationPollutionOverviewPage() {
           </div>
         </div>
 
-        {/* ── 9. QUICK NAVIGATION GRID TO ALL 18 SUBMODULES ─── */}
+        {/* ── 9. QUICK NAVIGATION GRID TO ALL 17 SUBMODULES ─── */}
         <div className="space-y-4 pt-6 border-t border-white/10">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <span className="text-xs font-mono uppercase tracking-widest text-amber-400 block">
-                Full System Architecture
+                Full System Architecture (18-Route Suite incl. Overview Hub)
               </span>
-              <h3 className="text-xl font-bold text-white">All 18 Transportation Pollution Submodules</h3>
+              <h3 className="text-xl font-bold text-white">All 17 Transportation Pollution Submodules</h3>
             </div>
             <span className="text-xs text-slate-400 font-mono">Four functional operational domains</span>
           </div>

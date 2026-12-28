@@ -86,10 +86,10 @@ export default function UrbanEcologySubmodulePage() {
         }
         subtitle="Spatial monitoring of rapid settlement sprawl, Urban Heat Island microclimates, impervious surface expansion, and the catastrophic destruction of natural flood-basin wetlands in Greater Srinagar."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

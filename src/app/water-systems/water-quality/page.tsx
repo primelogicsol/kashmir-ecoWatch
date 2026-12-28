@@ -59,7 +59,7 @@ export default function WaterQualityPage() {
   return (
     <WaterEntityListingPage
       title="Western Himalayan Water Quality Observatory"
-      description="Real-time and sentinel telemetry across 65 water quality monitoring stations tracking dissolved oxygen (DO), biochemical oxygen demand (BOD), fecal coliform, turbidity, pH, nitrates, and trophic state indices across Kashmir's water bodies."
+      description="Reference station registry of 65 published limnological and riverine survey stations tracking dissolved oxygen (DO), biochemical oxygen demand (BOD), fecal coliform, turbidity, pH, nitrates, and trophic state indices across Kashmir's water bodies."
       icon="Thermometer"
       color="from-teal-500 via-cyan-600 to-blue-600"
       entities={displayedSites}
@@ -71,8 +71,8 @@ export default function WaterQualityPage() {
         { label: 'Moderate / Alert',       value: mod,        icon: 'Minus',        color: 'text-amber-400' },
         { label: 'Poor / Stressed',        value: poor,       icon: 'TrendingDown', color: 'text-orange-400' },
         { label: 'Critical / Hypoxic',     value: crit,       icon: 'AlertOctagon', color: 'text-red-400' },
-        { label: 'High Oxygen (DO ≥ 7)',   value: highDO,     icon: 'Droplet',      color: 'text-cyan-400' },
-        { label: 'Sampling Telemetry',     value: 'Active',   icon: 'Eye',          color: 'text-emerald-400' },
+        { label: 'High Oxygen (DO ≥ 7)',   value: highDO,             icon: 'Droplet',      color: 'text-cyan-400' },
+        { label: 'Registry Basis',         value: 'Reference Survey', icon: 'Eye',          color: 'text-emerald-400' },
       ]}
       filters={{
         districts,
@@ -220,7 +220,7 @@ export default function WaterQualityPage() {
               Limnological Quality Intelligence &amp; Testing Spotlight
             </h4>
             <p className="text-xs text-slate-400 mt-1">
-              Sentinel telemetry parameters, CPCB potability classifications, eutrophication biomarkers, and citizen water testing kits.
+              Published survey reference parameters, CPCB potability classifications, eutrophication biomarkers, and citizen water testing kits.
             </p>
           </div>
 

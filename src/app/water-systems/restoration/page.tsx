@@ -292,7 +292,14 @@ export default function RestorationPage() {
                     {site.description}
                   </p>
                   <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Target: {site.restorationData?.targetYear || 'Active'}</span>
+                    <span className="text-slate-400">
+                      Target:{' '}
+                      {site.restorationData?.status === 'completed'
+                        ? site.restorationData?.completionDate
+                          ? `Completed (${site.restorationData.completionDate.slice(0, 4)})`
+                          : 'Completed'
+                        : (site.restorationData as { targetYear?: string | number } | undefined)?.targetYear || 'Ongoing'}
+                    </span>
                     <span className="text-lime-400 font-semibold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
                       View Project <ChevronRight className="w-3 h-3" />
                     </span>

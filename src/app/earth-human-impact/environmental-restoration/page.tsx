@@ -58,9 +58,9 @@ export default function EnvironmentalRestorationHubPage() {
         subtitle="Connecting land transformation detection with remediation accountability. Using spaceborne optical and radar time-series to independently verify re-vegetation and wetland restoration."
         images={[
           '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard
@@ -104,7 +104,7 @@ export default function EnvironmentalRestorationHubPage() {
                   </span>
                   <span className={cn(
                     'text-[10px] font-semibold px-2 py-0.5 rounded border',
-                    proj.verificationStatus === 'Verified by Telemetry'
+                    proj.verificationStatus === 'Multi-Sensor EO & Audit Synthesis'
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                       : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
                   )}>

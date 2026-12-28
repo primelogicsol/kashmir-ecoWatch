@@ -4,8 +4,9 @@ import {
   EarthquakeRecord,
   localizeSeismicEpicenter,
 } from '@/data/hazard-earthquakes';
+import type { EarthquakeIntelligencePayload } from '@/lib/engines/earthquake-intelligence-engine';
 
-const CACHE_KEY = 'earthquake_intelligence_cache_v4';
+const CACHE_KEY = 'earthquake_intelligence_cache_v5';
 const CACHE_DURATION = 60 * 1000; // 60 seconds freshness
 
 export interface USGSEvent {
@@ -54,23 +55,32 @@ function formatClientIst(epochMs: number): string {
   }
 }
 
-export function useEarthquakeIntelligence() {
-  const [data, setData] = useState<EarthquakeRecord[]>(earthquakeData);
-  const [recentEvents, setRecentEvents] = useState<USGSEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [isStale, setIsStale] = useState(false);
+export function useEarthquakeIntelligence(initialPayload?: EarthquakeIntelligencePayload | null) {
+  const hasInitial = Boolean(initialPayload && Array.isArray(initialPayload.data));
+  const [data, setData] = useState<EarthquakeRecord[]>(
+    hasInitial ? initialPayload!.data : earthquakeData
+  );
+  const [recentEvents, setRecentEvents] = useState<USGSEvent[]>(
+    hasInitial ? initialPayload!.events : []
+  );
+  const [loading, setLoading] = useState<boolean>(!hasInitial);
+  const [isStale, setIsStale] = useState<boolean>(Boolean(initialPayload?.isStaleCache));
   const [error, setError] = useState<string | null>(null);
-  const [activeProviders, setActiveProviders] = useState<string>('NCS India + EMSC + USGS Telemetry');
+  const [activeProviders, setActiveProviders] = useState<string>(
+    initialPayload?.meta?.activeProviders || 'NCS India + EMSC + USGS Telemetry'
+  );
   const [isLiveStreaming, setIsLiveStreaming] = useState(false);
   const [liveAlert, setLiveAlert] = useState<USGSEvent | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(
+    initialPayload?.meta?.updatedAt ? new Date(initialPayload.meta.updatedAt) : null
+  );
 
   const wsRef = useRef<WebSocket | null>(null);
 
   const fetchData = useCallback(async (bypassCache = false) => {
     setLoading(true);
     try {
-      if (!bypassCache) {
+      if (!bypassCache && typeof window !== 'undefined') {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) {
           const parsed: CacheData = JSON.parse(cached);
@@ -99,7 +109,7 @@ export function useEarthquakeIntelligence() {
         setRecentEvents(json.events || []);
         setActiveProviders(json.meta?.activeProviders || 'NCS India + EMSC + USGS Telemetry');
         setLastUpdated(new Date());
-        setIsStale(false);
+        setIsStale(Boolean(json.isStaleCache));
         setError(null);
 
         try {
@@ -116,60 +126,18 @@ export function useEarthquakeIntelligence() {
       }
     } catch (err) {
       console.warn('[EarthquakeIntelligence] API route fallback:', err);
-      try {
-        const starttime = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-        const usgsUrl = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=31.8&maxlatitude=37.6&minlongitude=71.0&maxlongitude=80.5&starttime=${starttime}`;
-        const uRes = await fetch(usgsUrl);
-        if (uRes.ok) {
-          const uJson = await uRes.json();
-          const parsedEvents: USGSEvent[] = (uJson.features || [])
-            .map((f: any) => {
-              const lon = Number(f.geometry.coordinates[0]);
-              const lat = Number(f.geometry.coordinates[1]);
-              const timeMs = Number(f.properties.time);
-              const loc = localizeSeismicEpicenter(lat, lon);
-              const place = f.properties.place || loc.preciseLabel;
-              return {
-                id: f.id,
-                title: f.properties.title || `M ${f.properties.mag} - ${place}`,
-                mag: Number(f.properties.mag),
-                time: timeMs,
-                time_iso: new Date(timeMs).toISOString(),
-                time_ist: formatClientIst(timeMs),
-                depth_km: Math.round(Math.abs(f.geometry.coordinates[2] || 10)),
-                place,
-                nearestDistrict: loc.nearestDistrict,
-                distanceKm: loc.distanceKm,
-                nearestFault: loc.nearestFault,
-                zoneClassification: loc.zoneClassification,
-                coordinates: [lon, lat] as [number, number],
-                source: 'USGS',
-                reviewStatus: 'Reviewed' as const,
-                externalUrl: f.properties.url,
-              };
-            })
-            .sort((a: USGSEvent, b: USGSEvent) => b.time - a.time);
-
-          setData(earthquakeData);
-          setRecentEvents(parsedEvents);
-          setActiveProviders('USGS FDSNWS (Direct)');
-          setLastUpdated(new Date());
-          setIsStale(false);
-        } else {
-          throw new Error('USGS direct failed');
-        }
-      } catch {
-        setIsStale(true);
-        setError('Unable to fetch live seismic data from NCS, EMSC, or USGS');
-      }
+      setIsStale(true);
+      setError('Unable to refresh live seismic catalog from server gateway');
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    if (!hasInitial) {
+      fetchData(false);
+    }
+  }, [fetchData, hasInitial]);
 
   // Sub-second EMSC WebSocket telemetry with instant district localization
   useEffect(() => {

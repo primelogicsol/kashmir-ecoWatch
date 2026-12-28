@@ -28,9 +28,9 @@ export default function EnergyInfrastructureSubmodulePage() {
     {
       id: 'hydropower-cascades',
       title: 'Run-of-the-River Hydropower Cascades',
-      metrics: '3,360 MW Operational | 15% Baseline E-Flow Compliance Deficit',
+      metrics: '3,360 MW Operational | 52% Winter E-Flow Deficit (15% Annual Mean)',
       description: 'Dams and headrace tunnels diverting high-altitude river flows, drying out natural river reaches (e.g. Kishanganga, Lower Jhelum), and fragmenting endemic cold-water fish habitats.',
-      source: 'Central Electricity Authority (CEA) & CPCB Hydrological Telemetry'
+      source: 'Central Electricity Authority (CEA) & CPCB Hydrological Benchmarks'
     },
     {
       id: 'linear-infrastructure',
@@ -42,24 +42,24 @@ export default function EnergyInfrastructureSubmodulePage() {
     {
       id: 'tunnels-muck',
       title: 'Deep Tunnel Boring & Muck Dumping Terraces',
-      metrics: '18.2 Million m³ Muck Volume | 14 Depleted Mountain Springs',
-      description: 'Tunnel excavation intercepting deep fracture bedrock aquifers, desiccating traditional gravity drinking springs while billions of cubic meters of loose muck are terraced along river corridors.',
+      metrics: '18.2M m³ Corridor Spoil (6.4M MT Hydro) | 14 Depleted Mountain Springs',
+      description: 'Tunnel excavation intercepting deep fracture bedrock aquifers, desiccating traditional gravity drinking springs while millions of cubic meters of loose muck are terraced along river corridors.',
       source: 'Ministry of Environment, Forest & Climate Change (MoEFCC) Monitoring'
     },
     {
       id: 'energy-transition',
       title: 'Grid Electrification & Mountain Renewable Transition',
-      metrics: '420 MW Solar Potential Mapped | 1,240 km Transmission Lines',
-      description: 'High-voltage transmission corridors traversing protected sub-alpine passes, balanced against localized solar-microgrid viability in high-altitude off-grid valleys.',
+      metrics: '420 MW Solar Potential Mapped | 1,240 km Transmission Grid (480 km EHV)',
+      description: 'High-voltage transmission corridors (480 km EHV 400/132 kV within 1,240 km regional grid) traversing protected sub-alpine passes, balanced against localized solar-microgrid viability in high-altitude off-grid valleys.',
       source: 'J&K Energy Development Agency (JKEDA) 2026 Strategy'
     }
   ];
 
   const majorProjects = [
-    { name: 'Kishanganga HEP (Gurez)', capacity: '330 MW', basin: 'Kishanganga / Neelum', muckVolume: '3.4M m³', eflowCompliance: 'Variable (Low in Winter)', status: 'Operational' },
-    { name: 'Uri-I & Uri-II HEP (Baramulla)', capacity: '720 MW', basin: 'Lower Jhelum Gorge', muckVolume: '4.8M m³', eflowCompliance: 'Compliant with Seasonal Spills', status: 'Operational' },
-    { name: 'Zojila Tunnel Construction (Sonamarg-Drass)', capacity: '14.2 km length', basin: 'Sind / Drass Divide', muckVolume: '5.1M m³', eflowCompliance: 'Spring Scour Monitored', status: 'Under Advanced Construction' },
-    { name: 'NH-44 Four-Lane Ramban-Banihal Sector', capacity: '36 km Expansion', basin: 'Bichleri / Chenab Tributaries', muckVolume: '4.9M m³', eflowCompliance: 'Active Slide Stabilization', status: 'Active Works' },
+    { name: 'Kishanganga HEP (Gurez)', capacity: '330 MW', basin: 'Kishanganga / Neelum', muckVolume: '3.2M m³', eflowCompliance: 'Variable (52% Winter Deficit)', status: 'Operational' },
+    { name: 'Uri-I & Uri-II HEP (Baramulla)', capacity: '720 MW', basin: 'Lower Jhelum Gorge', muckVolume: '4.4M m³', eflowCompliance: 'Compliant with Seasonal Spills', status: 'Operational' },
+    { name: 'Zojila Tunnel Construction (Sonamarg-Drass)', capacity: '14.2 km length', basin: 'Sind / Drass Divide', muckVolume: '4.9M m³', eflowCompliance: 'Spring Scour Monitored', status: 'Under Advanced Construction' },
+    { name: 'NH-44 Four-Lane Ramban-Banihal Sector', capacity: '36 km Expansion', basin: 'Bichleri / Chenab Tributaries', muckVolume: '4.5M m³', eflowCompliance: 'Active Slide Stabilization', status: 'Active Works' },
     { name: 'Lower Jhelum Baramulla Barrage', capacity: '105 MW', basin: 'Jhelum Outfall', muckVolume: '1.2M m³', eflowCompliance: 'Sediment Sluicing Active', status: 'Operational' },
   ];
 
@@ -86,10 +86,10 @@ export default function EnergyInfrastructureSubmodulePage() {
         }
         subtitle="Surveillance of mega-infrastructure impacts across fragile Himalayan geology: run-of-the-river hydroelectric cascades, trans-mountain railway tunnels, highway widening slopes, and riverbed muck disposal."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard
@@ -173,7 +173,7 @@ export default function EnergyInfrastructureSubmodulePage() {
         {/* Projects Table */}
         <section className="bg-slate-900/60 border border-white/10 rounded-2xl p-6">
           <h3 className="text-lg font-bold text-white mb-1">Major Himalayan Infrastructure Project Ledger</h3>
-          <p className="text-xs text-slate-400 mb-4">Official environmental compliance, muck generation, and hydrological footprint.</p>
+          <p className="text-xs text-slate-400 mb-4">Official environmental compliance, muck generation (18.2M m³ reconciled 5-corridor total, including ~6.4M MT hydro-tunnel spoil), and hydrological footprint.</p>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">

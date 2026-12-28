@@ -20,11 +20,17 @@ export default function GlaciersPage() {
   const categories = useMemo(() => [...new Set(glaciersData.map(g => g.category))].sort(), []);
   const districts  = useMemo(() => [...new Set(glaciersData.map(g => g.district))].filter(Boolean).sort(), []);
 
+  const isGlofOrSurgeGlacier = (g: WaterEntity): boolean =>
+    g.category === 'Surge Glacier' ||
+    g.hydrologicalData?.floodRisk === 'high' ||
+    g.hydrologicalData?.floodRisk === 'critical' ||
+    Boolean(g.threats?.some(t => /surge|proglacial|glof/i.test(t)));
+
   const totalCount = glaciersData.length; // 99
   const retreating = useMemo(() => glaciersData.filter(g => g.threats?.some(t => t.toLowerCase().includes('retreat') || t.toLowerCase().includes('melting'))).length, []);
   const valleyGlaciers = useMemo(() => glaciersData.filter(g => g.category === 'Valley Glacier').length, []);
   const cirqueGlaciers = useMemo(() => glaciersData.filter(g => g.category === 'Cirque Glacier' || g.category === 'Hanging Glacier').length, []);
-  const surgeAndGlosRisk = useMemo(() => glaciersData.filter(g => g.category === 'Surge Glacier' || g.hydrologicalData?.floodRisk === 'high' || g.hydrologicalData?.floodRisk === 'critical').length, []);
+  const surgeAndGlosRisk = useMemo(() => glaciersData.filter(isGlofOrSurgeGlacier).length, []);
   const highAlt = useMemo(() => glaciersData.filter(g => (g.elevation || 0) >= 4000).length, []);
   const karakoramCount = useMemo(() => glaciersData.filter(g => g.region === 'Ladakh' || g.region === 'Gilgit-Baltistan' || (g.elevation || 0) >= 4800).length, []);
   const totalGlaciatedArea = Math.round(glaciersData.reduce((sum, g) => sum + (g.area || 0), 0));
@@ -37,7 +43,7 @@ export default function GlaciersPage() {
       case 'cirque':
         return glaciersData.filter(g => g.category === 'Cirque Glacier' || g.category === 'Hanging Glacier');
       case 'glof':
-        return glaciersData.filter(g => g.category === 'Surge Glacier' || g.hydrologicalData?.floodRisk === 'high' || g.hydrologicalData?.floodRisk === 'critical');
+        return glaciersData.filter(isGlofOrSurgeGlacier);
       case 'retreating':
         return glaciersData.filter(g => g.threats?.some(t => t.toLowerCase().includes('retreat') || t.toLowerCase().includes('melting')));
       case 'highalt':

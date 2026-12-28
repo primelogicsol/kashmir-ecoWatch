@@ -93,7 +93,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '265 mm SWE (380 mm Normal)',
         status: 'Severe Deficit',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'SWE Deficit'
       },
       {
@@ -104,7 +104,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-18% Chill Accumulation',
         status: 'Ecological Alert',
         statusColor: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Chill Hours'
       },
       {
@@ -115,7 +115,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '+280 m Upward Shift',
         status: 'Thermal Line',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Isotherm'
       }
     ],
@@ -151,10 +151,10 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         title: 'Alpine Treeline Elevation Shifts',
         subtitle: 'Himalayan Birch (Betula utilis) climbing upward due to thermal stress',
         location: 'Great Himalayan Range',
-        metrics: '+68 m Treeline Advance',
+        metrics: '+65 m Treeline Advance',
         status: 'Ecotone Shift',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Treeline'
       },
       {
@@ -165,7 +165,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '340 km Fragmented',
         status: 'Severance',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Corridors'
       },
       {
@@ -176,7 +176,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '141 km² Prime Habitat',
         status: 'Refugia Node',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Hangul Range'
       }
     ],
@@ -184,7 +184,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
       { label: 'Very Dense Canopy Loss', value: '-8.4%', icon: 'Trees', color: 'text-rose-400' },
       { label: 'Fragmentation Index', value: '0.64 High', icon: 'Layers', color: 'text-amber-400' },
       { label: 'Linear Clearances', value: '340 km', icon: 'Compass', color: 'text-orange-400' },
-      { label: 'Treeline Displacement', value: '+68 m', icon: 'TrendingUp', color: 'text-emerald-400' },
+      { label: 'Treeline Displacement', value: '+65 m', icon: 'TrendingUp', color: 'text-emerald-400' },
       { label: 'Monitored Divisions', value: '10 Forest Div', icon: 'Map', color: 'text-teal-400' },
       { label: 'FSI Baseline Calibration', value: '1:50,000 RS', icon: 'Satellite', color: 'text-cyan-400' },
       { label: 'Total Forest Biome', value: '20,230 km²', icon: 'Shield', color: 'text-emerald-300' },
@@ -215,7 +215,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-46% Saffron Acreage',
         status: 'Soil Loss',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Saffron Soil'
       },
       {
@@ -226,7 +226,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '28 Active Points',
         status: 'Slope Hazard',
         statusColor: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Blasting'
       },
       {
@@ -237,7 +237,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '14 Active Failures',
         status: 'Geohazard',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Slope Slump'
       }
     ],
@@ -265,7 +265,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-16.2 m/yr Snout Retreat',
         status: 'Thermal Loss',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Kolahoi'
       },
       {
@@ -283,11 +283,11 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         id: 'wular',
         title: 'Wular Lake Siltation & Encroachment',
         subtitle: 'Willow plantation silt traps and peripheral agricultural conversion',
-        location: 'Bandipora (189 km²)',
+        location: 'Bandipora / Baramulla (116.64 km²)',
         metrics: '-34% Open Water Area',
         status: 'Severe Siltation',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Wular Basin'
       },
       {
@@ -298,7 +298,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-31.4% Spring Yield',
         status: 'Groundwater Alert',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Springshed'
       }
     ],
@@ -334,10 +334,10 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         title: 'High-Voltage Transmission Corridors',
         subtitle: 'Power grids traversing alpine passes causing bird collision risks',
         location: 'Peer Ki Gali & Mughal Road',
-        metrics: '132 kV / 400 kV Lines',
+        metrics: '480 km EHV (1,240 km Grid)',
         status: 'Flyway Risk',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Grid Lines'
       },
       {
@@ -345,10 +345,10 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         title: 'Tunnel Muck Dumping in Streams',
         subtitle: 'Uncontained rock muck causing catastrophic riverbed sedimentation',
         location: 'Chenab & Tributaries',
-        metrics: '6.4M MT Excavated Muck',
+        metrics: '18.2M m³ Spoil (6.4M MT Hydro)',
         status: 'Sediment Alert',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Muck Dumps'
       },
       {
@@ -359,18 +359,18 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '4,000 ha Footprint',
         status: 'Pastoral Impact',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Solar Arrays'
       }
     ],
     kpis: [
       { label: 'Cascade Projects Active', value: '14 Schemes', icon: 'Zap', color: 'text-amber-400' },
       { label: 'Dewatered River Reaches', value: '78 km', icon: 'Droplets', color: 'text-rose-400' },
-      { label: 'Tunnel Excavated Muck', value: '6.4M MT', icon: 'Mountain', color: 'text-orange-400' },
+      { label: 'Excavated Corridor Spoil', value: '18.2M m³ (6.4M MT Hydro)', icon: 'Mountain', color: 'text-orange-400' },
       { label: 'Flyway Collision Nodes', value: '8 Corridors', icon: 'Activity', color: 'text-yellow-400' },
       { label: 'River Basins Surveyed', value: '4 Basins', icon: 'Map', color: 'text-cyan-400' },
-      { label: 'Statutory Flow Deficits', value: '52% Below E-Flow', icon: 'TrendingDown', color: 'text-rose-400' },
-      { label: 'Grid Line Length', value: '480 km', icon: 'Compass', color: 'text-teal-400' },
+      { label: 'Winter E-Flow Deficit', value: '52% Winter (15% Annual)', icon: 'TrendingDown', color: 'text-rose-400' },
+      { label: 'Grid Line Length', value: '1,240 km (480 km EHV)', icon: 'Compass', color: 'text-teal-400' },
       { label: 'CEA Baseline Audit', value: 'Verified', icon: 'ShieldCheck', color: 'text-emerald-400' }
     ]
   },
@@ -398,7 +398,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '38 km Scoured Corridor',
         status: 'Severe Scour',
         statusColor: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Rambiara'
       },
       {
@@ -409,7 +409,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '24 Mining Leases',
         status: 'Flood Hazard',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Vaishaw'
       },
       {
@@ -420,7 +420,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '64 Active Plants',
         status: 'Dust & Effluent',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Stone Crushers'
       }
     ],
@@ -459,7 +459,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '1,800 ha/yr Converted',
         status: 'Soil Sealing',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Soil Sealing'
       },
       {
@@ -470,7 +470,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '650 MT Waste / Day',
         status: 'Leachate Alert',
         statusColor: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Landfill'
       },
       {
@@ -481,7 +481,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '28 Outfall Nodes',
         status: 'Eutrophication',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Urban Canals'
       }
     ],
@@ -520,7 +520,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Interferometric Coherence',
         status: 'All-Weather SAR',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'SAR Radar'
       },
       {
@@ -531,7 +531,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '40+ Year Monograph',
         status: 'Calibrated',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: '40-Yr Landsat'
       },
       {
@@ -542,7 +542,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '24 Trigger Criteria',
         status: 'Active Alerts',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Alert System'
       }
     ],
@@ -581,7 +581,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '180 Gauged Springs',
         status: 'Aquifer Polygons',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Springsheds'
       },
       {
@@ -592,7 +592,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '30m DEM Grids',
         status: 'Topographic Model',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: '30m DEM'
       },
       {
@@ -603,7 +603,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Cadastral Grids',
         status: 'Vector Bounds',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Cadastral GIS'
       }
     ],
@@ -642,7 +642,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Compounding Hydrology',
         status: 'Severe Risk',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Basin Cascades'
       },
       {
@@ -653,7 +653,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Habitat Constriction',
         status: 'Corridor Crisis',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Corridor Squeeze'
       },
       {
@@ -664,7 +664,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Thermal Traps',
         status: 'Microclimate Alert',
         statusColor: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Thermal Traps'
       }
     ],
@@ -703,7 +703,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Sub-Meter dGPS Fixes',
         status: 'Ground-Truthed',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'dGPS Control'
       },
       {
@@ -714,7 +714,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Statutory Reports',
         status: 'Government Audits',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Statutory Data'
       },
       {
@@ -725,7 +725,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '89.6% Kappa Accuracy',
         status: 'Statistically Verified',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Accuracy Matrix'
       }
     ],
@@ -764,7 +764,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Biennial Statutory Survey',
         status: 'FSI Monograph',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'FSI Report'
       },
       {
@@ -775,7 +775,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '118 km Riverbed Audit',
         status: 'NGT Benchmark',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'NGT Dossier'
       },
       {
@@ -786,7 +786,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '1981–2025 Station Records',
         status: 'IMD Climatology',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'IMD Monograph'
       }
     ],
@@ -825,7 +825,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '4 Core Sectors',
         status: 'Synchronized',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Coupling'
       },
       {
@@ -836,7 +836,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '100% Corroborated',
         status: 'Audited',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Protocol'
       },
       {
@@ -847,7 +847,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '6 Core Domains',
         status: 'Integrated',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Disciplines'
       }
     ],
@@ -886,7 +886,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '+3.8°C UHI Delta',
         status: 'Thermal Alert',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Thermal UHI'
       },
       {
@@ -897,7 +897,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '48% Buffer Severed',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Riparian'
       },
       {
@@ -908,7 +908,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '2,150 ha/yr Converted',
         status: 'Critical Alert',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Conversion'
       }
     ],
@@ -947,7 +947,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '340 ha Vegetated',
         status: 'Monitoring',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Karewa Regrade'
       },
       {
@@ -958,7 +958,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '85 ha Reconnected',
         status: 'In Progress',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Corridors'
       },
       {
@@ -969,7 +969,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '28 km Riparian Line',
         status: 'Verified',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Doodhganga'
       }
     ],
@@ -1008,7 +1008,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '420,000 m³ Deficit',
         status: 'Non-Compliant',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Replenishment'
       },
       {
@@ -1019,7 +1019,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '1,280 ha Audited',
         status: 'Audited / 62% Surv',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'CAMPA'
       },
       {
@@ -1030,7 +1030,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '64 km Perimeter Scanned',
         status: 'Enforcement',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Wetland Buffers'
       }
     ],
@@ -1069,7 +1069,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-9.4 m/yr (-24.6% Area)',
         status: 'High Ablation',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Thajiwas'
       },
       {
@@ -1080,7 +1080,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-8.1 m/yr (-22.5% Area)',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Harmukh'
       },
       {
@@ -1091,7 +1091,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-11.8 m/yr (-25.9% Area)',
         status: 'Severe Fragmentation',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Machoi'
       }
     ],
@@ -1130,7 +1130,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-55 ha (-19.0%)',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Nigeen'
       },
       {
@@ -1141,7 +1141,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-2,270 ha (-36.9%)',
         status: 'Active Dredging / Siltation',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Wular Basin'
       },
       {
@@ -1152,7 +1152,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-48 ha (-17.1%)',
         status: 'Limnological Stress',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Manasbal'
       }
     ],
@@ -1191,7 +1191,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-3,920 ha Net Deficit',
         status: 'Irreversible Loss',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Karewa Ledger'
       },
       {
@@ -1202,7 +1202,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-9,300 ha Net Deficit',
         status: 'Severe Attrition',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Forest Ledger'
       },
       {
@@ -1213,7 +1213,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-90 km Net Deficit',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'River Ledger'
       }
     ],
@@ -1252,7 +1252,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '+42 m Bed Widening',
         status: 'Severe Ecosystem Disturbance',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Rambiara River'
       },
       {
@@ -1263,7 +1263,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '3.1 m/yr Lateral Erosion',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Veshaw River'
       },
       {
@@ -1274,7 +1274,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '2.8m Bed Incision',
         status: 'NGT Benchmark',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Doodhganga'
       }
     ],
@@ -1313,7 +1313,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-22.4% Seasonal Discharge',
         status: 'High Vigilance',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Verinag Karst'
       },
       {
@@ -1324,7 +1324,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '48 Zero-Flow Days/yr',
         status: 'Severe Stress',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Budgam Springs'
       },
       {
@@ -1335,7 +1335,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '7.8 m³/s Peak Flow',
         status: 'Stable / Monitored',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Kokernag Karst'
       }
     ],
@@ -1374,7 +1374,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '86.2 / 100 Critical Stress',
         status: 'Critical Flood Risk',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Central Sink'
       },
       {
@@ -1385,7 +1385,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '64.0 / 100 Moderate Stress',
         status: 'Hydropower Impact',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Sind Basin'
       },
       {
@@ -1396,7 +1396,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '82.4 / 100 Severe Stress',
         status: 'Eutrophication Alert',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Wular Sink'
       }
     ],
@@ -1435,7 +1435,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-31.7% Marsh Area',
         status: 'Severe Fragmentation',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Haigam'
       },
       {
@@ -1446,7 +1446,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-23.5% Water Surface',
         status: 'High Vigilance',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Shallabugh'
       },
       {
@@ -1457,7 +1457,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-48.2% Open Marsh',
         status: 'Seasonal Desiccation',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Mirgund'
       }
     ],
@@ -1496,7 +1496,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '28 ha Infilled',
         status: 'Encroachment Alert',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Hokersar Atlas'
       },
       {
@@ -1507,7 +1507,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '64 ha Fragmented',
         status: 'Canopy Loss',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Forest Atlas'
       },
       {
@@ -1518,7 +1518,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '86 ha Excavated',
         status: 'NGT Oversight',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Mining Atlas'
       }
     ],
@@ -1539,26 +1539,26 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
     badge: 'Automated Alert Feed',
     showcaseItems: [
       {
-        id: 'tier1-alerts',
-        title: 'Tier 1: Ground-Verified Encroachments',
-        subtitle: 'Confirmed land transformation backed by dual specialist sign-off and GPS ground survey',
+        id: 'tier2-verified',
+        title: 'Tier 2: Scientifically Verified Findings',
+        subtitle: 'Confirmed land transformation backed by dual specialist sign-off, PlanetScope 3m & Khasra survey',
         location: 'Basin-Wide Hotspots',
-        metrics: '28 Confirmed Sites',
-        status: 'Verified Alert',
-        statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/protected-network.png',
-        short: 'Tier 1 Alerts'
+        metrics: '28 Audited Sites',
+        status: 'Tier 2 Verified',
+        statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+        src: '/images/earth-human-impact/ehii-command-center-satellite.jpg',
+        short: 'Tier 2 Verified'
       },
       {
-        id: 'tier2-alerts',
-        title: 'Tier 2: Candidate Spectral Anomalies',
-        subtitle: 'Automated threshold exceedance in NDVI decline or Bare Soil Index (BSI) pending inspection',
+        id: 'tier1-prelim',
+        title: 'Tier 1: Preliminary Candidate Anomalies',
+        subtitle: 'Automated threshold exceedance in NDVI decline or Bare Soil Index (BSI) under peer review',
         location: 'Satellite Surveillance Grid',
-        metrics: '42 Candidate Sites',
-        status: 'Under Review',
+        metrics: '14 In Review Queue',
+        status: 'Tier 1 Review',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
-        short: 'Tier 2 Alerts'
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+        short: 'Tier 1 Queue'
       },
       {
         id: 'insar-alerts',
@@ -1568,30 +1568,30 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '12 Creep Polygons',
         status: 'Geotech Alert',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'InSAR Creep'
       },
       {
         id: 'dredge-alerts',
         title: 'Riverbed Depth Exceedance Alerts',
-        subtitle: 'Multi-temporal elevation differencing flagging mining pits exceeding statutory 3m depths',
+        subtitle: 'Multi-temporal elevation differencing flagging mining pits exceeding statutory depth limits',
         location: 'Jhelum & Doodhganga',
-        metrics: '18 Scour Violations',
-        status: 'Statutory Notice',
+        metrics: '18 Scour Polygons',
+        status: 'Statutory Audit',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Dredge Depth'
       }
     ],
     kpis: [
-      { label: 'Active Satellite Alerts', value: '42 Active Alerts', icon: 'BellRing', color: 'text-amber-400' },
-      { label: 'Tier-1 Verified Violations', value: '18 High Severity', icon: 'AlertTriangle', color: 'text-rose-400' },
-      { label: 'Field Verification Rate', value: '88% Investigated', icon: 'ShieldCheck', color: 'text-emerald-400' },
-      { label: 'False Alarm Rejection', value: '<6% False Triggers', icon: 'CheckCircle2', color: 'text-cyan-400' },
+      { label: 'Tracked Change Polygons', value: '42 Polygons', icon: 'BellRing', color: 'text-amber-400' },
+      { label: 'Tier-2 Verified Findings', value: '28 Audited Sites', icon: 'CheckCircle2', color: 'text-teal-400' },
+      { label: 'Tier-1 Review Queue', value: '14 Candidate Sites', icon: 'AlertTriangle', color: 'text-amber-300' },
+      { label: 'False Alarm Rejection', value: '<6% False Triggers', icon: 'ShieldCheck', color: 'text-cyan-400' },
       { label: 'Mean Ingestion Latency', value: '48 Hours Post-Pass', icon: 'Clock', color: 'text-teal-400' },
       { label: 'Constellation Feeds', value: 'Sentinel-2 & SAR-1', icon: 'Satellite', color: 'text-white' },
-      { label: 'Court Evidence Submissions', value: '6 NGT Filings', icon: 'FileText', color: 'text-emerald-300' },
-      { label: 'Community Alert Dispatch', value: 'Instant RSS / SMS', icon: 'TrendingUp', color: 'text-slate-300' }
+      { label: 'Court Evidence Dossiers', value: '6 NGT Filings', icon: 'FileText', color: 'text-emerald-300' },
+      { label: 'Featured Public Dossiers', value: '5 Audit Records', icon: 'TrendingUp', color: 'text-slate-300' }
     ]
   },
 
@@ -1618,7 +1618,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '+310% Built Extent',
         status: 'Continuous Timeline',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Urban Conurbation'
       },
       {
@@ -1629,7 +1629,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '-36.9% Water Area',
         status: 'Archival Verified',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Wular Retro'
       },
       {
@@ -1640,7 +1640,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '664 m Linear Retreat',
         status: 'Cryosphere Record',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Kolahoi Retro'
       }
     ],
@@ -1679,7 +1679,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '6-Day Radar Pass',
         status: 'Coherence Calibrated',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Sentinel-1 SAR'
       },
       {
@@ -1690,7 +1690,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '16-Day Thermal Cycle',
         status: 'LST Composite Active',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Landsat-9'
       },
       {
@@ -1701,7 +1701,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '3m High-Res Cadastral',
         status: 'On-Demand Tasking',
         statusColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'PlanetScope'
       }
     ],
@@ -1740,7 +1740,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Package DOS-2026-02',
         status: 'NGT Evidence Record',
         statusColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Hokersar Dossier'
       },
       {
@@ -1751,7 +1751,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Package DOS-2026-03',
         status: 'Published Open Access',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Forest Dossier'
       },
       {
@@ -1762,7 +1762,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: 'Package DOS-2026-04',
         status: 'Court Benchmark',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Mining Dossier'
       }
     ],
@@ -1801,7 +1801,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '2.5 cm Ground Resolution',
         status: 'Active Flight Missions',
         statusColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30',
-        src: '/images/bear.png',
+        src: '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
         short: 'Drone Survey'
       },
       {
@@ -1812,7 +1812,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '100% Parcel Checked',
         status: 'Statutory Validation',
         statusColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-        src: '/images/tiger.png',
+        src: '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
         short: 'Cadastral Check'
       },
       {
@@ -1823,7 +1823,7 @@ export const EHII_HERO_CONFIGS: Record<string, EhiiSubmoduleHeroConfig> = {
         metrics: '38 Active Ground Units',
         status: 'Community Validated',
         statusColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-        src: '/images/markhor.png',
+        src: '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
         short: 'Ground Sentinels'
       }
     ],

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { AlertItem, getActiveAlerts } from '@/data/alert-registry';
 import { allowForcedUpstreamRefresh } from '@/lib/seo/admin-session';
+import { fetchVerifiedJkLadakhSachetAlerts } from '@/lib/sachet-cap-ingestion';
 
 export const dynamic = 'force-dynamic';
 
@@ -125,8 +126,9 @@ export async function GET(request: Request) {
 
       try {
         // Batch all 3 NWP forecast points (Srinagar, Ramban NH-44, Zoji La Pass) into ONE Open-Meteo call
-        // to eliminate partial 429 drops that previously caused 6 vs 7 alert count drift!
-        const [airQualityRes, floodRes, usgsQuakesRes, multiWeatherRes] = await Promise.all([
+        // alongside official NDMA SACHET CAP 1.2 alerts for Jammu & Kashmir and Ladakh!
+        const [sachetResult, airQualityRes, floodRes, usgsQuakesRes, multiWeatherRes] = await Promise.all([
+          fetchVerifiedJkLadakhSachetAlerts(),
           fetchWithTimeout(
             'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=34.0837&longitude=74.7973&current=pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,us_aqi,european_aqi&timezone=UTC'
           ),
@@ -140,6 +142,75 @@ export async function GET(request: Request) {
             'https://api.open-meteo.com/v1/forecast?latitude=34.0837,33.24,34.28&longitude=74.7973,75.19,75.50&current=temperature_2m,relative_humidity_2m,precipitation,snow_depth,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&past_days=2&forecast_days=1&timezone=UTC'
           ),
         ]);
+
+        // ──────────────────────────────────────────────────────────────────────
+        // 0. Official NDMA SACHET CAP 1.2 Advisories (DRDO-DGRE / J&K & Ladakh SDMA / IMD / CWC)
+        // ──────────────────────────────────────────────────────────────────────
+        for (const cap of sachetResult.alerts.slice(0, 8)) {
+          const hay = `${cap.event} ${cap.title}`.toLowerCase();
+          const category: AlertItem['category'] = /\bavalanche\b/.test(hay)
+            ? 'avalanche'
+            : /\bflood|cloudburst\b/.test(hay)
+              ? 'flood'
+              : /\blandslide|mudslide\b/.test(hay)
+                ? 'landslide'
+                : /\bfire\b/.test(hay)
+                  ? 'fire'
+                  : 'storm';
+          const severity: AlertItem['severity'] =
+            cap.dangerLevel === 'Critical'
+              ? 'critical'
+              : cap.dangerLevel === 'High'
+                ? 'high'
+                : cap.dangerLevel === 'Moderate'
+                  ? 'moderate'
+                  : 'low';
+          const modulePath =
+            category === 'avalanche'
+              ? '/hazard-intelligence/avalanches'
+              : category === 'flood'
+                ? '/hazard-intelligence/floods'
+                : category === 'landslide'
+                  ? '/hazard-intelligence/landslides'
+                  : '/hazard-intelligence/atmospheric-systems/western-disturbances';
+
+          liveAlerts.push({
+            id: `sachet-cap-${cap.identifier}`,
+            title: `Official CAP Bulletin: ${cap.title}`,
+            category,
+            severity,
+            status: 'active',
+            district: cap.districts[0] || cap.district || 'Srinagar',
+            affectedArea: cap.areaDesc || cap.districts.join(', ') || 'Jammu & Kashmir / Ladakh',
+            issued: cap.sentIso || nowIso,
+            updated: nowIso,
+            expires: cap.expiresIso || new Date(now.getTime() + 24 * 3600 * 1000).toISOString(),
+            source: 'institutional',
+            issuedBy: `${cap.issuingAuthority} (via NDMA SACHET CAP 1.2)`,
+            summary: cap.description || cap.title,
+            cause: `Official Common Alerting Protocol (CAP 1.2) bulletin (${cap.identifier}).`,
+            guidance: {
+              summary: cap.instruction || 'Follow official SDMA, DRDO-DGRE, IMD, and District Control Room safety directives.',
+              actions: [
+                cap.instruction || 'Avoid movement into snow-avalanche slopes, flooded nallahs, or closed mountain passes',
+                `Affected Districts: ${cap.districts.join(', ') || cap.areaDesc}`,
+                `Official Source: ${cap.link}`,
+              ],
+              travelImpact: 'Verify mountain highway status with J&K Traffic Police HQ before transit.',
+              urgency: severity === 'critical' || severity === 'high' ? 'urgent' : 'advisory',
+            },
+            relatedModule: 'hazard-intelligence',
+            relatedModulePath: modulePath,
+            updates: [
+              {
+                timestamp: cap.sentIso || nowIso,
+                action: 'NDMA SACHET CAP 1.2 Ingested',
+                note: cap.title,
+              },
+            ],
+            tags: ['ndma-sachet', 'cap-1.2', category, 'official-warning'],
+          });
+        }
 
         // ──────────────────────────────────────────────────────────────────────
         // 1. Air Quality Model Screening (Srinagar CAMS 11 km Grid)
@@ -500,8 +571,11 @@ export async function GET(request: Request) {
             const humidity = Math.round(srinagarData.current.relative_humidity_2m ?? 60);
             const wind = Number((srinagarData.current.wind_speed_10m ?? 5).toFixed(1));
 
-            let category: 'fire' | 'heatwave' | 'storm' = 'fire';
-            let title = 'NWP Fire-Weather & Thermal Screening: Nominal — Kashmir Valley';
+            let category: 'fire' | 'heatwave' | 'storm' = currentTemp < 15 ? 'storm' : 'fire';
+            let title =
+              currentTemp < 15
+                ? `NWP Winter Valley Meteorology (${currentTemp}°C, ${humidity}% RH) — Srinagar`
+                : 'NWP Fire-Weather & Thermal Screening: Nominal — Kashmir Valley';
             let severity: 'low' | 'moderate' | 'high' | 'critical' = 'low';
 
             if (maxTemp >= 35 || currentTemp >= 33) {

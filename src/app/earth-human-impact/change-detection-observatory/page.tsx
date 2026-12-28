@@ -49,7 +49,9 @@ export default function ChangeDetectionObservatoryHubPage() {
   const activePilot = GEOGRAPHIC_PILOT_STUDIES.find(p => p.id === selectedPilot) || GEOGRAPHIC_PILOT_STUDIES[0];
   const activeCapability = PRIORITY_DETECTION_CAPABILITIES.find(c => c.id === activeCapabilityTab) || PRIORITY_DETECTION_CAPABILITIES[0];
 
-  const preliminaryAlerts = SATELLITE_CHANGE_ALERTS.filter(a => a.tier === 'Tier 1: Preliminary Alert');
+  const preliminaryAlerts = SATELLITE_CHANGE_ALERTS.filter(
+    a => a.tier === 'Tier 1: Preliminary Alert' && a.status !== 'Rejected / Corrected'
+  );
   const verifiedFindings = SATELLITE_CHANGE_ALERTS.filter(a => a.tier === 'Tier 2: Scientifically Verified Finding');
 
   return (

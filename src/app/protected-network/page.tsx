@@ -110,7 +110,7 @@ const intelligenceCards = [
     description: 'Pressure signals and conservation alerts',
     icon: AlertTriangle,
     href: '/protected-network/monitoring-and-threats',
-    metrics: { value: '17', label: 'Active alerts' },
+    metrics: { value: '17', label: 'Documented conservation pressures' },
   },
   {
     title: 'Human–Wildlife Conflict',
@@ -234,7 +234,7 @@ export default function ProtectedNetworkPage() {
             </div>
           </div>
         }
-        subtitle="A geospatial conservation intelligence layer mapping Kashmir's protected areas, wetlands, wildlife corridors, and sensitive ecosystems. Integrating biodiversity data, habitat assessments, and real-time threat signals for monitoring and spatial analysis."
+        subtitle="A geospatial conservation intelligence layer mapping Kashmir's protected areas, wetlands, wildlife corridors, and sensitive ecosystems. Integrating biodiversity data, habitat assessments, and documented conservation pressure signals for monitoring and spatial analysis."
         icon={<Shield className="w-6 h-6 text-emerald-400" />}
         label="Conservation Intelligence"
         images={[

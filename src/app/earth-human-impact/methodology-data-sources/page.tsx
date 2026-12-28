@@ -85,10 +85,10 @@ export default function MethodologyDataSourcesPage() {
         }
         subtitle="Technical documentation detailing satellite constellations, atmospheric correction algorithms, PostGIS spatial indexing, and non-negotiable scientific safeguards."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

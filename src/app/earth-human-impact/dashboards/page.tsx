@@ -68,10 +68,10 @@ export default function EarthHumanImpactDashboardsPage() {
         }
         subtitle="Cross-domain spatial dashboards tracking human pressure index, land conversion velocities, surface albedo heat islands, and riparian buffer integrity across Kashmir."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

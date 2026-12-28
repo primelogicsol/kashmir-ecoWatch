@@ -74,7 +74,7 @@ export interface RestorationInterventionRecord {
   targetLandscape: string;
   targetMetric: string;
   quantitativeMilestone: string;
-  verificationStatus: 'Verified by Telemetry' | 'Under Audit' | 'Proposed';
+  verificationStatus: 'Multi-Sensor EO & Audit Synthesis' | 'Under Audit' | 'Proposed';
   completionYear: string;
 }
 
@@ -512,7 +512,7 @@ export const RESTORATION_TRACKER_DATA: RestorationInterventionRecord[] = [
     targetLandscape: 'Wular Lake southern littoral fringe (3,100 ha)',
     targetMetric: 'Open water surface area restoration and willow removal',
     quantitativeMilestone: '1,250 hectares cleared of commercial willow; 4.5M m³ silt removed into geotextile bunds',
-    verificationStatus: 'Verified by Telemetry',
+    verificationStatus: 'Multi-Sensor EO & Audit Synthesis',
     completionYear: '2026 Target'
   },
   {
@@ -534,7 +534,7 @@ export const RESTORATION_TRACKER_DATA: RestorationInterventionRecord[] = [
     targetLandscape: 'Hokersar Wetland Reserve boundary (14.2 km perimeter)',
     targetMetric: 'Elimination of construction encroachment and sewage interceptor dyke',
     quantitativeMilestone: '11.8 km demarcated; 14 illegal commercial fill attempts intercepted and reversed',
-    verificationStatus: 'Verified by Telemetry',
+    verificationStatus: 'Multi-Sensor EO & Audit Synthesis',
     completionYear: '2026 Active'
   },
   {

@@ -87,10 +87,10 @@ export default function ForestsLandscapesSubmodulePage() {
         }
         subtitle="Quantitative assessment of canopy density changes, forest carbon dynamics, wildlife corridor fragmentation, and sub-alpine ecotone degradation across Kashmir's coniferous landscapes."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/publications/forestry-betula-treeline-lidar.jpg',
+          '/images/protected-network/protected-corridors-connectivity-passes.jpg',
+          '/images/protected-network/protected-national-parks-dachigam.jpg',
+          '/images/earth-human-impact/ehii-command-center-satellite.jpg'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

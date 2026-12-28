@@ -168,7 +168,7 @@ export default function WaterSystemsPage() {
         icon={<Droplet className="w-6 h-6 text-emerald-400" />}
         title={<>
           <KewBrandIdentity />
-          <span className="block whitespace-normal break-words bg-gradient-to-r from-emerald-400 to-emerald-300 bg-clip-text text-transparent">Water Systems</span>
+          <span className="block whitespace-normal break-words leading-[1.12] overflow-visible bg-gradient-to-r from-emerald-400 to-emerald-300 bg-clip-text text-transparent">Water Systems</span>
         </>}
         subtitle="Water Systems is a complete hydrological, ecological, aquatic, water-quality, watershed, cryosphere, flood-risk, and restoration intelligence system for all mapped water-related landscapes and processes across Kashmir."
         actions={
@@ -226,13 +226,13 @@ export default function WaterSystemsPage() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">
-                    Western Himalayan Hydrological & Limnological Telemetry
+                    Western Himalayan Hydrological &amp; Limnological Registry
                   </span>
                   <Badge variant="success" size="sm" className="text-[9px]">
-                    Basin Ingestion Live
+                    Baseline Inventory Synchronized
                   </Badge>
                   <span className="text-[10px] text-emerald-400/90 font-mono">
-                    NWIA (2010) + Open-Meteo ECMWF Hydro
+                    NWIA (2010) · DEERS (2012) · CAG/UoK (2025)
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -247,7 +247,7 @@ export default function WaterSystemsPage() {
               </div>
               <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center gap-1.5 text-[11px]">
                 <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Streamflow: <strong>Synchronized</strong></span>
+                <span>Hydrological Screening: <strong>GloFAS v4 + NWP</strong></span>
               </div>
             </div>
           </div>

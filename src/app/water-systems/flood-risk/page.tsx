@@ -20,12 +20,18 @@ export default function FloodRiskPage() {
   const categories = useMemo(() => [...new Set(floodRiskZones.map(f => f.category))].sort(), []);
   const districts  = useMemo(() => [...new Set(floodRiskZones.map(f => f.district))].filter(Boolean).sort(), []);
 
-  const totalCount = floodRiskZones.length; // 6
+  const isGlacialFloodZone = (f: WaterEntity): boolean =>
+    Boolean(
+      f.floodRiskData?.floodType?.toLowerCase().includes('glacial') ||
+      f.threats?.some(t => t.toLowerCase().includes('glacial'))
+    );
+
+  const totalCount = floodRiskZones.length; // 6 core Kashmir Valley floodplain corridors (within 36 regional flood zones)
   const criticalRisk = useMemo(() => floodRiskZones.filter(f => f.floodRiskData?.riskLevel === 'critical').length, []);
   const highRisk     = useMemo(() => floodRiskZones.filter(f => f.floodRiskData?.riskLevel === 'high').length, []);
   const modLowRisk   = useMemo(() => floodRiskZones.filter(f => f.floodRiskData?.riskLevel === 'moderate' || f.floodRiskData?.riskLevel === 'low').length, []);
   const flash        = useMemo(() => floodRiskZones.filter(f => f.floodRiskData?.floodType?.includes('flash')).length, []);
-  const glacial      = useMemo(() => floodRiskZones.filter(f => f.floodRiskData?.floodType?.includes('glacial')).length, []);
+  const glacial      = useMemo(() => floodRiskZones.filter(isGlacialFloodZone).length, []);
 
   // Filtered zones for listing grid
   const displayedZones = useMemo(() => {
@@ -39,7 +45,7 @@ export default function FloodRiskPage() {
       case 'urban':
         return floodRiskZones.filter(f => f.name.toLowerCase().includes('srinagar') || f.category?.toLowerCase().includes('urban'));
       case 'glacial':
-        return floodRiskZones.filter(f => f.floodRiskData?.floodType?.includes('glacial'));
+        return floodRiskZones.filter(isGlacialFloodZone);
       case 'all':
       default:
         return floodRiskZones;
@@ -49,20 +55,20 @@ export default function FloodRiskPage() {
   return (
     <WaterEntityListingPage
       title="Western Himalayan Flood & Hydrological Risk"
-      description="Hydrological early warning and vulnerability mapping across Kashmir's major floodplains, flash-flood tributary corridors, gauge telemetry posts, wetland flood attenuation basins, and breach-prone embankments."
+      description="Baseline floodplain vulnerability and I&FC gauge-benchmark profiles across 6 core Kashmir Valley floodplains & tributary corridors (nested within KEW's 36-zone regional flood intelligence network), mapping Jhelum warning/danger marks, wetland flood attenuation basins, and breach-prone embankments."
       icon="AlertTriangle"
       color="from-red-500 via-rose-600 to-amber-600"
       entities={displayedZones}
       entityType="Flood Risk Zones"
       kpis={[
-        { label: 'Total Risk Zones Mapped', value: totalCount, icon: 'MapPin' },
+        { label: 'Core Valley Zones (of 36)', value: totalCount, icon: 'MapPin' },
         { label: 'Critical Inundation Risk', value: criticalRisk, icon: 'AlertOctagon', color: 'text-red-400' },
         { label: 'High Vulnerability',     value: highRisk,     icon: 'AlertCircle',  color: 'text-orange-400' },
-        { label: 'Moderate / Buffered',    value: modLowRisk,  icon: 'Shield',       color: 'text-emerald-400' },
+        { label: 'Moderate / Buffered',    value: modLowRisk,   icon: 'Shield',       color: 'text-emerald-400' },
         { label: 'Flash Flood Torrents',   value: flash,        icon: 'Zap',          color: 'text-amber-400' },
         { label: 'Glacial Melt / GLOF',    value: glacial,      icon: 'Mountain',     color: 'text-sky-400' },
         { label: 'Districts Monitored',    value: districts.length, icon: 'Map' },
-        { label: 'Flood Alert Stream',     value: 'Active',     icon: 'Eye',          color: 'text-teal-400' },
+        { label: 'Gauge Reference',        value: 'Baseline Benchmarks', icon: 'Eye', color: 'text-teal-400' },
       ]}
       filters={{ districts, categories }}
       getEntitySlug={entity => `/water-systems/flood-risk/${entity.slug}`}

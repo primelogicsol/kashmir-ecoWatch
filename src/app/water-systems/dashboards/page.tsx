@@ -17,85 +17,78 @@ import { updatedWaterSystemsMetrics } from '@/data/water-systems';
 
 const dashboardModules = [
   {
-    title: 'Water Quality Dashboard',
-    description: 'Real-time water quality parameters across lakes, rivers, and springs with trend analysis',
+    title: 'Water Quality Reference Atlas',
+    description: 'Published CPCB/JKPCC & institutional water quality parameters across 65 lake, river, and spring benchmark sites',
     icon: Droplet,
     color: 'from-cyan-500 to-blue-600',
-    metrics: ['pH Levels', 'Dissolved Oxygen', 'Turbidity', 'Contaminants'],
-    status: 'Live' as const,
-    statusVariant: 'success' as const,
+    metrics: ['pH Levels', 'Dissolved Oxygen', 'Turbidity', 'Nutrients & BOD'],
+    status: 'Baseline Registry' as const,
+    statusVariant: 'info' as const,
     route: '/water-systems/water-quality',
   },
   {
-    title: 'Hydrological Monitoring',
-    description: 'Flow rates, water levels, and discharge monitoring across all water systems',
+    title: 'Hydrological Synthesis Observatory',
+    description: 'Basin-scale discharge routing, snowmelt regimes, and hydrological synthesis across major watersheds',
     icon: Waves,
     color: 'from-blue-500 to-indigo-600',
-    metrics: ['Flow Velocity', 'Discharge Rate', 'Water Level', 'Seasonal Variation'],
-    status: 'Live' as const,
-    statusVariant: 'success' as const,
+    metrics: ['GloFAS v4 Routing', 'Catchment Runoff', 'Seasonal Regimes', 'Basin Inventory'],
+    status: 'Model + Inventory' as const,
+    statusVariant: 'info' as const,
     route: '/water-systems/dashboards/water-intelligence',
   },
   {
-    title: 'Lake Health Scorecard',
-    description: 'Comprehensive health assessment of all Kashmir lakes with multi-metric scoring',
+    title: 'Lake Health Scorecard (521 Lakes)',
+    description: 'Reconciled 521-lake Kashmir Division inventory (DEERS 2012, CAG 2025, UoK 2025) with 22 trophic-verified baselines',
     icon: Thermometer,
     color: 'from-emerald-500 to-teal-600',
-    metrics: ['Trophic State', 'Biodiversity Index', 'Pollution Load', 'Recovery Rate'],
-    status: 'Live' as const,
+    metrics: ['521 Master Lakes', 'Trophic Status', 'Morphometry', 'Anthropogenic Stress'],
+    status: 'Verified Registry' as const,
     statusVariant: 'success' as const,
     route: '/water-systems/lakes',
   },
   {
     title: 'Algal Bloom Intelligence',
-    description: 'Early warning and monitoring of harmful algal blooms across water bodies',
+    description: 'Copernicus Sentinel-2 MSI (10–20m) NDCI optical chlorophyll-a screening across 48 candidate basins + STP benchmarks',
     icon: Activity,
     color: 'from-amber-500 to-orange-600',
-    metrics: ['Chlorophyll-a', 'Cyanobacteria', 'Bloom Risk', 'NDCI Proxy'],
-    status: 'Live' as const,
-    statusVariant: 'success' as const,
+    metrics: ['Sentinel-2 NDCI', 'Chlorophyll Proxy', '48 Candidate Basins', '12 STP Audits'],
+    status: 'Archival Sentinel-2' as const,
+    statusVariant: 'warning' as const,
     route: '/hazard-intelligence/algal-bloom-intelligence',
   },
   {
-    title: 'Flood Risk & Forecasting',
-    description: 'Real-time flood risk assessment with water level monitoring and forecast models',
+    title: 'Flood Risk & Sub-Basin Forecasting',
+    description: 'Server-cached Copernicus GloFAS v4 discharge routing fused with hourly sub-basin storm rainfall & NDMA CAP warnings',
     icon: AlertTriangle,
     color: 'from-red-500 to-rose-600',
-    metrics: ['Risk Zones', 'Water Level', 'Precipitation', 'Forecast Window'],
-    status: 'Live' as const,
+    metrics: ['36 Flood Zones', '6h/24h/72h NWP Rain', 'NDMA CAP Alerts', 'Statutory Stages'],
+    status: 'SSR + SWR Synced' as const,
     statusVariant: 'success' as const,
     route: '/hazard-intelligence/floods',
   },
   {
-    title: 'Watershed Intelligence',
-    description: 'Catchment-scale analysis of water availability, quality, and ecological health',
+    title: 'Watershed & Micro-Catchment Atlas',
+    description: '28 profiled macro-basins nested within 375 GIS-delineated micro-watersheds across Jhelum, Chenab, and Indus systems',
     icon: Map,
     color: 'from-green-500 to-emerald-600',
-    metrics: ['Catchment Area', 'Runoff Volume', 'Groundwater Recharge', 'Land Use'],
-    status: 'Live' as const,
-    statusVariant: 'success' as const,
+    metrics: ['28 Macro-Basins', '375 Micro-Units', 'Sediment Yield', 'Cryosphere Share'],
+    status: 'GIS Inventory' as const,
+    statusVariant: 'info' as const,
     route: '/water-systems/watersheds',
   },
 ];
 
-const performanceMetrics = [
-  { label: 'Monitoring Stations', value: '234', trend: '+12', icon: Database },
-  { label: 'Daily Samples', value: '1,847', trend: '+8%', icon: BarChart3 },
-  { label: 'Active Alerts', value: '7', trend: '-3', icon: AlertTriangle },
-  { label: 'Data Points', value: '2.4M', trend: '+15%', icon: LineChart },
-];
-
 const districtWaterStress = [
-  { district: 'Srinagar', stress: 78, status: 'High' as const, aqi: 187, waterQuality: 'Poor' as const },
-  { district: 'Anantnag', stress: 62, status: 'Moderate' as const, aqi: 142, waterQuality: 'Moderate' as const },
-  { district: 'Baramulla', stress: 48, status: 'Low' as const, aqi: 98, waterQuality: 'Good' as const },
-  { district: 'Pulwama', stress: 71, status: 'High' as const, aqi: 156, waterQuality: 'Poor' as const },
-  { district: 'Budgam', stress: 52, status: 'Moderate' as const, aqi: 118, waterQuality: 'Moderate' as const },
-  { district: 'Ganderbal', stress: 45, status: 'Low' as const, aqi: 76, waterQuality: 'Good' as const },
-  { district: 'Kupwara', stress: 38, status: 'Low' as const, aqi: 64, waterQuality: 'Good' as const },
-  { district: 'Bandipora', stress: 58, status: 'Moderate' as const, aqi: 94, waterQuality: 'Moderate' as const },
-  { district: 'Kulgam', stress: 46, status: 'Low' as const, aqi: 74, waterQuality: 'Good' as const },
-  { district: 'Shopian', stress: 42, status: 'Low' as const, aqi: 71, waterQuality: 'Good' as const },
+  { district: 'Srinagar', stress: 78, status: 'High' as const, masterLakes: 55, primaryBasin: 'Dal–Anchar–Jhelum Urban', waterQuality: 'Poor' as const },
+  { district: 'Anantnag', stress: 62, status: 'Moderate' as const, masterLakes: 104, primaryBasin: 'Lidder–Bringi–Verinag Karst', waterQuality: 'Moderate' as const },
+  { district: 'Baramulla', stress: 48, status: 'Low' as const, masterLakes: 105, primaryBasin: 'Lower Jhelum–Pohru–Ferozepora', waterQuality: 'Good' as const },
+  { district: 'Pulwama', stress: 71, status: 'High' as const, masterLakes: 26, primaryBasin: 'Romshi–Rambiara–Pampore', waterQuality: 'Poor' as const },
+  { district: 'Budgam', stress: 52, status: 'Moderate' as const, masterLakes: 45, primaryBasin: 'Doodhganga–Sukhnag Karewa', waterQuality: 'Moderate' as const },
+  { district: 'Ganderbal', stress: 45, status: 'Low' as const, masterLakes: 49, primaryBasin: 'Sindh–Harmukh–Manasbal', waterQuality: 'Good' as const },
+  { district: 'Kupwara', stress: 38, status: 'Low' as const, masterLakes: 66, primaryBasin: 'Pohru–Kishanganga–Lolab', waterQuality: 'Good' as const },
+  { district: 'Bandipora', stress: 58, status: 'Moderate' as const, masterLakes: 29, primaryBasin: 'Wular–Madhumati–Gurez', waterQuality: 'Moderate' as const },
+  { district: 'Kulgam', stress: 46, status: 'Low' as const, masterLakes: 25, primaryBasin: 'Vaishow–Aharbal Pir Panjal', waterQuality: 'Good' as const },
+  { district: 'Shopian', stress: 42, status: 'Low' as const, masterLakes: 17, primaryBasin: 'Rambiara–Hirpora Alpine', waterQuality: 'Good' as const },
 ];
 
 const subPageLinks = [
@@ -160,14 +153,14 @@ export default function WaterSystemsDashboardsPage() {
       />
 
       <ModuleKpiStrip kpis={[
-        { label: 'Monitoring Stations', value: 234,     icon: 'Database',      color: 'text-cyan-400'    },
-        { label: 'Daily Samples',       value: 1847,    icon: 'BarChart3',     color: 'text-blue-400'    },
-        { label: 'Active Alerts',       value: 7,       icon: 'AlertTriangle', color: 'text-amber-400'   },
-        { label: 'Data Points (M)',     value: '2.4M',  icon: 'LineChart',     color: 'text-purple-400'  },
-        { label: 'Kashmir Master Lakes', value: updatedWaterSystemsMetrics.totalLakes, icon: 'Droplet' },
-        { label: 'Quality Sites',       value: updatedWaterSystemsMetrics.totalWaterQualitySites, icon: 'Activity' },
-        { label: 'Districts Covered',   value: 10,      icon: 'MapPin'                                   },
-        { label: 'Reports This Month',  value: 124,     icon: 'FileText',      color: 'text-emerald-400' },
+        { label: 'Kashmir Master Lakes', value: updatedWaterSystemsMetrics.totalLakes, icon: 'Droplet', color: 'text-cyan-400' },
+        { label: 'Mapped Wetlands',     value: updatedWaterSystemsMetrics.totalWetlands, icon: 'Waves', color: 'text-blue-400' },
+        { label: 'Rivers & Streams',    value: updatedWaterSystemsMetrics.totalRivers + updatedWaterSystemsMetrics.totalStreams, icon: 'Activity', color: 'text-indigo-400' },
+        { label: 'Mapped Springs',      value: updatedWaterSystemsMetrics.totalSprings, icon: 'Thermometer', color: 'text-emerald-400' },
+        { label: 'Glaciers Mapped',     value: updatedWaterSystemsMetrics.totalGlaciers, icon: 'Database', color: 'text-sky-300' },
+        { label: 'WQ Benchmark Sites',  value: updatedWaterSystemsMetrics.totalWaterQualitySites, icon: 'BarChart3', color: 'text-teal-400' },
+        { label: 'Valley Districts',    value: 10, icon: 'MapPin', color: 'text-amber-400' },
+        { label: 'KEW Physical Gauges', value: 0, icon: 'FileText', color: 'text-slate-300' },
       ]} />
 
       <div className="container mx-auto px-6 py-16">
@@ -248,9 +241,10 @@ export default function WaterSystemsDashboardsPage() {
                 <thead>
                   <tr className="border-b border-white/10">
                     <th className="text-left py-3 text-slate-400 font-medium">District</th>
+                    <th className="text-left py-3 text-slate-400 font-medium">Primary Drainage Basin</th>
+                    <th className="text-right py-3 text-slate-400 font-medium">Master Lakes</th>
                     <th className="text-right py-3 text-slate-400 font-medium">Stress Index</th>
                     <th className="text-right py-3 text-slate-400 font-medium">Status</th>
-                    <th className="text-right py-3 text-slate-400 font-medium">AQI</th>
                     <th className="text-right py-3 text-slate-400 font-medium">Water Quality</th>
                   </tr>
                 </thead>
@@ -258,6 +252,8 @@ export default function WaterSystemsDashboardsPage() {
                   {districtWaterStress.map((d) => (
                     <tr key={d.district} className="border-b border-white/5 hover:bg-white/5 transition-colors">
                       <td className="py-3 text-white font-medium">{d.district}</td>
+                      <td className="py-3 text-slate-300 text-xs">{d.primaryBasin}</td>
+                      <td className="py-3 text-right text-cyan-300 font-mono tabular-nums">{d.masterLakes}</td>
                       <td className="py-3 text-right tabular-nums">
                         <span className={`${d.stress > 60 ? 'text-red-400' : d.stress > 50 ? 'text-amber-400' : 'text-emerald-400'}`}>
                           {d.stress}/100
@@ -268,7 +264,6 @@ export default function WaterSystemsDashboardsPage() {
                           {d.status}
                         </Badge>
                       </td>
-                      <td className="py-3 text-right text-white tabular-nums">{d.aqi}</td>
                       <td className="py-3 text-right">
                         <Badge variant={d.waterQuality === 'Good' ? 'success' : d.waterQuality === 'Moderate' ? 'warning' : 'danger'} size="sm">
                           {d.waterQuality}

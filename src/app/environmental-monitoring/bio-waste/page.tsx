@@ -230,6 +230,21 @@ export default function BioWastePage() {
   const surges = ['Low', 'Medium', 'High', 'Critical'];
   const collections = ['Mapped', 'Partial', 'Needs Route Data'];
 
+  const isAbattoirOrMeatZone = (d: BioWasteWardRecord): boolean =>
+    /\b(?:abattoir|meat|slaughter)\b/i.test(
+      `${d.primary_source || ''} ${d.secondary_source || ''} ${d.ward_sector_name || ''}`
+    );
+
+  const parseTpdMidpoint = (raw: string | undefined): number => {
+    if (!raw) return 0;
+    const nums = [...String(raw).matchAll(/\d+(?:\.\d+)?/g)].map(m => parseFloat(m[0]));
+    if (nums.length === 0) return 0;
+    if (nums.length >= 2 && /\d\s*[-–]\s*\d/.test(String(raw))) {
+      return (nums[0] + nums[1]) / 2;
+    }
+    return nums[0];
+  };
+
   const filteredData = useMemo(() => {
     return bioWasteData.filter(d => {
       const matchSearch = filter.searchQuery === '' || 
@@ -248,8 +263,8 @@ export default function BioWastePage() {
         activeTypology === 'all' ||
         (activeTypology === 'critical' && ['Critical', 'High'].includes(d.risk_level)) ||
         (activeTypology === 'mandi' && (d.ward_sector_name.toLowerCase().includes('mandi') || d.ward_category?.toLowerCase().includes('commercial') || d.primary_source?.toLowerCase().includes('market'))) ||
-        (activeTypology === 'abattoir' && (d.primary_source?.toLowerCase().includes('abattoir') || d.primary_source?.toLowerCase().includes('meat') || d.primary_source?.toLowerCase().includes('slaughter'))) ||
-        (activeTypology === 'surge' && ['High', 'Critical'].includes(d.seasonal_surge)) ||
+        (activeTypology === 'abattoir' && isAbattoirOrMeatZone(d)) ||
+        (activeTypology === 'surge' && ['High', 'Critical'].includes(d.seasonal_surge || '')) ||
         (activeTypology === 'mapped' && d.collection_status === 'Mapped');
 
       return matchSearch && matchScope && matchDistrict && matchCity && matchCollection && matchTreatment && matchSurge && matchTypology;
@@ -266,14 +281,30 @@ export default function BioWastePage() {
     return bioWasteData.filter(d => d.scope === filter.scope).length;
   }, [filter.scope]);
 
-  // Aggregate stats
+  // Aggregate stats (exclude City Total macro-anchor rows for districts with granular ward rows so daily organic TPD is never double-counted)
   const verifiedAnchors = bioWasteData.filter(d => d.evidence_tier === 'Verified Reported Value').length;
   const planningBaselines = bioWasteData.filter(d => d.evidence_tier === 'Planning Baseline').length;
   const derivedValues = bioWasteData.filter(d => d.evidence_tier === 'Derived Value').length;
 
   const mappedCollectionCount = bioWasteData.filter(d => d.collection_status === 'Mapped').length;
-  const highSurgeCount = bioWasteData.filter(d => ['High', 'Critical'].includes(d.seasonal_surge)).length;
-  const totalLoad = Math.round(bioWasteData.reduce((acc, curr) => acc + (parseFloat(curr.bio_waste_tpd.replace(/[^\d.]/g, '')) || 0), 0));
+  const highSurgeCount = bioWasteData.filter(d => ['High', 'Critical'].includes(d.seasonal_surge || '')).length;
+  const districtsWithGranularWards = useMemo(
+    () =>
+      new Set(
+        bioWasteData
+          .filter(r => r.ward_category !== 'City Total' && !/^City-wide baseline$/i.test(r.ward_sector_name))
+          .map(r => r.district)
+      ),
+    []
+  );
+  const totalLoad = Math.round(
+    bioWasteData.reduce((acc, curr) => {
+      const isCityAnchor =
+        curr.ward_category === 'City Total' || /^City-wide baseline$/i.test(curr.ward_sector_name);
+      if (isCityAnchor && districtsWithGranularWards.has(curr.district)) return acc;
+      return acc + parseTpdMidpoint(curr.bio_waste_tpd);
+    }, 0)
+  );
 
   const metrics = [
     { label: 'Monitored Zones', value: bioWasteData.length, icon: 'MapPin' },
@@ -283,7 +314,7 @@ export default function BioWastePage() {
     { label: 'Mapped Collection', value: mappedCollectionCount, icon: 'Map' },
     { label: 'High Surge Risks', value: highSurgeCount, icon: 'TrendingUp' },
     { label: 'Est. Total Load', value: `${totalLoad.toLocaleString()} TPD`, icon: 'Database' },
-    { label: 'Latest Update', value: 'Today', icon: 'Clock' },
+    { label: 'Baseline Cycle', value: '2026 Planning Baseline', icon: 'Clock' },
   ];
 
   return (
@@ -365,7 +396,7 @@ export default function BioWastePage() {
             { id: 'all', label: 'All Organic Zones', count: bioWasteData.length, icon: Leaf, color: 'emerald' },
             { id: 'critical', label: 'Critical Risk', count: bioWasteData.filter(d => ['Critical', 'High'].includes(d.risk_level)).length, icon: AlertTriangle, color: 'rose' },
             { id: 'mandi', label: 'Fruit & Veg Mandis', count: bioWasteData.filter(d => d.ward_sector_name.toLowerCase().includes('mandi') || d.ward_category?.toLowerCase().includes('commercial') || d.primary_source?.toLowerCase().includes('market')).length, icon: Building2, color: 'amber' },
-            { id: 'abattoir', label: 'Abattoirs & Meat Markets', count: bioWasteData.filter(d => d.primary_source?.toLowerCase().includes('abattoir') || d.primary_source?.toLowerCase().includes('meat') || d.primary_source?.toLowerCase().includes('slaughter')).length, icon: Shield, color: 'violet' },
+            { id: 'abattoir', label: 'Abattoirs & Meat Markets', count: bioWasteData.filter(isAbattoirOrMeatZone).length, icon: Shield, color: 'violet' },
             { id: 'surge', label: 'High Seasonal Surges', count: bioWasteData.filter(d => ['High', 'Critical'].includes(d.seasonal_surge)).length, icon: Activity, color: 'sky' },
             { id: 'mapped', label: 'Mapped Processing', count: bioWasteData.filter(d => d.collection_status === 'Mapped').length, icon: CheckCircle, color: 'teal' },
           ]}
@@ -515,7 +546,7 @@ export default function BioWastePage() {
 
           {/* ── PAGINATION ───────────────────────────────────────────────── */}
           {totalPages > 1 && (
-            <div className="mt-8 flex justify-center gap-2">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -523,22 +554,33 @@ export default function BioWastePage() {
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Previous
               </Button>
               <div className="flex items-center gap-1 overflow-x-auto max-w-[60vw] hide-scrollbar px-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setCurrentPage(p)}
-                    className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
-                      currentPage === p 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
-                        : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                  const p =
+                    totalPages <= 7
+                      ? i + 1
+                      : currentPage <= 4
+                      ? i + 1
+                      : currentPage >= totalPages - 3
+                      ? totalPages - 6 + i
+                      : currentPage - 3 + i;
+                  return (
+                    <button
+                      key={p}
+                      onClick={() => setCurrentPage(p)}
+                      className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
+                        currentPage === p 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
+                          : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
               </div>
               <Button
                 variant="outline"
@@ -547,8 +589,12 @@ export default function BioWastePage() {
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              <span className="text-xs text-slate-400 ml-2 font-mono">
+                Page {currentPage} of {totalPages}
+              </span>
             </div>
           )}
         </div>

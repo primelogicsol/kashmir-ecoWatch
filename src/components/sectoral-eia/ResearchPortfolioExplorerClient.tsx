@@ -168,6 +168,15 @@ export function ResearchPortfolioExplorerClient({
       }));
   }, [dossiers]);
 
+  const reviewCount = useMemo(
+    () => dossiers.filter((d) => d.status === 'Scientific Review').length,
+    [dossiers]
+  );
+  const proposedOnlyCount = useMemo(
+    () => dossiers.filter((d) => d.status === 'Proposed').length,
+    [dossiers]
+  );
+
   const kpis: ModuleKpi[] = [
     {
       label: `Total Dossiers (${stats.publishedCount} Published)`,
@@ -182,7 +191,10 @@ export function ResearchPortfolioExplorerClient({
       color: 'text-cyan-400',
     },
     {
-      label: 'Proposed Investigations',
+      label:
+        reviewCount > 0
+          ? `Active & Proposed (${reviewCount} Review · ${proposedOnlyCount} Proposed)`
+          : 'Proposed Investigations',
       value: stats.proposedOrInProgressCount,
       icon: 'Clock',
       color: 'text-amber-400',
@@ -228,7 +240,7 @@ export function ResearchPortfolioExplorerClient({
           <div className="overflow-visible pb-1">
             <KewBrandIdentity />
             <span className="block leading-[1.14] bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-              Western Himalayan Scientific Research Series ({stats.totalDossiers} Dossiers)
+              {`Scientific Research Series (${stats.totalDossiers} Dossiers)`}
             </span>
           </div>
         }
@@ -297,8 +309,7 @@ export function ResearchPortfolioExplorerClient({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-teal-400 block mb-1">
-                Dynamic Database Portfolio · {stats.originalSectoral40Count} Original Sectoral +{' '}
-                {stats.expandedNaturalAndGovernance60Count} Expanded Natural, Hazard &amp; Governance Studies
+                {`Dynamic Database Portfolio · ${stats.originalSectoral40Count} Original Sectoral + ${stats.expandedNaturalAndGovernance60Count} Expanded Natural, Hazard & Governance Studies`}
               </span>
               <h2 id="portfolio-distribution-heading" className="text-xl sm:text-2xl font-bold text-white">
                 23-Sector Scientific Research Portfolio Breakdown ({stats.totalDossiers} Dossiers)

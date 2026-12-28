@@ -97,6 +97,35 @@ function verificationVariant(s: string): 'success' | 'warning' | 'info' | 'secon
   return 'default';
 }
 
+function formatDistrictDisplay(district?: string): string {
+  if (!district) return 'Regional Basin';
+  if (district.trim().toLowerCase() === 'multiple') return 'Multiple Districts';
+  if (district.includes('/')) return `${district} Districts`;
+  return `${district} District`;
+}
+
+function deriveEntityThreats(entity: WaterEntity): string[] {
+  if (entity.threats && entity.threats.length > 0) return entity.threats;
+  const derived: string[] = [];
+  const desc = (entity.description || '').toLowerCase();
+  const cat = (entity.category || '').toLowerCase();
+  const wq = entity.waterQuality?.status;
+
+  if (/sewage|sewer|coliform|septic|fecal/.test(desc)) derived.push('sewage-infiltration');
+  if (/arsenic/.test(desc)) derived.push('arsenic-exceedance');
+  if (/nitrate|fertilizer|pesticide/.test(desc)) derived.push('nitrate-loading');
+  if (/effluent|industrial|chemical|sidco/.test(desc)) derived.push('industrial-effluent');
+  if (/decline|drawdown|drop|deplet|over-extract|cone of depression/.test(desc)) derived.push('water-table-drawdown');
+  if (/iron|ferrous|manganese/.test(desc)) derived.push('geogenic-iron');
+  if (/salin|brackish|high tds/.test(desc)) derived.push('salinity-stress');
+  if (derived.length === 0 && (cat.includes('contaminated') || wq === 'poor' || wq === 'critical')) {
+    derived.push('water-quality-impairment');
+  } else if (derived.length === 0 && wq === 'moderate' && entity.type === 'groundwater') {
+    derived.push('aquifer-vulnerability-watch');
+  }
+  return derived;
+}
+
 function getScopeForRegion(region: string): string {
   if (region === 'Kashmir Core') return 'Kashmir Core';
   if (region === 'Jammu' || region === 'Ladakh') return 'Trans-Divisional';
@@ -423,9 +452,9 @@ export function WaterEntityListingPage({
                       </h3>
 
                       {/* District + Scope */}
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
                         <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-                        <span className="break-words">{entity.district} District</span>
+                        <span className="break-words">{formatDistrictDisplay(entity.district)}</span>
                         {getScopeForUnit(entity.district) && (
                           <><span>·</span><span className="text-slate-600 break-words">{getScopeForUnit(entity.district)}</span></>
                         )}
@@ -436,17 +465,22 @@ export function WaterEntityListingPage({
 
                       {/* Metrics row */}
                       <div className="flex items-center gap-4 text-xs text-slate-400 flex-wrap">
-                        {entity.area && (
+                        {typeof entity.area === 'number' && entity.area > 0 && (
                           <div className="flex items-center gap-1.5">
                             <Activity className="w-3.5 h-3.5" />
-                            <span>{entity.area} km²</span>
+                            <span>{entity.area.toLocaleString()} km²</span>
                           </div>
                         )}
-                        {entity.elevation && (
-                          <span>{entity.elevation}m elev.</span>
+                        {typeof entity.elevation === 'number' && entity.elevation > 0 && (
+                          <span>
+                            {entity.type === 'river' || entity.type === 'stream'
+                              ? `Source: ${entity.elevation.toLocaleString()} m`
+                              : `${entity.elevation.toLocaleString()} m elev.`}
+                          </span>
                         )}
                         {getSecondaryMetric?.(entity) && (() => {
                           const m = getSecondaryMetric!(entity)!;
+                          if (typeof entity.area === 'number' && entity.area > 0 && m.label.toLowerCase() === 'area') return null;
                           return <span>{m.label}: {m.value}</span>;
                         })()}
                       </div>
@@ -457,24 +491,29 @@ export function WaterEntityListingPage({
                       </p>
 
                       {/* Threat chips */}
-                      <div className="h-[52px] flex flex-wrap gap-1.5 overflow-hidden content-start">
-                        {entity.threats?.length ? (
-                          <>
-                            {entity.threats.slice(0, 3).map((t, ti) => (
-                              <span key={ti} className="text-[11px] px-2 py-1 rounded-md bg-slate-800 border border-white/5 text-slate-300 break-words">
-                                {t}
-                              </span>
-                            ))}
-                            {entity.threats.length > 3 && (
-                              <span className="text-[11px] px-2 py-1 rounded-md bg-slate-800 border border-white/5 text-slate-400">
-                                +{entity.threats.length - 3}
-                              </span>
+                      {(() => {
+                        const effectiveThreats = deriveEntityThreats(entity);
+                        return (
+                          <div className="h-[52px] flex flex-wrap gap-1.5 overflow-hidden content-start">
+                            {effectiveThreats.length > 0 ? (
+                              <>
+                                {effectiveThreats.slice(0, 3).map((t, ti) => (
+                                  <span key={ti} className="text-[11px] px-2 py-1 rounded-md bg-slate-800 border border-white/5 text-slate-300 break-words">
+                                    {t}
+                                  </span>
+                                ))}
+                                {effectiveThreats.length > 3 && (
+                                  <span className="text-[11px] px-2 py-1 rounded-md bg-slate-800 border border-white/5 text-slate-400">
+                                    +{effectiveThreats.length - 3}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-[11px] text-slate-500 italic mt-1">Baseline condition — no active point-source threats logged</span>
                             )}
-                          </>
-                        ) : (
-                          <span className="text-[11px] text-slate-600 italic mt-1">No active threats recorded</span>
-                        )}
-                      </div>
+                          </div>
+                        );
+                      })()}
 
                       {renderAdditionalInfo?.(entity)}
 

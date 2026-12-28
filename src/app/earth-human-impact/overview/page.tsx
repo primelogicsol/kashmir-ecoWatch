@@ -45,10 +45,10 @@ export default function EarthHumanImpactOverviewPage() {
         }
         subtitle="Consolidating six foundational environmental disciplines under one unified intelligence module to monitor climate warming, forest attrition, land transformation, infrastructure stress, mineral extraction, and urban settlement growth across the Kashmir basin."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

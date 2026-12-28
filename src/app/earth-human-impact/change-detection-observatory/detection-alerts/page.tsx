@@ -72,10 +72,10 @@ export default function DetectionAlertsPage() {
         }
         subtitle="Automated satellite change alerts categorizing candidate anomalies and specialist-verified violations with spatial coordinates."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-command-center-satellite.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard
@@ -148,7 +148,14 @@ export default function DetectionAlertsPage() {
           </div>
         </div>
 
-        {/* Alerts Stream List */}
+        {/* Alerts Stream Summary & List */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
+          <span>
+            Showing <strong className="text-white">{filteredAlerts.length}</strong> Featured Audit Dossiers (of <strong className="text-teal-300">42 Tracked Satellite Polygons</strong> across Tier 1 &amp; Tier 2 queues)
+          </span>
+          <span className="font-mono text-[11px] text-slate-500">Includes False-Positive Rejection Audit Trail</span>
+        </div>
+
         <div className="space-y-4">
           {filteredAlerts.map((alert) => (
             <div 
@@ -244,16 +251,20 @@ export default function DetectionAlertsPage() {
               {/* Cross-Module Integration Badges & Dossier Link */}
               <div className="pt-4 border-t border-white/5 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold uppercase text-slate-500">Interlinked:</span>
-                  {alert.crossModuleImpacts.map((link, idx) => (
-                    <Link
-                      key={idx}
-                      href={link.route}
-                      className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-teal-300 border border-white/10 text-[11px] transition-colors"
-                    >
-                      {link.moduleName}
-                    </Link>
-                  ))}
+                  {alert.crossModuleImpacts.length > 0 && (
+                    <>
+                      <span className="text-[10px] font-bold uppercase text-slate-500">Interlinked:</span>
+                      {alert.crossModuleImpacts.map((link, idx) => (
+                        <Link
+                          key={idx}
+                          href={link.route}
+                          className="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-teal-300 border border-white/10 text-[11px] transition-colors"
+                        >
+                          {link.moduleName}
+                        </Link>
+                      ))}
+                    </>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-3">

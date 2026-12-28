@@ -18,7 +18,7 @@ export type RiskLevel = 'Critical' | 'High' | 'Moderate' | 'Low';
 
 export type VerificationStatus = 'Verified' | 'Satellite-Derived' | 'Community-Reported' | 'Model Monitored' | 'Basin Telemetry Corroborated' | 'NWP Model-Monitored Catchment' | string;
 
-export type FlashFloodStatus = 'Active Alert' | 'Watch' | 'Seasonal Risk' | 'Historical' | 'Normal';
+export type FlashFloodStatus = 'Active Alert' | 'Watch' | 'Seasonal Risk' | 'Historical' | 'Normal' | 'Telemetry Offline';
 
 export interface FlashFloodRecord {
   id: string;
@@ -36,13 +36,17 @@ export interface FlashFloodRecord {
   current_status: FlashFloodStatus;
   latitude: number;
   longitude: number;
-  latest_hourly_rainfall?: number;
-  forecast_rainfall_24h?: number;
-  peak_hourly_intensity?: number;
+  past_rainfall_6h?: number | null;
+  past_rainfall_24h?: number | null;
+  past_rainfall_72h?: number | null;
+  latest_hourly_rainfall?: number | null;
+  forecast_rainfall_24h?: number | null;
+  peak_hourly_intensity?: number | null;
   live_risk_level?: RiskLevel;
   live_trend?: 'Rising' | 'Stable' | 'Falling';
   dominant_trigger?: string;
-  last_updated?: string;
+  last_updated?: string | null;
+  telemetryStatus?: 'MODEL_SCREENING' | 'UNAVAILABLE' | 'SYNCHRONIZING';
   provenance?: {
     official_warning?: {
       is_active: boolean;
@@ -50,6 +54,7 @@ export interface FlashFloodRecord {
       pubDate?: string;
       link?: string;
       authority: string;
+      summary?: string;
     };
     forecast_source?: string;
     telemetry_classification?: string;
@@ -93,7 +98,7 @@ export const flashFloodData: FlashFloodRecord[] = [
     response_time_hrs: 0.3,
     casualties_historical: 11,
     verification_status: 'Verified',
-    current_status: 'Active Alert',
+    current_status: 'Seasonal Risk',
     latitude: 34.0813,
     longitude: 74.7797,
   },
@@ -118,18 +123,18 @@ export const flashFloodData: FlashFloodRecord[] = [
     id: 'ff-kc-004',
     name: 'Romushi Nallah Flash Flood Belt',
     scope: 'Kashmir Core',
-    district: 'Ganderbal',
-    trigger_type: 'Glacial Melt',
+    district: 'Pulwama',
+    trigger_type: 'Rapid Snowmelt',
     risk_level: 'Critical',
     nallah_stream: 'Romushi Nallah',
-    elevation_m: 2450,
+    elevation_m: 2050,
     catchment_area_sqkm: 41.2,
     response_time_hrs: 0.8,
     casualties_historical: 15,
     verification_status: 'Verified',
-    current_status: 'Watch',
-    latitude: 34.2055,
-    longitude: 74.8968,
+    current_status: 'Seasonal Risk',
+    latitude: 33.8615,
+    longitude: 74.8350,
   },
   {
     id: 'ff-kc-005',
@@ -370,7 +375,7 @@ export const flashFloodData: FlashFloodRecord[] = [
     response_time_hrs: 0.5,
     casualties_historical: 32,
     verification_status: 'Verified',
-    current_status: 'Active Alert',
+    current_status: 'Seasonal Risk',
     latitude: 33.2301,
     longitude: 75.2979,
   },
@@ -511,7 +516,7 @@ export const flashFloodData: FlashFloodRecord[] = [
     response_time_hrs: 0.5,
     casualties_historical: 42,
     verification_status: 'Community-Reported',
-    current_status: 'Active Alert',
+    current_status: 'Seasonal Risk',
     latitude: 34.6250,
     longitude: 73.8581,
   },

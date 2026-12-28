@@ -88,10 +88,10 @@ export default function ClimateAtmosphereSubmodulePage() {
         }
         subtitle="Continuous empirical surveillance of Western Himalayan microclimate alteration, cryospheric ablation, precipitation regimes, and atmospheric inversion layers governing Kashmir's hydrological baseline."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/publications/atmospheric-karewa-aerosol-station.jpg',
+          '/images/publications/kolahoi-glacier-cryosphere.jpg',
+          '/images/earth-human-impact/ehii-command-center-satellite.jpg'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

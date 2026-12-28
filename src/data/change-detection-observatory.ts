@@ -425,7 +425,7 @@ export const GEOGRAPHIC_PILOT_STUDIES: GeographicPilotStudy[] = [
 export const SATELLITE_CHANGE_ALERTS: ChangeDetectionAlert[] = [
   {
     alertId: 'KEW-SCDO-2026-084',
-    title: 'Candidate Saffron Soil Excavation & Brick Trenching',
+    title: 'Saffron Soil Excavation & Brick Trenching',
     category: 'paddy_conversion',
     tier: 'Tier 2: Scientifically Verified Finding',
     status: 'Verified',
@@ -455,7 +455,7 @@ export const SATELLITE_CHANGE_ALERTS: ChangeDetectionAlert[] = [
   },
   {
     alertId: 'KEW-SCDO-2026-091',
-    title: 'Candidate Earth-Filling & Earthen Bund along Northern Marsh Margin',
+    title: 'Earth-Filling & Earthen Bund along Northern Marsh Margin',
     category: 'wetland_encroachment',
     tier: 'Tier 2: Scientifically Verified Finding',
     status: 'Verified',
@@ -560,7 +560,9 @@ export const SATELLITE_CHANGE_ALERTS: ChangeDetectionAlert[] = [
     leadScientistReviewer: 'Dr. T. H. Banday (Remote Sensing Verification Specialist)',
     rejectionOrCorrectionReason: 'Phenological and terrain shadow false positive. No forest clearing occurred. Archived in audit queue to maintain permanent methodological transparency.',
     permanentDossierRef: 'AUDIT-LOG-2026-REJ-072',
-    crossModuleImpacts: [],
+    crossModuleImpacts: [
+      { moduleName: 'Forests & Landscapes', route: '/earth-human-impact/forests-landscapes', description: 'Winter rime-ice & shadow false-positive calibration record.' }
+    ],
     isSensitiveJurisdiction: false
   }
 ];

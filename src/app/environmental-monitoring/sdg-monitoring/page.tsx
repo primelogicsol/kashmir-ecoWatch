@@ -71,7 +71,7 @@ const ENVIRONMENTAL_THEMES = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// REGIONAL SDG INDICATOR REGISTRY — 44 empirical indicators across 8 environmental goals
+// REGIONAL SDG INDICATOR REGISTRY — 37 empirical indicators across 8 environmental goals
 // ─────────────────────────────────────────────────────────────────────────────
 
 const sdgIndicators: SDGIndicator[] = [
@@ -431,13 +431,13 @@ export default function SDGMonitoringPage() {
         { label:'Latest Update',             value:'June 2026',         icon:'Clock',         color:'text-slate-400'          },
       ]} iconColor="text-green-500" />
 
-      {/* ── Live SDG Sustainability Intelligence Banner ─────────────── */}
+      {/* ── SDG Sustainability Benchmark Banner ─────────────── */}
       <section className="container mx-auto px-6 mt-4">
         <Card className="glass-intense border-emerald-500/30 p-4 bg-slate-900">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
-                <Globe className="w-5 h-5 text-emerald-400 animate-pulse" />
+                <Globe className="w-5 h-5 text-emerald-400" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -445,14 +445,14 @@ export default function SDGMonitoringPage() {
                     UN Sustainable Development Goals · Western Himalayan Monitor
                   </span>
                   <Badge variant="success" size="sm" className="text-[9px]">
-                    44 Indicators Tracked
+                    {sdgIndicators.length} Indicators Tracked
                   </Badge>
                   <span className="text-[10px] text-emerald-400/90 font-mono">
                     IAEG-SDGs Regional Framework
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Multi-agency empirical benchmark registry monitoring 8 environmental SDGs with real-time atmospheric, cryospheric, and water telemetry synthesis.
+                  Multi-agency empirical benchmark registry evaluating 8 environmental SDGs across water, climate, biodiversity, waste, and clean energy baselines.
                 </p>
               </div>
             </div>
@@ -463,7 +463,7 @@ export default function SDGMonitoringPage() {
               </div>
               <div className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 flex items-center gap-1.5 text-[11px]">
                 <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Synthesis: <strong>Active Telemetry</strong></span>
+                <span>Synthesis: <strong>IAEG-SDGs Benchmark</strong></span>
               </div>
             </div>
           </div>
@@ -495,7 +495,7 @@ export default function SDGMonitoringPage() {
           typologySubtitle="Select a target UN SDG framework, water goal, urban sustainability metric, or off-track indicator."
           typologyIcon={Globe}
           typologies={[
-            { id: 'all', label: 'All 36 SDG Indicators', count: sdgIndicators.length, icon: Globe, color: 'emerald' },
+            { id: 'all', label: `All ${sdgIndicators.length} SDG Indicators`, count: sdgIndicators.length, icon: Globe, color: 'emerald' },
             { id: 'critical', label: 'Off Track / Critical Gap', count: sdgIndicators.filter(d => d.status === 'Critical' || d.status === 'Off Track').length, icon: AlertTriangle, color: 'rose' },
             { id: 'sdg6', label: 'SDG 6: Clean Water & Sanitation', count: sdgIndicators.filter(d => d.goalNumber === 6).length, icon: Droplets, color: 'cyan' },
             { id: 'sdg11', label: 'SDG 11: Sustainable Cities', count: sdgIndicators.filter(d => d.goalNumber === 11).length, icon: Building2, color: 'amber' },

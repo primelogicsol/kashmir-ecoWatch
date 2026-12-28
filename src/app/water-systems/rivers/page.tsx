@@ -263,7 +263,7 @@ export default function RiversPage() {
                     {river.name}
                   </h5>
                   <div className="text-xs text-indigo-400/90 font-medium mt-0.5">
-                    {river.district} District · {river.watershed}
+                    {river.district === 'Multiple' ? 'Multiple Districts' : `${river.district} District`} · {river.watershed}
                   </div>
                   <p className="text-xs text-slate-400 line-clamp-2 mt-2 leading-relaxed">
                     {river.description}

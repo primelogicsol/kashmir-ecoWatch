@@ -48,10 +48,10 @@ export default function CumulativeImpactMatrixPage() {
         }
         subtitle="Environmental degradation in the Western Himalayas rarely occurs in isolation. This matrix documents how EHII land transformation processes compound with Sectoral EIA activities to produce systemic ecosystem breakdown."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

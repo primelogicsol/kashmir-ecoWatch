@@ -360,13 +360,13 @@ export default function AquaticCryosphereOverviewPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    Audit: <span className="text-slate-200">{pilot.fieldValidationMethod.slice(0, 45)}...</span>
+                <div className="mt-4 pt-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-start justify-between gap-2 text-xs">
+                  <span className="text-[10px] text-slate-400 font-mono whitespace-normal break-words leading-relaxed">
+                    Audit: <span className="text-slate-200">{pilot.fieldValidationMethod}</span>
                   </span>
                   <Link
                     href={`/earth-human-impact/change-detection-observatory/historical-comparison`}
-                    className="text-cyan-400 hover:text-white font-medium flex items-center gap-1"
+                    className="text-cyan-400 hover:text-white font-medium flex items-center gap-1 shrink-0"
                   >
                     <span>View GIS Polygons</span>
                     <ArrowRight className="w-3 h-3" />

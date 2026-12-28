@@ -13,6 +13,26 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const SCIENTIFIC_GENERA = new Set([
+  'schizothorax', 'triplophysa', 'salmo', 'oncorhynchus', 'cyprinus',
+  'carassius', 'labeo', 'tor', 'glyptosternon', 'glyptothorax',
+  'botia', 'crossocheilus', 'puntius', 'bangana', 'barilius',
+  'nemacheilus', 'diptychus', 'schizopyge', 'ptychobarbus', 'gammarus',
+]);
+
+function formatFishTaxonLabel(raw: string): string {
+  const words = raw.trim().replace(/-/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length === 0) return raw;
+  const firstLower = words[0].toLowerCase();
+  if (SCIENTIFIC_GENERA.has(firstLower)) {
+    return [
+      firstLower.charAt(0).toUpperCase() + firstLower.slice(1),
+      ...words.slice(1).map(w => w.toLowerCase()),
+    ].join(' ');
+  }
+  return words.map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+}
+
 export default function FisheriesPage() {
   const [activeTab, setActiveTab] = useState<'all' | 'trout' | 'snowtrout' | 'lakes' | 'aquaculture' | 'alpine' | 'threatened'>('all');
   const [activeInsight, setActiveInsight] = useState<'trout' | 'snowtrout' | 'belts' | 'observe'>('trout');
@@ -85,11 +105,18 @@ export default function FisheriesPage() {
         entity.fisheryData ? (
           <div className="mb-2">
             <div className="flex flex-wrap gap-1.5 mb-2">
-              {entity.fisheryData.fishSpecies.slice(0, 4).map((sp, i) => (
-                <span key={i} className="text-[11px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-400 border border-violet-500/20">
-                  {sp.replace(/-/g, ' ')}
-                </span>
-              ))}
+              {entity.fisheryData.fishSpecies.slice(0, 4).map((sp, i) => {
+                const formatted = formatFishTaxonLabel(sp);
+                const isBinomial = SCIENTIFIC_GENERA.has(sp.trim().replace(/-/g, ' ').split(/\s+/)[0]?.toLowerCase() || '');
+                return (
+                  <span
+                    key={i}
+                    className={`text-[11px] px-2 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20 ${isBinomial ? 'italic' : ''}`}
+                  >
+                    {formatted}
+                  </span>
+                );
+              })}
             </div>
             <div className="flex gap-4 text-xs text-slate-400">
               <span>Type: <span className="text-white capitalize">{entity.fisheryData.fisheryType}</span></span>

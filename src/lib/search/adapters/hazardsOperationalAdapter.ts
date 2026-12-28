@@ -390,7 +390,7 @@ export function buildHazardsOperationalIndex(): SearchAdapterOutput {
           : undefined,
       tags: ['Landslide', ls.slide_type, ls.corridor, ls.district].filter(Boolean),
       synonyms: [ls.corridor].filter(Boolean),
-      source: 'Geological Survey of India (GSI Bhusanket), BRO & NASA LHASA 2.0',
+      source: 'Geological Survey of India (GSI Bhusanket), BRO & Open-Meteo Hourly NWP Screening',
       trustBadge: ls.verification_status === 'Official GSI Record' ? 'Peer-Reviewed / Institutional' : 'Field Verified',
       temporalNature: 'operational_feed',
       verificationStatus: ls.verification_status || 'Documented Slope Zone',

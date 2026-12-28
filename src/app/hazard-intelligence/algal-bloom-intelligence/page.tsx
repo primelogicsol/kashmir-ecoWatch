@@ -340,7 +340,8 @@ export default function AlgalBloomIntelligencePage() {
             </div>
             <p>
               Out of <strong className="text-white">{MASTER_LAKE_SUMMARY_STATS.kashmirDivisionTotalUniqueIdentities}</strong> reconciled Kashmir Division lake identities,{' '}
-              <strong className="text-emerald-300">{MASTER_LAKE_SUMMARY_STATS.kashmirOpticalBloomEligibleCount}</strong> open-water basins (≥10 ha) satisfy spatial-resolution criteria for unmixed Sentinel-2 NDCI (B5/B4) chlorophyll-a proxy screening. Sub-10 ha glacial tarns and dense macrophyte-covered marshes are explicitly excluded from automated optical bloom claims to prevent shoreline mixed-pixel false positives; optical NDCI screening is strictly distinguished from ELISA/LC-MS cyanotoxin confirmation.
+              <strong className="text-emerald-300">{MASTER_LAKE_SUMMARY_STATS.kashmirOpticalBloomEligibleCount}</strong> open-water basins (≥10 ha) satisfy spatial-resolution criteria for unmixed Sentinel-2 NDCI (B5/B4) screening—forming the Kashmir Division core of our{' '}
+              <strong className="text-white">{satelliteObservations.length}-waterbody</strong> five-region Sentinel-2 optical registry spanning Kashmir Valley, Jammu Division, Ladakh, AJ&amp;K, and Gilgit-Baltistan. Sub-10 ha glacial tarns and dense macrophyte marshes are excluded from automated optical bloom claims to prevent shoreline mixed-pixel false positives, and optical NDCI proxies remain strictly separated from ELISA/LC-MS cyanotoxin confirmation.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0">

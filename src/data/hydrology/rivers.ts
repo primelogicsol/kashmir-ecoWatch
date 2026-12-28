@@ -219,7 +219,7 @@ export const riversRecords: MigratedWaterRecord[] = [
     "name": "Romshi Stream",
     "type": "stream",
     "category": "Tributary",
-    "description": "Mountain stream in Ganderbal district. Cold-water stream with high oxygen content. Supports trout populations. [Source: Pir Panjal range near Kharmarg]",
+    "description": "Pir Panjal tributary originating near Kharmarg and Pakharpora, flowing through Budgam and Pulwama districts to join the Jhelum near Kakapora. Cold-water gravel-bed stream supporting native trout populations. [Source: Pir Panjal range near Kharmarg]",
     "District_ID": "Multiple",
     "Ecological_Scope_ID": "Kashmir Core",
     "district": "Multiple",

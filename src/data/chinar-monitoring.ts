@@ -1052,7 +1052,7 @@ export const DISTRICT_CONSERVATION_SCORES: DistrictConservationScore[] = [
   {
     district: 'Shopian',
     headquarters: 'Shopian',
-    totalChinar2026Est: 890,
+    totalChinar2026Est: 1120,
     overallScore: 63,
     classification: 'MODERATE_CONCERN',
     dataConfidencePct: 72,
@@ -1068,7 +1068,7 @@ export const DISTRICT_CONSERVATION_SCORES: DistrictConservationScore[] = [
     primaryThreat: 'Commercial lopping for apple crates & orchard agrochemical spray drift',
     interventionPriority: 'Orchard boundary stewardship agreements & pruning regulation',
     keyContributingFactors: [
-      'Smallest total Chinar population in Kashmir Valley (890 trees)',
+      'Smallest total Chinar population in Kashmir Valley (1,120 estimated; 890 geotagged)',
       'Sub-zero winter frost splitting mature bark along Pir Panjal foothills',
       'Good baseline vitality (68% healthy) but high localized pruning risk'
     ],

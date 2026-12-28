@@ -106,7 +106,7 @@ export default function NoisePollutionOverviewPage() {
             </span>
           </>
         }
-        subtitle="Empirical decibel measurements, multi-jurisdiction compliance audits, statutory silence zone protection and 42-district acoustic burden scoring across Kashmir Valley, Jammu, Ladakh, AJK, and Gilgit-Baltistan. Tracking 22 continuous Class 1/2 monitoring stations, daytime & nighttime LAeq baselines, bioacoustic wildlife impact, and sensitive human exposure."
+        subtitle={`Empirical decibel measurements, multi-jurisdiction compliance audits, statutory silence zone protection and 42-district acoustic burden scoring across Kashmir Valley, Jammu, Ladakh, AJK, and Gilgit-Baltistan. Tracking ${NOISE_MONITORING_STATIONS.length} Class 1/2 regulatory stations (${operationalStations} active continuous feeds), daytime & nighttime LAeq baselines, bioacoustic wildlife impact, and sensitive human exposure.`}
         icon={<Volume2 className="w-6 h-6 text-amber-400" />}
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
@@ -153,7 +153,7 @@ export default function NoisePollutionOverviewPage() {
                 {operationalStations} <span className="text-sm font-normal text-slate-400">Stations</span>
               </div>
               <div className="text-[11px] text-slate-300 font-medium">
-                11 Class 1/2 Reg. Continuous Stations
+                {NOISE_MONITORING_STATIONS.length} Class 1/2 Regulatory Stations Mapped
               </div>
               <div className="text-[10px] text-slate-500 font-mono pt-1 border-t border-white/5">
                 Source: CPCB, JKSPCB, EPA &amp; GB-EPA Networks
@@ -742,10 +742,10 @@ export default function NoisePollutionOverviewPage() {
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="text-xs font-mono uppercase tracking-wider text-amber-400">
-              System Architecture
+              System Architecture · 18-Route Suite (Overview Hub + 17 Submodules)
             </span>
             <h2 className="text-2xl font-bold text-white mt-1">
-              18 Complete Scientific Intelligence Submodules
+              17 Specialized Scientific Intelligence Submodules
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-2">
               Explore specialized modules spanning acoustic sensor telemetry, GIS propagation models,

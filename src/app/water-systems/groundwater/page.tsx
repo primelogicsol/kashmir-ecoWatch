@@ -16,11 +16,22 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function GroundwaterPage() {
-  const [activeTab, setActiveTab] = useState<'all' | 'wells' | 'monitoring' | 'aquifers' | 'safe' | 'contaminated'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'wells' | 'monitoring' | 'aquifers' | 'stressed' | 'safe' | 'contaminated'>('all');
   const [activeInsight, setActiveInsight] = useState<'aquifers' | 'quality' | 'drawdown' | 'observe'>('aquifers');
 
   const categories = useMemo(() => [...new Set(groundwaterData.map(g => g.category))].sort(), []);
   const districts = useMemo(() => [...new Set(groundwaterData.map(g => g.district))].filter(Boolean).sort(), []);
+
+  const isStressedGroundwaterUnit = (g: WaterEntity): boolean => {
+    const threatLevel = (g as { threatLevel?: string }).threatLevel;
+    return (
+      threatLevel === 'high' ||
+      threatLevel === 'critical' ||
+      /\b(?:decline|declining|drawdown|deplet|over-extract|dropping|stress|cone of depression|drying|lowering)\b/i.test(
+        `${g.description || ''} ${(g.threats || []).join(' ')}`
+      )
+    );
+  };
 
   const totalCount = groundwaterData.length; // 124
   const monitoringStations = useMemo(() => groundwaterData.filter(g => g.category === 'Monitoring Well' || g.category === 'Observation Station').length, []);
@@ -28,7 +39,7 @@ export default function GroundwaterPage() {
   const aquiferSystems = useMemo(() => groundwaterData.filter(g => g.category === 'Aquifer System').length, []);
   const contaminatedSites = useMemo(() => groundwaterData.filter(g => g.category === 'Contaminated Groundwater Site' || g.waterQuality?.status === 'poor' || g.waterQuality?.status === 'critical').length, []);
   const safeSites = useMemo(() => groundwaterData.filter(g => ['excellent', 'good'].includes(g.waterQuality?.status || '')).length, []);
-  const stressedAquifers = useMemo(() => groundwaterData.filter(g => g.threatLevel === 'high' || g.threatLevel === 'critical').length, []);
+  const stressedAquifers = useMemo(() => groundwaterData.filter(isStressedGroundwaterUnit).length, []);
 
   const dependentPop = useMemo(() => groundwaterExpandedRecords.reduce((sum, g) => {
     const val = g.Population_Dependent;
@@ -44,6 +55,8 @@ export default function GroundwaterPage() {
         return groundwaterData.filter(g => g.category === 'Monitoring Well' || g.category === 'Observation Station');
       case 'aquifers':
         return groundwaterData.filter(g => g.category === 'Aquifer System');
+      case 'stressed':
+        return groundwaterData.filter(isStressedGroundwaterUnit);
       case 'safe':
         return groundwaterData.filter(g => ['excellent', 'good'].includes(g.waterQuality?.status || ''));
       case 'contaminated':
@@ -144,6 +157,16 @@ export default function GroundwaterPage() {
           >
             <Layers className="w-3.5 h-3.5 mr-1 text-teal-300" />
             Aquifer Formations ({aquiferSystems})
+          </Button>
+
+          <Button
+            size="sm"
+            variant={activeTab === 'stressed' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('stressed')}
+            className={activeTab === 'stressed' ? 'bg-orange-600 hover:bg-orange-500 text-white font-medium shadow-lg shadow-orange-950/40' : 'border-white/10 text-orange-300 hover:text-white'}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 mr-1 text-orange-300" />
+            Stressed / Drawdown ({stressedAquifers})
           </Button>
 
           <Button

@@ -58,9 +58,9 @@ export default function MitigationRestorationTrackerPage() {
         subtitle="Independent verification of state and community-led restoration interventions. Auditing target milestones, replantation survival rates, and check dams against telemetry."
         images={[
           '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard
@@ -144,7 +144,7 @@ export default function MitigationRestorationTrackerPage() {
                 <div className="text-right shrink-0 flex flex-col md:items-end justify-between">
                   <span className={cn(
                     'px-2.5 py-0.5 rounded text-[10px] font-semibold border inline-block mb-2',
-                    proj.verificationStatus === 'Verified by Telemetry' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
+                    proj.verificationStatus === 'Multi-Sensor EO & Audit Synthesis' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' :
                     'bg-amber-500/20 text-amber-300 border-amber-500/30'
                   )}>
                     {proj.verificationStatus}

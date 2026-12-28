@@ -104,10 +104,10 @@ export default function ScientificReportsRegistryPage() {
         }
         subtitle="Desk-synthesized research summaries integrating published scientific literature, statutory government audits, and spaceborne remote-sensing retrievals — transparently distinguished from externally peer-reviewed primary monographs."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

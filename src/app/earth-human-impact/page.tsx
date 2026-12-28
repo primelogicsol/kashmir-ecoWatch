@@ -250,7 +250,7 @@ export default function EarthHumanImpactHubPage() {
 
                   <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                     <span className="text-[11px] text-slate-500 font-mono">
-                      Telemetry: {submod.monitoringTechnologies.length} Sensors
+                      Multi-Sensor EO &amp; Audit Synthesis ({submod.monitoringTechnologies.length} Streams)
                     </span>
                     <Link
                       href={`/earth-human-impact/${submod.slug}`}
@@ -615,7 +615,7 @@ export default function EarthHumanImpactHubPage() {
                       <span className="text-xs font-bold text-white">{proj.projectTitle}</span>
                       <span className={cn(
                         'px-2 py-0.5 rounded text-[10px] font-semibold',
-                        proj.verificationStatus === 'Verified by Telemetry' ? 'bg-emerald-500/20 text-emerald-300' :
+                        proj.verificationStatus === 'Multi-Sensor EO & Audit Synthesis' ? 'bg-emerald-500/20 text-emerald-300' :
                         'bg-amber-500/20 text-amber-300'
                       )}>
                         {proj.verificationStatus}
@@ -665,11 +665,11 @@ export default function EarthHumanImpactHubPage() {
                 </div>
 
                 <div className="p-3 bg-slate-950/70 border border-white/10 rounded-xl">
-                  <div className="text-xs font-bold text-white mb-1">CAG Environmental Audit on J&K Waterbodies & Wetlands</div>
+                  <div className="text-xs font-bold text-white mb-1">CAG Environmental Audit on J&amp;K Waterbodies &amp; Wetlands</div>
                   <p className="text-xs text-slate-300 mb-1">
-                    Report No. 3 of 2025 documenting municipal sewage bypasses into Dal Lake, Anchar, and Hokersar wetlands.
+                    Report No. 4 of 2025 documenting municipal sewage bypasses into Dal Lake, Anchar, and Hokersar wetlands.
                   </p>
-                  <div className="text-[10px] font-mono text-slate-500">Comptroller & Auditor General of India • 2025</div>
+                  <div className="text-[10px] font-mono text-slate-500">Comptroller &amp; Auditor General of India • 2025</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/70 border border-white/10 rounded-xl">

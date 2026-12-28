@@ -57,10 +57,12 @@ function DrinkingWaterCard({ record, index }: { record: DrinkingWaterRecord; ind
 
         <div className="flex items-start justify-between gap-2 relative z-10">
           <div className="min-w-0">
-            <h3 className="text-sm font-bold text-white truncate group-hover:text-blue-300 transition-colors">Tap Water Quality</h3>
-            <p className="text-[10px] text-slate-500 truncate mt-0.5 flex items-center gap-1">
-              <MapPin className="w-3 h-3" />
+            <h3 className="text-sm font-bold text-white truncate group-hover:text-blue-300 transition-colors" title={record.area}>
               {record.area}
+            </h3>
+            <p className="text-[10px] text-slate-400 truncate mt-0.5 flex items-center gap-1">
+              <MapPin className="w-3 h-3 text-blue-400 flex-shrink-0" />
+              <span>{record.district} · Potable Supply Surveillance</span>
             </p>
           </div>
           <Badge variant={badgeVariant} size="sm" className="flex-shrink-0 text-[10px] shadow-sm">
@@ -253,7 +255,7 @@ export default function DrinkingWaterPage() {
     { label: 'Treated Supplies', value: treatedCount, icon: 'Activity' },
     { label: 'Groundwater Sources', value: groundWaterCount, icon: 'Database' },
     { label: 'Chlorine Monitored', value: monitoredChlorine, icon: 'FlaskConical' },
-    { label: 'Latest Update', value: 'Today', icon: 'Clock' },
+    { label: 'Baseline Window', value: '2024–25 JJM/PCRWR', icon: 'Clock' },
   ];
 
   return (
@@ -354,9 +356,9 @@ export default function DrinkingWaterPage() {
                     <span className="text-xs font-bold text-cyan-400 block mb-1">Northern Potable Backbone</span>
                     <h5 className="text-sm font-semibold text-white mb-2">Rangil Water Treatment Plant</h5>
                     <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                      Supplies ~36 MGD treated water drawn from the glacial Sind River via the Sind Extension Canal. Operates rapid gravity sand filters and automated alum dosing for low post-melt turbidity.
+                      Supplies 30 MGD (expanding to 35 MGD with 5 MGD filtration upgrade) drawn from the glacial Sind River via the Sind Extension Canal, operating rapid gravity sand filters and automated alum dosing.
                     </p>
-                    <div className="text-[11px] text-cyan-300 font-mono">Service Population: ~650,000 residents</div>
+                    <div className="text-[11px] text-cyan-300 font-mono">Design Capacity: 30 MGD (+5 MGD Augmentation)</div>
                   </div>
                   <div className="p-4 rounded-xl bg-slate-950/70 border border-teal-500/20">
                     <span className="text-xs font-bold text-teal-400 block mb-1">Southern Urban Supply</span>

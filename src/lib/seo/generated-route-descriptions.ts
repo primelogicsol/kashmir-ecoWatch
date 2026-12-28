@@ -896,7 +896,7 @@ export const EXTRACTED_ROUTE_METADATA: Record<string, { title?: string; descript
     "label": "Hazard Intelligence · Glacial Lake Outburst Flood Sentinel"
   },
   "/hazard-intelligence/landslides": {
-    "description": "Scientifically decoupling recorded inventory, terrain susceptibility zonation, NASA LHASA 2.0 dynamic rainfall nowcasts, official GSI Bhusanket bulletins, and strategic highway safety across 5 Himalayan regions.",
+    "description": "Scientifically decoupling recorded inventory, terrain susceptibility zonation, Open-Meteo hourly NWP rainfall & root-zone saturation nowcasts, NDMA SACHET CAP & J&K Traffic Police directives, and strategic highway safety across 6 Himalayan corridors.",
     "label": "Multi-Layer Hazard Intelligence · Western Himalaya"
   },
   "/hazard-intelligence": {

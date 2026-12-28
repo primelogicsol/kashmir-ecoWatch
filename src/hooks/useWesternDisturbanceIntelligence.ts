@@ -108,29 +108,56 @@ export interface WesternDisturbancePayload {
   updatedAt: string | null;
 }
 
-const CACHE_KEY = 'kew_western_disturbances_cache_v6';
+const CACHE_KEY = 'kew_western_disturbances_cache_v7';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
-export function useWesternDisturbanceIntelligence() {
-  const [state, setState] = useState<WesternDisturbancePayload>({
-    synopticSummary: null,
-    detectedSystems: [],
-    waveguideDiagnostics: [],
-    upstreamTrack: [],
-    regionalSummaries: [],
-    corridors: [],
-    radarOverlay: { available: false, latestTileTemplate: null, observedAtUtc: null },
-    officialAdvisories: OFFICIAL_WD_AGENCY_SOURCES,
-    historicalRecords: HISTORICAL_WD_RECORDS,
-    dataSources: WD_VERIFIED_DATA_SOURCES,
-    sourceEnvelopes: null,
-    meta: null,
-    updatedAt: null,
-  });
-  const [loading, setLoading] = useState(true);
+function toWdPayload(json: Record<string, any> | null | undefined): WesternDisturbancePayload {
+  if (!json || !json.success) {
+    return {
+      synopticSummary: null,
+      detectedSystems: [],
+      waveguideDiagnostics: [],
+      upstreamTrack: [],
+      regionalSummaries: [],
+      corridors: [],
+      radarOverlay: { available: false, latestTileTemplate: null, observedAtUtc: null },
+      officialAdvisories: OFFICIAL_WD_AGENCY_SOURCES,
+      historicalRecords: HISTORICAL_WD_RECORDS,
+      dataSources: WD_VERIFIED_DATA_SOURCES,
+      sourceEnvelopes: null,
+      meta: null,
+      updatedAt: null,
+    };
+  }
+  return {
+    synopticSummary: json.synopticSummary || null,
+    detectedSystems: json.detectedSystems || [],
+    waveguideDiagnostics: json.waveguideDiagnostics || [],
+    upstreamTrack: json.upstreamTrack || [],
+    regionalSummaries: json.regionalSummaries || [],
+    corridors: json.corridors || [],
+    radarOverlay: json.radarOverlay || { available: false, latestTileTemplate: null, observedAtUtc: null },
+    officialAdvisories: json.officialAdvisories || OFFICIAL_WD_AGENCY_SOURCES,
+    historicalRecords: json.historicalRecords || HISTORICAL_WD_RECORDS,
+    dataSources: json.dataSources || WD_VERIFIED_DATA_SOURCES,
+    sourceEnvelopes: json.sourceEnvelopes || null,
+    meta: json.meta || null,
+    updatedAt: json.meta?.updatedAt || new Date().toISOString(),
+  };
+}
+
+export function useWesternDisturbanceIntelligence(initialBody?: Record<string, any> | null) {
+  const hasInitial = Boolean(
+    initialBody?.success &&
+      Array.isArray(initialBody?.corridors) &&
+      initialBody.corridors.length > 0
+  );
+  const [state, setState] = useState<WesternDisturbancePayload>(() =>
+    hasInitial ? toWdPayload(initialBody) : toWdPayload(null)
+  );
+  const [loading, setLoading] = useState<boolean>(!hasInitial);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // KEW-WD-02: Zero-persistent-storage archived NWP runs state (RAM only; never persisted to localStorage)
   const [archivedRuns, setArchivedRuns] = useState<WDArchivedRunsPayload | null>(null);
   const [archivedLoading, setArchivedLoading] = useState(true);
 
@@ -151,7 +178,6 @@ export function useWesternDisturbanceIntelligence() {
         setArchivedRuns(null);
       }
     } catch {
-      // Isolated failure: never disrupts operational dashboard or live forecasts
       setArchivedRuns(null);
     } finally {
       setArchivedLoading(false);
@@ -194,22 +220,7 @@ export function useWesternDisturbanceIntelligence() {
       const json = await res.json();
       if (!json?.success) throw new Error(json?.error || 'Upstream synoptic feed error');
 
-      const nextPayload: WesternDisturbancePayload = {
-        synopticSummary: json.synopticSummary || null,
-        detectedSystems: json.detectedSystems || [],
-        waveguideDiagnostics: json.waveguideDiagnostics || [],
-        upstreamTrack: json.upstreamTrack || [],
-        regionalSummaries: json.regionalSummaries || [],
-        corridors: json.corridors || [],
-        radarOverlay: json.radarOverlay || { available: false, latestTileTemplate: null, observedAtUtc: null },
-        officialAdvisories: json.officialAdvisories || OFFICIAL_WD_AGENCY_SOURCES,
-        historicalRecords: json.historicalRecords || HISTORICAL_WD_RECORDS,
-        dataSources: json.dataSources || WD_VERIFIED_DATA_SOURCES,
-        sourceEnvelopes: json.sourceEnvelopes || null,
-        meta: json.meta || null,
-        updatedAt: json.meta?.updatedAt || new Date().toISOString(),
-      };
-
+      const nextPayload = toWdPayload(json);
       setState(nextPayload);
       setError(null);
 
@@ -225,9 +236,11 @@ export function useWesternDisturbanceIntelligence() {
   }, []);
 
   useEffect(() => {
-    fetchTelemetry(false);
+    if (!hasInitial) {
+      fetchTelemetry(false);
+    }
     fetchArchivedRuns();
-  }, [fetchTelemetry, fetchArchivedRuns]);
+  }, [fetchTelemetry, fetchArchivedRuns, hasInitial]);
 
   return {
     ...state,

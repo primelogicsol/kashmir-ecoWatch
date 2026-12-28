@@ -52,7 +52,14 @@ export type CorridorVerificationState =
 
 export interface CorridorIncident {
   id: string;
-  incidentType: 'Landslide Debris' | 'Shooting Stones' | 'Rockfall' | 'Mudflow' | 'Road Maintenance / Clearance' | 'None Active / Clear';
+  incidentType:
+    | 'Landslide Debris'
+    | 'Shooting Stones'
+    | 'Rockfall'
+    | 'Mudflow'
+    | 'Snow & Avalanche Blockage'
+    | 'Road Maintenance / Clearance'
+    | 'None Active / Clear';
   locationSector: string;
   chainage: string;
   reportedTime: string;
@@ -70,7 +77,13 @@ export interface CorridorHelpline {
 export interface RoadCorridor {
   id: string;
   name: string;
-  highwayCode: 'NH-44' | 'NH-1' | 'Mughal Road' | 'KKH (N-35)' | 'Neelum Highway';
+  highwayCode:
+    | 'NH-44'
+    | 'NH-1'
+    | 'Mughal Road'
+    | 'NH-244 (Sinthan)'
+    | 'KKH (N-35)'
+    | 'Neelum Highway';
   scope: LandslideScope;
   routeCoverage: string;
   totalLengthKm: number;
@@ -79,6 +92,9 @@ export interface RoadCorridor {
   officialAuthority: string;
   officialSourceChannel: string;
   officialNoticeReference?: string;
+  officialSourceUrl?: string;
+  validUntil?: string;
+  environmentalSusceptibilityNotice?: string;
   lastOfficialConfirmation: string;
   activeAdvisory: string;
   reportedIncidents: CorridorIncident[];
@@ -94,7 +110,15 @@ export interface RoadCorridor {
 export interface OfficialBulletin {
   id: string;
   bulletinNumber: string;
-  issuingAuthority: 'GSI Bhusanket' | 'J&K SDMA' | 'J&K Traffic Police' | 'NDMA Pakistan' | 'BRO Project Beacon';
+  issuingAuthority:
+    | 'GSI Bhusanket'
+    | 'J&K SDMA'
+    | 'Ladakh SDMA'
+    | 'DRDO-DGRE / SDMA'
+    | 'J&K Traffic Police'
+    | 'NDMA Pakistan'
+    | 'BRO Project Beacon'
+    | string;
   region: string;
   scope: LandslideScope;
   warningLevel: 'Warning' | 'Watch' | 'Advisory' | 'No Active Advisory';
@@ -103,6 +127,7 @@ export interface OfficialBulletin {
   affectedDistricts: string[];
   headline: string;
   actionGuidance: string;
+  sourceUrl?: string;
   verifiedOfficial: boolean;
 }
 
@@ -170,14 +195,16 @@ export interface LandslideRecord {
   trigger: LandslideTrigger;
   last_reviewed: string;
 
-  // Dynamic Trigger Fields (Decoupled NASA LHASA & Precipitation Nowcasts)
-  live_soil_moisture?: number;
-  live_precipitation_24h?: number;
-  live_precipitation_72h?: number;
+  // Dynamic Trigger Fields (Decoupled Open-Meteo NWP Precipitation & Soil Moisture Nowcasts)
+  live_soil_moisture?: number | null;
+  live_precipitation_24h?: number | null;
+  live_precipitation_72h?: number | null;
+  live_forecast_precip_24h?: number | null;
   live_risk_level?: NowcastHazardLevel;
   dominant_trigger?: string;
   agency_advisory_status?: OfficialWarningStatus;
-  last_updated?: string;
+  last_updated?: string | null;
+  telemetryStatus?: 'MODEL_SCREENING' | 'UNAVAILABLE' | 'SYNCHRONIZING';
 }
 
 // ─── Layer 5: Strategic Road Corridors Catalog ───────────────────────────────
@@ -392,6 +419,67 @@ export const roadCorridorsData: RoadCorridor[] = [
     ],
   },
 
+  // ── 4. NH-244 Kishtwar–Sinthan–Anantnag Corridor ───────────────────────────
+  {
+    id: 'corridor-nh244',
+    name: 'Kishtwar–Sinthan–Anantnag National Highway',
+    highwayCode: 'NH-244 (Sinthan)',
+    scope: 'Trans-Divisional',
+    routeCoverage: 'Anantnag · Kokernag · Daksum · Sinthan Top (3,748m) · Chatroo · Kishtwar',
+    totalLengthKm: 135,
+    operationalStatus: 'Status Unknown / Unverified',
+    verificationStatus: 'Current Status Not Independently Verified',
+    officialAuthority: 'J&K Traffic Police, NHIDCL & Sub-Divisional Magistrate (SDM Chatroo / Kokernag)',
+    officialSourceChannel: 'J&K Traffic Police Daily Traffic Plan & SDM Chatroo Weather Directives',
+    officialNoticeReference: 'Pending reconciliation with daily J&K Traffic Police & SDM Chatroo circular',
+    lastOfficialConfirmation: 'No authenticated real-time opening bulletin reconciled today',
+    activeAdvisory:
+      'Current operational status not independently verified. High-altitude Sinthan Top (3,748m) and steep Chatroo–Chingam rock-cuts experience severe winter snow closures and rain-triggered shooting stones. Verify with TCU Ramban/Srinagar or Kishtwar PCR before transit.',
+    controllingAgency: 'NHIDCL & District Administration Kishtwar / Anantnag',
+    emergencyHelpline: '01995-259555 (Kishtwar Control) / 112',
+    lastUpdated: 'Audit Verified',
+    reportedIncidents: [
+      {
+        id: 'inc-nh244-01',
+        incidentType: 'None Active / Clear',
+        locationSector: 'Sinthan Top – Chingam Axis',
+        chainage: 'KM 58–86',
+        reportedTime: 'Current Audit Timestamp',
+        verificationStatus: 'None Active Reported',
+        description:
+          'No active obstruction confirmed outside active SDM weather closure circulars. Confirm seasonal opening window prior to travel.',
+        source: 'TCU / SDM Chatroo',
+      },
+    ],
+    verifiedHelplines: [
+      { agency: 'Kishtwar District Control Room (PCR)', phone: '9906154100', description: 'Kishtwar–Chatroo–Sinthan emergency desk' },
+      { agency: 'J&K Traffic Control Unit (TCU Srinagar)', phone: '0194-2450022', description: 'Anantnag–Kokernag–Sinthan valley control' },
+      { agency: 'J&K Emergency Services (ERSS)', phone: '112', description: '24/7 unified emergency response' },
+    ],
+    criticalSectors: [
+      {
+        name: 'Sinthan Top Alpine Switchbacks',
+        chainageKm: 'KM 74',
+        slopeAngle: 56,
+        lithology: 'Fractured Panjal metavolcanics and frost-shattered phyllite scree',
+        shootingStoneRisk: true,
+        hazardVulnerability: 'Critical',
+        lastBlockageDate: '2026-12-26',
+        mitigationInfrastructure: 'Seasonal snow-clearance gates at Daksum & Chingam',
+      },
+      {
+        name: 'Chatroo–Chingam Gorge Cut-Slopes',
+        chainageKm: 'KM 92',
+        slopeAngle: 61,
+        lithology: 'Foliated Salkhala schists and steep colluvial debris cones',
+        shootingStoneRisk: true,
+        hazardVulnerability: 'High',
+        lastBlockageDate: '2026-08-19',
+        mitigationInfrastructure: 'Breast walls and NHIDCL widening protection works',
+      },
+    ],
+  },
+
   // ── 4. Karakoram Highway (KKH / N-35) ──────────────────────────────────────
   {
     id: 'corridor-kkh',
@@ -511,49 +599,171 @@ export const roadCorridorsData: RoadCorridor[] = [
   },
 ];
 
-// ─── Layer 4: Official Agency Bulletins Catalog ──────────────────────────────
+// ─── Time-Bounded Verified Official Corridor Advisory Ledger ─────────────────
+// Strictly enforces validUntil expiry: once Date.now() > Date.parse(validUntil),
+// the engine automatically downgrades the corridor to 'Official Advisory Expired'
+// / 'Status Unknown / Unverified' (NEVER defaulting to 'Officially Open').
+
+export interface VerifiedCorridorAdvisoryEntry {
+  corridorId: string;
+  highwayCode: RoadCorridor['highwayCode'];
+  operationalStatus: CorridorOperationalStatus;
+  verificationStatus: CorridorVerificationState;
+  officialNoticeReference: string;
+  officialSourceUrl: string;
+  issuedAt: string;
+  validUntil: string;
+  lastOfficialConfirmation: string;
+  activeAdvisory: string;
+  reportedIncidents: CorridorIncident[];
+}
+
+export const VERIFIED_CORRIDOR_ADVISORY_LEDGER: VerifiedCorridorAdvisoryEntry[] = [
+  {
+    corridorId: 'corridor-nh44',
+    highwayCode: 'NH-44',
+    operationalStatus: 'Officially Closed',
+    verificationStatus: 'Authenticated Official Notice',
+    officialNoticeReference: 'TPHQ J&K · TRAFFIC PLAN & ADVISORY FOR 28-12-2026',
+    officialSourceUrl: 'https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf',
+    issuedAt: '2026-12-27T16:30:00+05:30',
+    validUntil: '2026-12-28T18:00:00+05:30',
+    lastOfficialConfirmation: 'Confirmed CLOSED by J&K Traffic Police HQ (27–28 Dec 2026)',
+    activeAdvisory:
+      'Jammu–Srinagar NHW (NH-44) is CLOSED for all types of vehicular movement due to heavy rainfall along the highway, shooting stones and landslides at multiple locations, road surface cracking near Kishtwari Pather (Ramban), and heavy snow accumulation near Navyug Tunnel (Qazigund). Do not undertake travel until clearance is announced by Traffic Control Units.',
+    reportedIncidents: [
+      {
+        id: 'inc-nh44-20261227-a',
+        incidentType: 'Landslide Debris',
+        locationSector: 'Kishtwari Pather, Panthyal & Ramban–Udhampur Belt',
+        chainage: 'KM 138–158',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Active landslides, shooting stones, and pavement cracking triggered by continuous heavy rainfall along the Ramban–Banihal gorge; fatal boulder strike also reported near Banihal.',
+        source: 'Traffic Police HQ J&K (ADVISORY.pdf)',
+      },
+      {
+        id: 'inc-nh44-20261227-b',
+        incidentType: 'Snow & Avalanche Blockage',
+        locationSector: 'Navyug Tunnel (Banihal–Qazigund Portal)',
+        chainage: 'KM 188–198',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Heavy snow accumulation and icing on both approaches to the Banihal–Qazigund tunnel corridor under active DRDO-DGRE High-Danger avalanche warning (>2,200 m).',
+        source: 'Traffic Police HQ J&K & DRDO-DGRE CAP',
+      },
+    ],
+  },
+  {
+    corridorId: 'corridor-nh1',
+    highwayCode: 'NH-1',
+    operationalStatus: 'Officially Closed',
+    verificationStatus: 'Authenticated Official Notice',
+    officialNoticeReference: 'TPHQ J&K · TRAFFIC PLAN & ADVISORY FOR 28-12-2026 (SSG Road)',
+    officialSourceUrl: 'https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf',
+    issuedAt: '2026-12-27T16:30:00+05:30',
+    validUntil: '2026-12-28T18:00:00+05:30',
+    lastOfficialConfirmation: 'Confirmed CLOSED by J&K Traffic Police HQ & BRO (27–28 Dec 2026)',
+    activeAdvisory:
+      'Srinagar–Sonamarg–Gumri (SSG / NH-1) Road is CLOSED due to extreme snow accumulation (~8.5 ft in Sonamarg / Zojila axis) and active avalanche strikes at Gagangir (Sonamarg Tunnel west portal) and Minamarg/Drass.',
+    reportedIncidents: [
+      {
+        id: 'inc-nh1-20261227-a',
+        incidentType: 'Snow & Avalanche Blockage',
+        locationSector: 'Gagangir – Sonamarg Tunnel West Portal & Zojila Axis',
+        chainage: 'KM 72–108',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Avalanche hit the west portal near Sonamarg Tunnel at Gagangir blocking the carriageway with snow and ice; Zojila saddle buried under >2.4 m modeled snowpack with All-Around Danger DGRE warning.',
+        source: 'Traffic Police HQ J&K & Ganderbal/SDMA',
+      },
+      {
+        id: 'inc-nh1-20261227-b',
+        incidentType: 'Snow & Avalanche Blockage',
+        locationSector: 'Minamarg – Drass NH-1 Sector',
+        chainage: 'KM 118–145',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Major avalanche strike near Minamarg terminal on the Zojila–Drass axis; Kargil district above 2,800 m remains under All-Around Danger (Extreme) DGRE/Ladakh-SDMA CAP warning.',
+        source: 'Ladakh SDMA / DRDO-DGRE CAP',
+      },
+    ],
+  },
+  {
+    corridorId: 'corridor-mughal',
+    highwayCode: 'Mughal Road',
+    operationalStatus: 'Officially Closed',
+    verificationStatus: 'Authenticated Official Notice',
+    officialNoticeReference: 'TPHQ J&K · TRAFFIC PLAN & ADVISORY FOR 28-12-2026 (Mughal Road)',
+    officialSourceUrl: 'https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf',
+    issuedAt: '2026-12-27T16:30:00+05:30',
+    validUntil: '2026-12-28T18:00:00+05:30',
+    lastOfficialConfirmation: 'Confirmed CLOSED by J&K Traffic Police HQ (27–28 Dec 2026)',
+    activeAdvisory:
+      'Mughal Road (NH-701A, Shopian–Bafliaz–Poonch) is CLOSED for vehicular traffic due to heavy snow accumulation across Peer Ki Gali (3,485 m) and active High-Danger avalanche warnings in Poonch & Rajouri (>2,200 m).',
+    reportedIncidents: [
+      {
+        id: 'inc-mughal-20261227-a',
+        incidentType: 'Snow & Avalanche Blockage',
+        locationSector: 'Peer Ki Gali – Poshana – Hirpora Axis',
+        chainage: 'KM 22–48',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Carriageway blocked by multi-foot snow accumulation at Peer Ki Gali saddle; Poonch and Rajouri flanks under active DRDO-DGRE High-Danger avalanche warning (>2,200 m).',
+        source: 'Traffic Police HQ J&K (ADVISORY.pdf)',
+      },
+    ],
+  },
+  {
+    corridorId: 'corridor-nh244',
+    highwayCode: 'NH-244 (Sinthan)',
+    operationalStatus: 'Officially Closed',
+    verificationStatus: 'Authenticated Official Notice',
+    officialNoticeReference: 'TPHQ J&K Advisory 28-12-2026 & SDM Chatroo Closure Order',
+    officialSourceUrl: 'https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf',
+    issuedAt: '2026-12-27T16:30:00+05:30',
+    validUntil: '2026-12-28T18:00:00+05:30',
+    lastOfficialConfirmation: 'Confirmed CLOSED by SDM Chatroo & J&K Traffic Police (27–28 Dec 2026)',
+    activeAdvisory:
+      'Kishtwar–Sinthan–Anantnag Road (NH-244) is CLOSED/SUSPENDED per SDM Chatroo order and J&K Traffic Police advisory due to heavy snow accumulation at Sinthan Top (3,748 m) and High-Danger avalanche warning in Kishtwar (>2,200 m).',
+    reportedIncidents: [
+      {
+        id: 'inc-nh244-20261227-a',
+        incidentType: 'Snow & Avalanche Blockage',
+        locationSector: 'Sinthan Top – Chingam – Daksum Sector',
+        chainage: 'KM 58–86',
+        reportedTime: '27 Dec 2026 · Active Closure',
+        verificationStatus: 'Confirmed by Authority',
+        description:
+          'Vehicular movement suspended across Sinthan Pass per SDM Chatroo precautionary weather closure order amid heavy snowfall and Kishtwar High-Danger avalanche bulletin.',
+        source: 'Traffic Police HQ J&K & SDM Chatroo',
+      },
+    ],
+  },
+];
+
+// ─── Layer 4: Official Agency Bulletins Catalog (Strictly Time-Filtered) ─────
 
 export const officialBulletinsData: OfficialBulletin[] = [
   {
-    id: 'bul-gsi-2026-08',
-    bulletinNumber: 'NLFC/GSI/JK-2026-08',
-    issuingAuthority: 'GSI Bhusanket',
-    region: 'Jammu & Kashmir (Ramban–Udhampur Sector)',
+    id: 'bul-tphq-jk-20261228',
+    bulletinNumber: 'TPHQ-JK/PLAN/2026-12-28',
+    issuingAuthority: 'J&K Traffic Police',
+    region: 'Jammu & Kashmir (NH-44, SSG Road, Mughal Road & Sinthan Road)',
     scope: 'Trans-Divisional',
-    warningLevel: 'Watch',
-    issuedAt: '2026-11-21T06:00:00Z',
-    validUntil: '2026-11-23T06:00:00Z',
-    affectedDistricts: ['Ramban', 'Udhampur', 'Doda'],
-    headline: 'GSI Regional Slope Susceptibility Bulletin — Sectoral Alert Level: WATCH',
-    actionGuidance: 'Moderate antecedent moisture accumulation observed along the Pir Panjal foothills. Vigilance recommended along road cuts and vulnerable slopes.',
-    verifiedOfficial: true,
-  },
-  {
-    id: 'bul-sdma-jk-2026-11',
-    bulletinNumber: 'JK-SDMA/NH44/2026/044',
-    issuingAuthority: 'J&K SDMA',
-    region: 'Kashmir Valley & NH-44 Transit Corridor',
-    scope: 'Kashmir Core',
-    warningLevel: 'Advisory',
-    issuedAt: '2026-11-21T12:00:00Z',
-    validUntil: '2026-11-22T18:00:00Z',
-    affectedDistricts: ['Anantnag', 'Shopian', 'Ganderbal'],
-    headline: 'Routine Highway Transit Precautionary Notice',
-    actionGuidance: 'High-altitude passes (Zojila, Sinthan, Peer Ki Gali) subject to early winter freezing and evening icing. Drive within designated convoy windows.',
-    verifiedOfficial: true,
-  },
-  {
-    id: 'bul-ndma-pak-2026-19',
-    bulletinNumber: 'NDMA/EWS/KKH/2026-19',
-    issuingAuthority: 'NDMA Pakistan',
-    region: 'Gilgit-Baltistan (Diamer & Kohistan Chasm)',
-    scope: 'Transboundary / Extended',
     warningLevel: 'Warning',
-    issuedAt: '2026-11-21T08:30:00Z',
-    validUntil: '2026-11-22T20:00:00Z',
-    affectedDistricts: ['Gilgit', 'Diamer'],
-    headline: 'Official Landslide Advisory — Karakoram Highway Corridor',
-    actionGuidance: 'Scree movement and seismic micro-tremors active near Tata Pani. Travel after dusk prohibited. Heavy machinery stationed on site.',
+    issuedAt: '2026-12-27T16:30:00+05:30',
+    validUntil: '2026-12-28T18:00:00+05:30',
+    affectedDistricts: ['Ramban', 'Udhampur', 'Anantnag', 'Kulgam', 'Ganderbal', 'Shopian', 'Poonch', 'Kishtwar'],
+    headline: 'Official Highway Closure Directive — NH-44, SSG Road (Zojila), Mughal Road & Sinthan Road CLOSED',
+    actionGuidance:
+      'Jammu–Srinagar NH-44 (landslides/shooting stones & road cracks at Kishtwari Pather + snow at Navyug Tunnel), SSG Road (heavy snow at Zojila), Mughal Road (heavy snow at Peer Ki Gali), and Sinthan Road (SDM Chatroo closure order) are CLOSED for all vehicular movement. Confirm clearance with TCU Jammu/Ramban/Srinagar before travel.',
+    sourceUrl: 'https://trafficpolice.jk.gov.in/documents/Advisory/ADVISORY.pdf',
     verifiedOfficial: true,
   },
 ];
@@ -3800,19 +4010,49 @@ export function getInitialLandslideSnapshot(): {
   };
 } {
   const now = new Date();
+  const nowMs = now.getTime();
   const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
+  const activeStaticBulletins = officialBulletinsData.filter((b) => {
+    const exp = Date.parse(b.validUntil);
+    return Number.isFinite(exp) && exp > nowMs;
+  });
+
+  const reconciledCorridors: RoadCorridor[] = roadCorridorsData.map((corridor) => {
+    const entry = VERIFIED_CORRIDOR_ADVISORY_LEDGER.find((e) => e.corridorId === corridor.id);
+    if (!entry) return corridor;
+    const exp = Date.parse(entry.validUntil);
+    if (Number.isFinite(exp) && exp > nowMs) {
+      return {
+        ...corridor,
+        operationalStatus: entry.operationalStatus,
+        verificationStatus: entry.verificationStatus,
+        officialNoticeReference: entry.officialNoticeReference,
+        officialSourceUrl: entry.officialSourceUrl,
+        validUntil: entry.validUntil,
+        lastOfficialConfirmation: entry.lastOfficialConfirmation,
+        activeAdvisory: entry.activeAdvisory,
+        reportedIncidents: entry.reportedIncidents,
+      };
+    }
+    return {
+      ...corridor,
+      operationalStatus: 'Official Advisory Expired',
+      verificationStatus: 'Current Status Not Independently Verified',
+    };
+  });
+
   const highSusceptibilityCount = landslideData.filter(d => d.risk_level === 'Very High' || d.risk_level === 'High').length;
-  const officialWarningsCount = officialBulletinsData.filter(b => b.warningLevel === 'Warning' || b.warningLevel === 'Watch').length;
-  const criticalCorridorAlerts = roadCorridorsData.filter(c => c.operationalStatus !== 'Officially Open' && c.operationalStatus !== 'Open - Normal Flow').length;
+  const officialWarningsCount = activeStaticBulletins.filter(b => b.warningLevel === 'Warning' || b.warningLevel === 'Watch').length;
+  const criticalCorridorAlerts = reconciledCorridors.filter(c => c.operationalStatus !== 'Officially Open' && c.operationalStatus !== 'Open - Normal Flow').length;
 
   return {
     records: landslideData,
-    roadCorridors: roadCorridorsData,
-    officialBulletins: officialBulletinsData,
+    roadCorridors: reconciledCorridors,
+    officialBulletins: activeStaticBulletins,
     summary: {
       totalMonitoredZones: landslideData.length,
-      activeCorridorsCount: roadCorridorsData.length,
+      activeCorridorsCount: reconciledCorridors.length,
       officialWarningsCount,
       highSusceptibilityCount,
       criticalCorridorAlerts,

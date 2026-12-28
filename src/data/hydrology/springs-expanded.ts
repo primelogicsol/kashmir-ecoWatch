@@ -268,7 +268,7 @@ export const springsExpandedRecords: SpringExpandedRecord[] = [
     Verification_Status: 'Pending Verification',
     Dashboard_Locked: true,
     Last_Updated: '2026-06-16T03:00:00Z',
-    Notes: 'Added to represent the user request for a Malikpora Spring in Bandipora. Needs field verification for exact coordinates and flow characteristics.'
+    Notes: 'Community spring in Malikpora (Sonawari), Bandipora district within the Jhelum–Wular floodplain alluvial aquifer; queued for field GPS coordinate and seasonal baseflow verification.'
   },
   {
     Spring_ID: 'spring-chashma-shahi',

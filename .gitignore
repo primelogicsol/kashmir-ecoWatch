@@ -71,6 +71,9 @@ yarn-error.log*
 # Microfrontend
 **/node_modules/
 
+# Local runtime telemetry cache
+.cache/
+
 # Test artifacts
 test_screenshots/
 scratch/

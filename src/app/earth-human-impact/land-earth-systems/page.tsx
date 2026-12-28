@@ -56,7 +56,7 @@ export default function LandEarthSystemsSubmodulePage() {
 
   const karewaZones = [
     { plateau: 'Ompora & Damodar Karewa (Budgam)', originalAreaHa: '4,200', minedAreaHa: '1,840', threatType: 'Railway fill & urban construction', status: 'Critically Degraded' },
-    { plateau: 'Pampore Saffron Karewa (Pulwama)', originalAreaHa: '6,100', minedAreaHa: '720', threatType: 'Commercial encroachment & brick kilns', status: 'Severe Stress' },
+    { plateau: 'Pampore Saffron Karewa (Pulwama)', originalAreaHa: '6,100', minedAreaHa: '720 (1,480 cumulative)', threatType: '720 ha clay borrow pits; 1,480 ha total w/ kilns & NH-44 sprawl', status: 'Severe Stress' },
     { plateau: 'Pattan & Baramulla Bluffs', originalAreaHa: '3,800', minedAreaHa: '510', threatType: 'Four-lane highway bypass excavation', status: 'High Threat' },
     { plateau: 'Khanmoh & Khrew Bluffs', originalAreaHa: '5,500', minedAreaHa: '2,150', threatType: 'Cement manufacturing limestone quarrying', status: 'Severe Industrial Stress' },
     { plateau: 'Charar-i-Sharief Terraces', originalAreaHa: '2,900', minedAreaHa: '430', threatType: 'Orchard conversion & slope shearing', status: 'Moderate Threat' },

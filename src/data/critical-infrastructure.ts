@@ -37,7 +37,7 @@ export const infrastructureData: InfrastructureRecord[] = [
     "ward_or_service_area": "Srinagar North / Ganderbal / parts of Baramulla",
     "operator": "JALSHAKTI",
     "source_or_catchment": "Sindh River",
-    "design_capacity": "30 MGD",
+    "design_capacity": "30 MGD (expanding to 35 MGD)",
     "current_load": "30 MGD",
     "utilization_percent": "N/A",
     "treatment_technology": "Filtration / Treatment",

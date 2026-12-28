@@ -286,7 +286,7 @@ export default function WetlandsPage() {
                     {wetland.name}
                   </h5>
                   <div className="text-xs text-sky-400/90 font-medium mt-0.5">
-                    {wetland.district} District · {wetland.area} ha / km²
+                    {wetland.district} District · {wetland.area} km²
                   </div>
                   <p className="text-xs text-slate-400 line-clamp-2 mt-2 leading-relaxed">
                     {wetland.description}

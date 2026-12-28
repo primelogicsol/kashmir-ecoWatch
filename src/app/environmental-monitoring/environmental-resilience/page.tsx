@@ -80,7 +80,7 @@ const resilienceRegistry: ResilienceRecord[] = [
     id: 'kew-er-002', name: 'Dal-Nigeen Lake Ecosystem Resilience', district: 'Srinagar', scope: 'Kashmir Core',
     resilienceDomain: 'Ecosystem Recovery', assetOrSystemType: 'Lacustrine Ecosystem',
     operationalStatus: 'Degraded', priorityLevel: 'Critical', riskExposure: 'Extreme',
-    resilienceScore: 25, recoveryCapacity: 'Critical Gap', serviceArea: 'Dal-Nigeen Basin, 18 km²',
+    resilienceScore: 25, recoveryCapacity: 'Critical Gap', serviceArea: 'Dal-Nigeen Basin, 13.17 km² (Dal) + Nigeen',
     keyStressors: ['Eutrophication', 'Encroachment', 'Macrophyte overgrowth', 'Sewage inflow'],
     responseReadiness: 'Moderate', dataConfidence: 'High', lastUpdated: '2026-06-20',
     notes: 'NLCP interventions ongoing. Lake depth reduced by 1.8m over 40 years. Recovery trajectory: 15–20 years under optimal conditions.',
@@ -98,7 +98,7 @@ const resilienceRegistry: ResilienceRecord[] = [
     id: 'kew-er-004', name: 'Wular Wetland Buffer Resilience', district: 'Bandipora', scope: 'Kashmir Core',
     resilienceDomain: 'Ecosystem Recovery', assetOrSystemType: 'Floodplain Wetland Buffer',
     operationalStatus: 'Degraded', priorityLevel: 'High', riskExposure: 'High',
-    resilienceScore: 41, recoveryCapacity: 'Limited', serviceArea: 'Wular Lake basin, 189 km²',
+    resilienceScore: 41, recoveryCapacity: 'Limited', serviceArea: 'Wular Lake basin, 116.64 km²',
     keyStressors: ['Sedimentation', 'Invasive Trapa', 'Agricultural encroachment'],
     responseReadiness: 'Moderate', dataConfidence: 'High', lastUpdated: '2026-06-18',
     notes: 'Wular is Asia\'s largest freshwater lake. Shrinking due to sedimentation from Jhelum. NWIA restoration programme active.',
@@ -663,7 +663,7 @@ export default function EnvironmentalResiliencePage() {
         activeTypology === 'all' ||
         (activeTypology === 'critical' && (r.priorityLevel === 'Critical' || r.riskExposure === 'Extreme' || r.riskExposure === 'High')) ||
         (activeTypology === 'flood' && (r.resilienceDomain === 'Flood Resilience' || r.resilienceDomain === 'Water System')) ||
-        (activeTypology === 'infrastructure' && (r.resilienceDomain === 'Critical Infrastructure' || r.resilienceDomain === 'Wastewater & Sanitation')) ||
+        (activeTypology === 'infrastructure' && (r.resilienceDomain === 'Critical Infrastructure' || r.resilienceDomain === 'Wastewater & Sanitation' || r.resilienceDomain === 'Solid Waste')) ||
         (activeTypology === 'ecosystem' && (r.resilienceDomain === 'Ecosystem Recovery' || r.resilienceDomain === 'Restoration Readiness')) ||
         (activeTypology === 'climate' && (r.resilienceDomain === 'Climate Extremes' || r.resilienceDomain === 'Landslide Resilience' || r.resilienceDomain === 'Forest Fire Resilience')) ||
         (activeTypology === 'community' && (r.resilienceDomain === 'Community Preparedness' || r.resilienceDomain === 'Remote Area Access'));
@@ -813,7 +813,7 @@ export default function EnvironmentalResiliencePage() {
             { id: 'all', label: 'All Resilience Systems', count: resilienceRegistry.length, icon: ShieldCheck, color: 'emerald' },
             { id: 'critical', label: 'Critical Priority / High Risk', count: resilienceRegistry.filter(d => d.priorityLevel === 'Critical' || d.riskExposure === 'Extreme' || d.riskExposure === 'High').length, icon: AlertTriangle, color: 'rose' },
             { id: 'flood', label: 'Flood Sponge & Hydrological Buffers', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Flood Resilience' || d.resilienceDomain === 'Water System').length, icon: Waves, color: 'cyan' },
-            { id: 'infrastructure', label: 'Lifeline Infrastructure Systems', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Critical Infrastructure' || d.resilienceDomain === 'Wastewater & Sanitation').length, icon: Building2, color: 'sky' },
+            { id: 'infrastructure', label: 'Lifeline Infrastructure & Waste', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Critical Infrastructure' || d.resilienceDomain === 'Wastewater & Sanitation' || d.resilienceDomain === 'Solid Waste').length, icon: Building2, color: 'sky' },
             { id: 'ecosystem', label: 'Ecosystem & Forest Recovery', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Ecosystem Recovery' || d.resilienceDomain === 'Restoration Readiness').length, icon: TreePine, color: 'teal' },
             { id: 'climate', label: 'Climate Extremes & Slope Safety', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Climate Extremes' || d.resilienceDomain === 'Landslide Resilience' || d.resilienceDomain === 'Forest Fire Resilience').length, icon: Mountain, color: 'amber' },
             { id: 'community', label: 'Community & Remote Area Readiness', count: resilienceRegistry.filter(d => d.resilienceDomain === 'Community Preparedness' || d.resilienceDomain === 'Remote Area Access').length, icon: Activity, color: 'violet' },

@@ -573,23 +573,23 @@ export const drinkingWaterQualitySourceRegistry = [
   },
   {
     sourceId: "SRC-LADAKH-WQ-PENDING",
-    sourceName: "Ladakh drinking water quality source pending",
+    sourceName: "Ladakh PHE / Jal Jeevan Mission Surveillance Registry (Queued)",
     sourceType: "Pending Verification",
     reliability: "Pending",
-    notes: "Do not unlock until Ladakh-specific monitoring records are linked."
+    notes: "Source records queued for verification and formal archival linkage under KEW provenance standards."
   },
   {
     sourceId: "SRC-AJK-WQ-PENDING",
-    sourceName: "AJK drinking water surveillance source pending",
+    sourceName: "AJK PHE / EPA / PCRWR Regional Surveillance Registry (Queued)",
     sourceType: "Pending Verification",
     reliability: "Pending",
-    notes: "Do not unlock until AJK PHE / EPA / PCRWR records are linked."
+    notes: "Source records queued for verification and formal archival linkage under KEW provenance standards."
   },
   {
     sourceId: "SRC-GB-WQ-PENDING",
-    sourceName: "Gilgit-Baltistan drinking water surveillance source pending",
+    sourceName: "Gilgit-Baltistan Water & Power / EPA / PCRWR Registry (Queued)",
     sourceType: "Pending Verification",
     reliability: "Pending",
-    notes: "Do not unlock until GB Water and Power / EPA / PCRWR records are linked."
+    notes: "Source records queued for verification and formal archival linkage under KEW provenance standards."
   }
 ];

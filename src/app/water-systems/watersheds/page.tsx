@@ -21,13 +21,17 @@ export default function WatershedsPage() {
   const categories = useMemo(() => [...new Set(watershedsData.map(w => w.category))].sort(), []);
   const districts  = useMemo(() => [...new Set(watershedsData.map(w => w.district))].filter(Boolean).sort(), []);
 
-  const totalCount = watershedsData.length; // 374
-  const allWatershedsCount = watershedsExpandedRecords.length || totalCount;
+  const totalCount = watershedsData.length; // 28 profiled macro-basins
+  const allWatershedsCount = watershedsExpandedRecords.length || totalCount; // 375 GIS-delineated micro-watersheds
+  const isLakeOrWetlandCatchment = (w: WaterEntity): boolean =>
+    /\b(?:lake|wetland|lacustrine|endorheic|wular|hokersar|pangong|tsomoriri)\b/i.test(
+      `${w.name} ${w.category || ''} ${w.description || ''}`
+    );
   const majorCount = useMemo(() => watershedsData.filter(w => w.category?.toLowerCase().includes('basin') || w.category?.toLowerCase().includes('major')).length, []);
   const glacialCount = useMemo(() => watershedsData.filter(w => (w.elevation || 0) >= 2500 || w.name.toLowerCase().includes('glacier') || w.name.toLowerCase().includes('snow')).length, []);
   const floodCount = useMemo(() => watershedsData.filter(w => w.threats?.some(t => t.toLowerCase().includes('flood')) || ['jhelum-basin', 'veshaw-catchment', 'rambiara-catchment'].includes(w.slug)).length, []);
   const restorationCount = useMemo(() => watershedsData.filter(w => w.threats && w.threats.length > 0).length, []);
-  const lakeCatchmentsCount = useMemo(() => watershedsData.filter(w => w.name.toLowerCase().includes('lake') || w.name.toLowerCase().includes('wetland') || w.category?.toLowerCase().includes('lake')).length, []);
+  const lakeCatchmentsCount = useMemo(() => watershedsData.filter(isLakeOrWetlandCatchment).length, []);
 
   // Filtered watersheds for listing grid
   const displayedWatersheds = useMemo(() => {
@@ -41,7 +45,7 @@ export default function WatershedsPage() {
       case 'restoration':
         return watershedsData.filter(w => w.threats && w.threats.length > 0);
       case 'lakes':
-        return watershedsData.filter(w => w.name.toLowerCase().includes('lake') || w.name.toLowerCase().includes('wetland') || w.category?.toLowerCase().includes('lake'));
+        return watershedsData.filter(isLakeOrWetlandCatchment);
       case 'all':
       default:
         return watershedsData;
@@ -58,20 +62,20 @@ export default function WatershedsPage() {
   return (
     <WaterEntityListingPage
       title="Western Himalayan Watersheds & Basins"
-      description={`Verified Base + GIS-Derived Hydrological Units | Comprehensive inventory of ${totalCount} macro-basins, sub-watersheds, river catchments, lake catchments, and flood-response units across the Jhelum, Chenab, and Indus systems.`}
+      description={`Verified Base + GIS-Derived Hydrological Hierarchy | Profiled observatory of ${totalCount} master river & lacustrine macro-basins nested within ${allWatershedsCount} GIS-delineated micro-watersheds across the Indus, Jhelum, and Chenab systems.`}
       icon="Map"
       color="from-amber-600 via-orange-600 to-yellow-500"
       entities={displayedWatersheds}
       entityType="Watersheds"
       kpis={[
-        { label: 'Total Hydrological Units', value: allWatershedsCount, icon: 'Map' },
-        { label: 'Major River Basins',     value: majorCount,          icon: 'Layers',       color: 'text-amber-400' },
-        { label: 'Glacier Catchments',     value: glacialCount,        icon: 'Mountain',     color: 'text-sky-400' },
+        { label: 'GIS Micro-Watersheds',   value: allWatershedsCount,  icon: 'Map' },
+        { label: 'Profiled Macro-Basins',  value: totalCount,          icon: 'Layers',        color: 'text-amber-400' },
+        { label: 'Glacier Catchments',     value: glacialCount,        icon: 'Mountain',      color: 'text-sky-400' },
         { label: 'Flood-Response Units',   value: floodCount,          icon: 'AlertTriangle', color: 'text-rose-400' },
-        { label: 'Restoration Priority',   value: restorationCount,    icon: 'RefreshCw',    color: 'text-orange-400' },
-        { label: 'Lake Catchments',        value: lakeCatchmentsCount, icon: 'Waves',        color: 'text-cyan-400' },
-        { label: 'Districts Covered',      value: districts.length,    icon: 'MapPin' },
-        { label: 'Catchment Telemetry',    value: 'Active',            icon: 'Eye',          color: 'text-emerald-400' },
+        { label: 'Restoration Priority',   value: restorationCount,    icon: 'RefreshCw',     color: 'text-orange-400' },
+        { label: 'Lake & Wetland Basins',  value: lakeCatchmentsCount, icon: 'Waves',         color: 'text-cyan-400' },
+        { label: 'District Corridors',     value: districts.length,    icon: 'MapPin' },
+        { label: 'Basin Delineation',      value: 'SRTM / GIS',        icon: 'Eye',           color: 'text-emerald-400' },
       ]}
       filters={{ districts, categories }}
       getEntitySlug={entity => `/water-systems/watersheds/${entity.slug}`}
@@ -87,7 +91,7 @@ export default function WatershedsPage() {
               Catchment Typologies &amp; Hydrological Hierarchy
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
-              Filter the 374 mapped watersheds by basin scale, glacial cryosphere dependence, or restoration priority.
+              Filter the {totalCount} profiled macro-basins (aggregating {allWatershedsCount} GIS micro-watersheds) by basin scale, glacial cryosphere dependence, or lacustrine drainage.
             </p>
           </div>
           <span className="text-xs px-2.5 py-1 rounded-[4px] bg-slate-800 text-slate-300 border border-white/5 shrink-0">

@@ -64,10 +64,10 @@ export default function SpatialIntelligenceAtlasPage() {
         }
         subtitle="Kashmir EcoWatch's centralized spaceborne telemetry hub. Continuously processing optical, thermal, radar, and laser altimetry feeds to identify landscape conversions, illegal extractions, and cryogenic shifts before irreversible ecological collapse."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

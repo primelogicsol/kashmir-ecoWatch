@@ -288,6 +288,30 @@ export default function SewageWastewaterPage() {
   const waterbodyOptions = useMemo(() => Array.from(new Set(sewageData.map(d => d.waterbody_type))).filter(Boolean).sort(), []);
   const riskOptions = ['Critical', 'High', 'Moderate', 'Low'];
 
+  const isConnectedToStp = (d: SewageWardRecord): boolean =>
+    !/\buntreated\b/i.test(d.treatment_status || '') &&
+    (/\btreated\b/i.test(d.treatment_status || '') ||
+      /\bstp covered\b|\bsewer connected\b/i.test(d.infrastructure_status || ''));
+
+  const isUntreatedRaw = (d: SewageWardRecord): boolean =>
+    !d.treatment_status || /\buntreated\b|\braw\b/i.test(d.treatment_status);
+
+  const isDalBasinCatchment = (d: SewageWardRecord): boolean =>
+    /\bdal\b|\bnigeen\b/i.test(`${d.ward_sector_name || ''} ${d.city_region || ''} ${d.receiving_waterbody || ''}`);
+
+  const isJhelumDirectIngress = (d: SewageWardRecord): boolean =>
+    /\bjhelum\b/i.test(`${d.receiving_waterbody || ''} ${d.ward_sector_name || ''}`);
+
+  const parseMldMidpoint = (raw: string | number | undefined): number => {
+    if (raw === undefined || raw === null) return 0;
+    const nums = [...String(raw).matchAll(/\d+(?:\.\d+)?/g)].map(m => parseFloat(m[0]));
+    if (nums.length === 0) return 0;
+    if (nums.length >= 2 && /\d\s*[-–]\s*\d/.test(String(raw))) {
+      return (nums[0] + nums[1]) / 2;
+    }
+    return nums[0];
+  };
+
   const filteredWards = useMemo(() => {
     return sewageData.filter(d => {
       const matchSearch = filter.searchQuery === '' || 
@@ -307,10 +331,10 @@ export default function SewageWastewaterPage() {
       const matchTypology = 
         activeTypology === 'all' ||
         (activeTypology === 'critical' && ['Critical', 'High'].includes(d.risk_level)) ||
-        (activeTypology === 'dal' && (d.ward_sector_name.toLowerCase().includes('dal') || d.city_region?.toLowerCase().includes('dal') || d.discharge_destination?.toLowerCase().includes('dal'))) ||
-        (activeTypology === 'jhelum' && (d.discharge_destination?.toLowerCase().includes('jhelum') || d.ward_sector_name.toLowerCase().includes('jhelum'))) ||
-        (activeTypology === 'stp' && (d.treatment_status?.toLowerCase().includes('treated') || d.treatment_status?.toLowerCase().includes('stp'))) ||
-        (activeTypology === 'raw' && (!d.treatment_status || d.treatment_status.toLowerCase().includes('untreated') || d.treatment_status.toLowerCase().includes('raw')));
+        (activeTypology === 'dal' && isDalBasinCatchment(d)) ||
+        (activeTypology === 'jhelum' && isJhelumDirectIngress(d)) ||
+        (activeTypology === 'stp' && isConnectedToStp(d)) ||
+        (activeTypology === 'raw' && isUntreatedRaw(d));
 
       return matchSearch && matchScope && matchDistrict && matchInfrastructure && matchTreatment && matchWastewater && matchWaterbody && matchRisk && matchTypology;
     });
@@ -341,12 +365,34 @@ export default function SewageWastewaterPage() {
   }, [filter.scope, activeLayer]);
 
   // Aggregate stats
-  const verifiedAnchors = sewageData.filter(d => !d.evidence_type.includes('Derived')).length;
   const derivedValues = sewageData.filter(d => d.evidence_type.includes('Derived')).length;
   const highRiskCount = sewageData.filter(d => ['High', 'Critical'].includes(d.risk_level)).length;
-  const stpCovered = sewageData.filter(d => d.stp_status && d.stp_status.includes('STP Covered')).length;
-  const activeSTPs = stpData.filter(d => d.operational_status === 'Operational').length;
-  const totalGeneration = Math.round(sewageData.reduce((acc, curr) => acc + (parseFloat(String(curr.sewage_generation_mld).replace(/[^\d.]/g, '')) || 0), 0));
+  const stpCovered = sewageData.filter(isConnectedToStp).length;
+  const activeSTPs = stpData.filter(d => /\boperational\b/i.test(d.operational_status || '')).length;
+  const districtsWithSewageWards = useMemo(
+    () =>
+      new Set(
+        sewageData
+          .filter(
+            r =>
+              r.ward_category !== 'City Total' &&
+              r.ward_category !== 'Macro Baseline' &&
+              !/^City-wide baseline$/i.test(r.ward_sector_name)
+          )
+          .map(r => r.district)
+      ),
+    []
+  );
+  const totalGeneration = Math.round(
+    sewageData.reduce((acc, curr) => {
+      const isAnchor =
+        curr.ward_category === 'City Total' ||
+        curr.ward_category === 'Macro Baseline' ||
+        /^City-wide baseline$/i.test(curr.ward_sector_name);
+      if (isAnchor && districtsWithSewageWards.has(curr.district)) return acc;
+      return acc + parseMldMidpoint(curr.sewage_generation_mld);
+    }, 0)
+  );
 
   const metrics = [
     { label: 'Wards & Catchments', value: sewageData.length, icon: 'MapPin' },
@@ -356,7 +402,7 @@ export default function SewageWastewaterPage() {
     { label: 'STP Covered Zones', value: stpCovered, icon: 'Shield' },
     { label: 'Active STP Units', value: activeSTPs, icon: 'CheckCircle' },
     { label: 'Est. Total MLD', value: `${totalGeneration.toLocaleString()} MLD`, icon: 'Database' },
-    { label: 'Latest Update', value: 'Today', icon: 'Clock' },
+    { label: 'Baseline Cycle', value: '2026 Baseline Ledger', icon: 'Clock' },
   ];
 
   return (
@@ -463,10 +509,10 @@ export default function SewageWastewaterPage() {
           typologies={[
             { id: 'all', label: 'All Wards & Outfalls', count: sewageData.length, icon: Waves, color: 'emerald' },
             { id: 'critical', label: 'Critical Outfalls', count: sewageData.filter(d => ['Critical', 'High'].includes(d.risk_level)).length, icon: AlertTriangle, color: 'rose' },
-            { id: 'dal', label: 'Dal Lake Basin Catchment', count: sewageData.filter(d => d.ward_sector_name.toLowerCase().includes('dal') || d.city_region?.toLowerCase().includes('dal') || d.discharge_destination?.toLowerCase().includes('dal')).length, icon: Droplets, color: 'cyan' },
-            { id: 'jhelum', label: 'River Jhelum Direct Ingress', count: sewageData.filter(d => d.discharge_destination?.toLowerCase().includes('jhelum') || d.ward_sector_name.toLowerCase().includes('jhelum')).length, icon: Factory, color: 'sky' },
-            { id: 'stp', label: 'Connected to STP', count: sewageData.filter(d => d.treatment_status?.toLowerCase().includes('treated') || d.treatment_status?.toLowerCase().includes('stp')).length, icon: CheckCircle, color: 'teal' },
-            { id: 'raw', label: 'Untreated Raw Discharge', count: sewageData.filter(d => !d.treatment_status || d.treatment_status.toLowerCase().includes('untreated') || d.treatment_status.toLowerCase().includes('raw')).length, icon: Activity, color: 'amber' },
+            { id: 'dal', label: 'Dal Lake Basin Catchment', count: sewageData.filter(isDalBasinCatchment).length, icon: Droplets, color: 'cyan' },
+            { id: 'jhelum', label: 'River Jhelum Direct Ingress', count: sewageData.filter(isJhelumDirectIngress).length, icon: Factory, color: 'sky' },
+            { id: 'stp', label: 'Connected to STP', count: sewageData.filter(isConnectedToStp).length, icon: CheckCircle, color: 'teal' },
+            { id: 'raw', label: 'Untreated Raw Discharge', count: sewageData.filter(isUntreatedRaw).length, icon: Activity, color: 'amber' },
           ]}
           activeTypology={activeTypology}
           onSelectTypology={(id) => { setActiveTypology(id); setCurrentPage(1); }}
@@ -499,11 +545,11 @@ export default function SewageWastewaterPage() {
                   </div>
                   <div className="p-4 rounded-xl bg-slate-950/70 border border-rose-500/20">
                     <span className="text-xs font-bold text-rose-400 block mb-1">Historical Lagoon Rehabilitation</span>
-                    <h5 className="text-sm font-semibold text-white mb-2">Brari Numbal Lagoon System</h5>
+                    <h5 className="text-sm font-semibold text-white mb-2">Brari Nambal Lagoon System</h5>
                     <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                      A pivotal hydrological conduit between Dal Lake and River Jhelum. Remediated with aerators and specialized macrophyte wetlands to counteract severe past anoxic blackwater stagnation.
+                      Hydrological conduit linking Dal Lake to the Jhelum. While untreated storm-sewer outfall pockets remain severely hypoxic (DO ~1.8 mg/L, BOD 28 mg/L in the Water Quality reference ledger), MBR interception (16.1 MLD) and localized aerator cells target 4.5–4.8 mg/L DO during active circulation.
                     </p>
-                    <div className="text-[11px] text-rose-300 font-mono">Restoration Index: Dissolved Oxygen restored to 4.8 mg/L</div>
+                    <div className="text-[11px] text-rose-300 font-mono">Outfall Baseline: DO 1.8 mg/L (BOD 28 mg/L) · Aerator Target: ≥ 4.5 mg/L</div>
                   </div>
                 </div>
               ),
@@ -618,7 +664,7 @@ export default function SewageWastewaterPage() {
 
           {/* ── PAGINATION ───────────────────────────────────────────────── */}
           {totalPages > 1 && (
-            <div className="mt-8 flex justify-center gap-2">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -626,22 +672,33 @@ export default function SewageWastewaterPage() {
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Previous
               </Button>
               <div className="flex items-center gap-1 overflow-x-auto max-w-[60vw] hide-scrollbar px-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setCurrentPage(p)}
-                    className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
-                      currentPage === p 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
-                        : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                  const p =
+                    totalPages <= 7
+                      ? i + 1
+                      : currentPage <= 4
+                      ? i + 1
+                      : currentPage >= totalPages - 3
+                      ? totalPages - 6 + i
+                      : currentPage - 3 + i;
+                  return (
+                    <button
+                      key={p}
+                      onClick={() => setCurrentPage(p)}
+                      className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
+                        currentPage === p 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
+                          : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
               </div>
               <Button
                 variant="outline"
@@ -650,8 +707,12 @@ export default function SewageWastewaterPage() {
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              <span className="text-xs text-slate-400 ml-2 font-mono">
+                Page {currentPage} of {totalPages}
+              </span>
             </div>
           )}
         </div>

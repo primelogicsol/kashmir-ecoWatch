@@ -17,6 +17,18 @@ import {
   waterQualitySites,
   restorationSites,
 } from './water-systems';
+import { MASTER_LAKE_REGISTRY } from './hydrology/master-lake-registry';
+
+const OFFICIAL_RAMSAR_WETLAND_SLUGS = new Set([
+  'hokersar-wetland',
+  'shallabugh-wetland',
+  'haigam-wetland',
+  'hygam-wetland',
+  'wular-lake',
+  'surinsar-mansar-wetland',
+  'tsokar-wetland',
+  'tsomoriri-wetland',
+]);
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -441,8 +453,11 @@ export function getWetlandCondition(wetlandSlug: string): WetlandCondition | nul
   else if (conditionScore >= 40) conditionClass = 'poor';
   else conditionClass = 'critical';
 
-  // Ramsar criteria (if Ramsar site)
-  const ramsarCriteria = wetland.nwiaCode ? [1, 2] : undefined;
+  // Strictly restrict Ramsar designation to the 7 official Ramsar Convention sites (never domestic conservation reserves like Mirgund or Khozibugh)
+  const isOfficialRamsar =
+    OFFICIAL_RAMSAR_WETLAND_SLUGS.has(wetland.slug) ||
+    wetland.category?.toLowerCase() === 'ramsar wetland';
+  const ramsarCriteria = isOfficialRamsar ? [1, 2] : undefined;
 
   return {
     wetlandSlug: wetland.slug,
@@ -654,13 +669,21 @@ export function getWaterQualityTrends(siteSlug: string): WaterQualityTrend[] {
 // ============================================================================
 
 export function getDistrictWaterIntelligence(district: string): DistrictWaterIntelligence {
-  const districtLakes = lakesData.filter((l) => l.district === district);
+  const districtLakes = lakesData.filter(
+    (l) => l.district === district || (l.district || '').split('/').map((d) => d.trim()).includes(district)
+  );
+  const masterKashmirDistrictLakeCount = MASTER_LAKE_REGISTRY.filter(
+    (m) => m.regionalScope === 'Kashmir Division' && m.district === district
+  ).length;
+  const authoritativeLakeCount =
+    masterKashmirDistrictLakeCount > 0 ? masterKashmirDistrictLakeCount : districtLakes.length;
+
   const districtWetlands = wetlandsData.filter((w) => w.district === district);
   const districtRivers = riversData.filter((r) => r.district === district);
   const districtSprings = springsData.filter((s) => s.district === district);
 
   const totalWaterBodies =
-    districtLakes.length +
+    authoritativeLakeCount +
     districtWetlands.length +
     districtRivers.length +
     districtSprings.length;
@@ -673,10 +696,14 @@ export function getDistrictWaterIntelligence(district: string): DistrictWaterInt
       ? Math.round(validScores.reduce((a, b) => a + b.overallScore, 0) / validScores.length)
       : 0;
 
-  // Critical water bodies
-  const criticalWaterBodies = validScores
-    .filter((s) => s.classification === 'poor' || s.classification === 'critical')
-    .map((s) => s.lakeName);
+  // Deduplicated critical water bodies (prevents duplicate toponyms like Sona Sar in Anantnag)
+  const criticalWaterBodies = Array.from(
+    new Set(
+      validScores
+        .filter((s) => s.classification === 'poor' || s.classification === 'critical')
+        .map((s) => s.lakeName)
+    )
+  );
 
   // Restoration investments
   const districtRestoration = restorationSites.filter((r) => r.district === district);
@@ -698,7 +725,7 @@ export function getDistrictWaterIntelligence(district: string): DistrictWaterInt
   return {
     district,
     waterBodies: {
-      lakes: districtLakes.length,
+      lakes: authoritativeLakeCount,
       wetlands: districtWetlands.length,
       rivers: districtRivers.length,
       springs: districtSprings.length,

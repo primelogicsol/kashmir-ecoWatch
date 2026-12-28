@@ -86,10 +86,10 @@ export default function MiningExtractionSubmodulePage() {
         }
         subtitle="Rigorous environmental auditing of mechanical riverbed mineral dredging, mountain limestone quarrying, alluvial brick kiln proliferation, and illicit riparian gravel extraction across Kashmir watersheds."
         images={[
-          '/images/protected-network.png',
-          '/images/bear.png',
-          '/images/markhor.png',
-          '/images/tiger.png'
+          '/images/earth-human-impact/ehii-riverbed-infrastructure-monitoring.jpg',
+          '/images/earth-human-impact/ehii-karewa-land-transformation.jpg',
+          '/images/earth-human-impact/ehii-cryosphere-glacier-station.jpg',
+          '/images/protected-network.png'
         ]}
         rightContent={
           <EhiiHeroShowcaseCard

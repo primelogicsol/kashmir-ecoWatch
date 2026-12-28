@@ -70,7 +70,7 @@ function InfrastructureCard({ record, index }: { record: InfrastructureRecord; i
             </p>
           </div>
           <Badge variant={isCritical ? 'critical' : isHigh ? 'warning' : 'success'} size="sm" className="flex-shrink-0 text-[10px] shadow-sm">
-            {record.priority_level} Priority
+            {record.priority_level.replace(/\s*Priority$/i, '')} Priority
           </Badge>
         </div>
 
@@ -217,10 +217,16 @@ export default function CriticalInfrastructurePage() {
       const matchAsset = assetFilter === 'all' || d.asset_type === assetFilter;
       const matchStatus = statusFilter === 'all' || d.operational_status === statusFilter;
       const matchPriority = priorityFilter === 'all' || d.priority_level === priorityFilter;
+      const matchTypology =
+        activeTypology === 'all' ||
+        (activeTypology === 'critical' && (d.priority_level.includes('Critical') || d.risk_exposure.includes('Critical') || d.risk_exposure.includes('High'))) ||
+        (activeTypology === 'water' && (d.asset_type.toLowerCase().includes('water') || d.asset_type.toLowerCase().includes('reservoir') || d.asset_type.toLowerCase().includes('wtp') || d.asset_type.toLowerCase().includes('treatment'))) ||
+        (activeTypology === 'waste' && (d.asset_type.toLowerCase().includes('waste') || d.asset_type.toLowerCase().includes('landfill') || d.asset_type.toLowerCase().includes('transfer'))) ||
+        (activeTypology === 'hydro' && (d.asset_type.toLowerCase().includes('dam') || d.asset_type.toLowerCase().includes('power') || d.asset_type.toLowerCase().includes('hydro')));
 
-      return matchSearch && matchScope && matchDistrict && matchAsset && matchStatus && matchPriority;
+      return matchSearch && matchScope && matchDistrict && matchAsset && matchStatus && matchPriority && matchTypology;
     });
-  }, [filter, assetFilter, statusFilter, priorityFilter]);
+  }, [filter, assetFilter, statusFilter, priorityFilter, activeTypology]);
 
   const totalCount = infrastructureData.length;
   const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
@@ -251,7 +257,7 @@ export default function CriticalInfrastructurePage() {
     { label: 'Critical Priority', value: criticalPriority, icon: 'ShieldAlert' },
     { label: 'High Risk Exposure', value: highRisk, icon: 'AlertTriangle' },
     { label: 'Fully Operational', value: operationalAssets, icon: 'CheckCircle' },
-    { label: 'Latest Update', value: 'Today', icon: 'Clock' },
+    { label: 'Registry Cycle', value: '2026 Asset Registry', icon: 'Clock' },
   ];
 
   return (
@@ -328,12 +334,11 @@ export default function CriticalInfrastructurePage() {
           typologySubtitle="Select an infrastructure category, flood protection barrier, or vulnerability tier across Kashmir's lifeline systems."
           typologyIcon={Building2}
           typologies={[
-            { id: 'all', label: 'All Lifeline Assets', count: infrastructureData.length, icon: Building2, color: 'emerald' },
-            { id: 'critical', label: 'Critical / High Exposure', count: infrastructureData.filter(d => d.priority_level === 'Critical' || d.risk_exposure.includes('Critical') || d.risk_exposure.includes('High')).length, icon: AlertTriangle, color: 'rose' },
-            { id: 'water', label: 'Potable WTPs & Reservoirs', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('water') || d.asset_type.toLowerCase().includes('reservoir') || d.asset_type.toLowerCase().includes('wtp')).length, icon: Droplet, color: 'cyan' },
-            { id: 'flood', label: 'Flood Spillways & Embankments', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('flood') || d.asset_type.toLowerCase().includes('drain') || d.asset_type.toLowerCase().includes('spill') || d.asset_type.toLowerCase().includes('bund')).length, icon: Shield, color: 'sky' },
-            { id: 'waste', label: 'Waste Transfer & Landfills', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('waste') || d.asset_type.toLowerCase().includes('landfill') || d.asset_type.toLowerCase().includes('transfer')).length, icon: Trash2, color: 'amber' },
-            { id: 'hydro', label: 'Dams & Hydropower Basins', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('dam') || d.asset_type.toLowerCase().includes('power') || d.asset_type.toLowerCase().includes('hydro')).length, icon: Zap, color: 'violet' },
+            { id: 'all', label: 'All Lifeline Assets', count: infrastructureData.length, icon: Building2, color: 'emerald' as const },
+            { id: 'critical', label: 'Critical / High Exposure', count: infrastructureData.filter(d => d.priority_level.includes('Critical') || d.risk_exposure.includes('Critical') || d.risk_exposure.includes('High')).length, icon: AlertTriangle, color: 'rose' as const },
+            { id: 'water', label: 'WTPs & STPs (Treatment)', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('water') || d.asset_type.toLowerCase().includes('reservoir') || d.asset_type.toLowerCase().includes('wtp') || d.asset_type.toLowerCase().includes('treatment')).length, icon: Droplet, color: 'cyan' as const },
+            { id: 'waste', label: 'Waste Transfer & Landfills', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('waste') || d.asset_type.toLowerCase().includes('landfill') || d.asset_type.toLowerCase().includes('transfer')).length, icon: Trash2, color: 'amber' as const },
+            { id: 'hydro', label: 'Dams & Hydropower Basins', count: infrastructureData.filter(d => d.asset_type.toLowerCase().includes('dam') || d.asset_type.toLowerCase().includes('power') || d.asset_type.toLowerCase().includes('hydro')).length, icon: Zap, color: 'violet' as const },
           ]}
           activeTypology={activeTypology}
           onSelectTypology={(id) => { setActiveTypology(id); setCurrentPage(1); }}

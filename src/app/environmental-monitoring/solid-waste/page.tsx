@@ -231,6 +231,24 @@ export default function SolidWastePage() {
   const surges = ['Low', 'Medium', 'High', 'Critical'];
   const collections = ['Mapped', 'Partial', 'Needs Route Data'];
 
+  const isTouristOrPilgrimWard = (d: SolidWasteWardRecord): boolean =>
+    /\b(?:tourist|tourism|pilgrim|pilgrimage|transit)\b/i.test(
+      `${d.ward_category || ''} ${d.city_region || ''} ${d.ward_sector_name || ''}`
+    ) || /gulmarg|pahalgam|sonamarg|katra/i.test(d.city_region || '');
+
+  const isTreatmentGapWard = (d: SolidWasteWardRecord): boolean =>
+    !d.treatment_linkage || /open dumping|unknown|none|unlinked/i.test(d.treatment_linkage);
+
+  const parseTpdMidpoint = (raw: string | undefined): number => {
+    if (!raw) return 0;
+    const nums = [...String(raw).matchAll(/\d+(?:\.\d+)?/g)].map(m => parseFloat(m[0]));
+    if (nums.length === 0) return 0;
+    if (nums.length >= 2 && /\d\s*[-–]\s*\d/.test(String(raw))) {
+      return (nums[0] + nums[1]) / 2;
+    }
+    return nums[0];
+  };
+
   const filteredData = useMemo(() => {
     return solidWasteData.filter(d => {
       const matchSearch = filter.searchQuery === '' || 
@@ -250,9 +268,9 @@ export default function SolidWastePage() {
         (activeTypology === 'critical' && ['Critical', 'High'].includes(d.risk_level)) ||
         (activeTypology === 'commercial' && (d.ward_category?.toLowerCase().includes('commercial') || d.ward_category?.toLowerCase().includes('market'))) ||
         (activeTypology === 'residential' && d.ward_category?.toLowerCase().includes('residential')) ||
-        (activeTypology === 'tourist' && (d.ward_category?.toLowerCase().includes('tourist') || d.ward_category?.toLowerCase().includes('transit') || d.city_region?.toLowerCase().includes('gulmarg') || d.city_region?.toLowerCase().includes('pahalgam'))) ||
+        (activeTypology === 'tourist' && isTouristOrPilgrimWard(d)) ||
         (activeTypology === 'mapped' && d.collection_status === 'Mapped') ||
-        (activeTypology === 'unlinked' && (!d.treatment_linkage || d.treatment_linkage.includes('None') || d.treatment_linkage.includes('Unlinked')));
+        (activeTypology === 'unlinked' && isTreatmentGapWard(d));
 
       return matchSearch && matchScope && matchDistrict && matchCity && matchCollection && matchTreatment && matchSurge && matchTypology;
     });
@@ -268,14 +286,30 @@ export default function SolidWastePage() {
     return solidWasteData.filter(d => d.scope === filter.scope).length;
   }, [filter.scope]);
 
-  // Aggregate stats
+  // Aggregate stats (exclude City Total macro-anchor rows for districts with granular ward rows so city totals are never double-counted)
   const verifiedAnchors = solidWasteData.filter(d => d.evidence_tier === 'Verified Reported Value').length;
   const planningBaselines = solidWasteData.filter(d => d.evidence_tier === 'Planning Baseline').length;
   const derivedValues = solidWasteData.filter(d => d.evidence_tier === 'Derived Value').length;
 
   const mappedCollectionCount = solidWasteData.filter(d => d.collection_status === 'Mapped').length;
-  const highSurgeCount = solidWasteData.filter(d => ['High', 'Critical'].includes(d.seasonal_surge)).length;
-  const totalLoad = Math.round(solidWasteData.reduce((acc, curr) => acc + (parseFloat(curr.solid_waste_tpd.replace(/[^\d.]/g, '')) || 0), 0));
+  const highSurgeCount = solidWasteData.filter(d => ['High', 'Critical'].includes(d.seasonal_surge || '')).length;
+  const districtsWithGranularWards = useMemo(
+    () =>
+      new Set(
+        solidWasteData
+          .filter(r => r.ward_category !== 'City Total' && !/^City-wide baseline$/i.test(r.ward_sector_name))
+          .map(r => r.district)
+      ),
+    []
+  );
+  const totalLoad = Math.round(
+    solidWasteData.reduce((acc, curr) => {
+      const isCityAnchor =
+        curr.ward_category === 'City Total' || /^City-wide baseline$/i.test(curr.ward_sector_name);
+      if (isCityAnchor && districtsWithGranularWards.has(curr.district)) return acc;
+      return acc + parseTpdMidpoint(curr.solid_waste_tpd);
+    }, 0)
+  );
 
   const metrics = [
     { label: 'Monitored Zones', value: solidWasteData.length, icon: 'MapPin' },
@@ -285,7 +319,7 @@ export default function SolidWastePage() {
     { label: 'Mapped Collection', value: mappedCollectionCount, icon: 'Map' },
     { label: 'High Surge Risks', value: highSurgeCount, icon: 'TrendingUp' },
     { label: 'Est. Total Load', value: `${totalLoad.toLocaleString()} TPD`, icon: 'Database' },
-    { label: 'Latest Update', value: 'Today', icon: 'Clock' },
+    { label: 'Baseline Cycle', value: '2026 Planning Baseline', icon: 'Clock' },
   ];
 
   return (
@@ -368,9 +402,9 @@ export default function SolidWastePage() {
             { id: 'critical', label: 'Critical & High Risk', count: solidWasteData.filter(d => ['Critical', 'High'].includes(d.risk_level)).length, icon: Shield, color: 'rose' },
             { id: 'commercial', label: 'Commercial & Markets', count: solidWasteData.filter(d => d.ward_category?.toLowerCase().includes('commercial') || d.ward_category?.toLowerCase().includes('market')).length, icon: Building2, color: 'amber' },
             { id: 'residential', label: 'Residential Density', count: solidWasteData.filter(d => d.ward_category?.toLowerCase().includes('residential')).length, icon: Factory, color: 'cyan' },
-            { id: 'tourist', label: 'Tourist & Pilgrim Hubs', count: solidWasteData.filter(d => d.ward_category?.toLowerCase().includes('tourist') || d.ward_category?.toLowerCase().includes('transit') || d.city_region?.toLowerCase().includes('gulmarg') || d.city_region?.toLowerCase().includes('pahalgam')).length, icon: MapPin, color: 'sky' },
+            { id: 'tourist', label: 'Tourist & Pilgrim Hubs', count: solidWasteData.filter(isTouristOrPilgrimWard).length, icon: MapPin, color: 'sky' },
             { id: 'mapped', label: 'Mapped Collection', count: solidWasteData.filter(d => d.collection_status === 'Mapped').length, icon: CheckCircle, color: 'teal' },
-            { id: 'unlinked', label: 'Treatment Gaps', count: solidWasteData.filter(d => !d.treatment_linkage || d.treatment_linkage.includes('None') || d.treatment_linkage.includes('Unlinked')).length, icon: Activity, color: 'violet' },
+            { id: 'unlinked', label: 'Treatment Gaps', count: solidWasteData.filter(isTreatmentGapWard).length, icon: Activity, color: 'violet' },
           ]}
           activeTypology={activeTypology}
           onSelectTypology={(id) => { setActiveTypology(id); setCurrentPage(1); }}
@@ -518,7 +552,7 @@ export default function SolidWastePage() {
 
           {/* ── PAGINATION ───────────────────────────────────────────────── */}
           {totalPages > 1 && (
-            <div className="mt-8 flex justify-center gap-2">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -526,22 +560,33 @@ export default function SolidWastePage() {
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 mr-1" />
+                Previous
               </Button>
               <div className="flex items-center gap-1 overflow-x-auto max-w-[60vw] hide-scrollbar px-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map(p => (
-                  <button
-                    key={p}
-                    onClick={() => setCurrentPage(p)}
-                    className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
-                      currentPage === p 
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
-                        : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
-                    }`}
-                  >
-                    {p}
-                  </button>
-                ))}
+                {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
+                  const p =
+                    totalPages <= 7
+                      ? i + 1
+                      : currentPage <= 4
+                      ? i + 1
+                      : currentPage >= totalPages - 3
+                      ? totalPages - 6 + i
+                      : currentPage - 3 + i;
+                  return (
+                    <button
+                      key={p}
+                      onClick={() => setCurrentPage(p)}
+                      className={`flex-shrink-0 w-8 h-8 rounded-lg text-sm transition-colors ${
+                        currentPage === p 
+                          ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shadow-sm' 
+                          : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  );
+                })}
               </div>
               <Button
                 variant="outline"
@@ -550,8 +595,12 @@ export default function SolidWastePage() {
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
+                <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              <span className="text-xs text-slate-400 ml-2 font-mono">
+                Page {currentPage} of {totalPages}
+              </span>
             </div>
           )}
         </div>

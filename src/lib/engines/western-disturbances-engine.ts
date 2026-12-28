@@ -1011,11 +1011,46 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
     const total7dRain = hRainAgg.sum ?? dailyRainAgg.sum;
     const total7dSnow = hSnowAgg.sum ?? dailySnowAgg.sum;
 
-    const peakDailyPrecip = dailyPrecipAgg.max;
+    // Compute Peak 24h Precip strictly as the maximum rolling 24-hour window inside hourlyPrecipSlice (168h)
+    // so Peak 24h Precip can NEVER exceed 7d Total Precip due to past calendar-day morning hours!
+    const forwardTimeSeries: string[] = hasMultiModelHourly
+      ? (mmHourly.time || []).slice(mmHIdx, mmHIdx + 168)
+      : (hourly.time || []).slice(hIdx, hIdx + 168);
+
+    let rollingPeak24hMm: number | null = null;
+    let rollingPeak24hStartIdx = -1;
+    if (hPrecipAgg.sum !== null && hourlyPrecipSlice.length >= 24) {
+      let bestWin = 0;
+      let bestIdx = 0;
+      for (let w = 0; w <= hourlyPrecipSlice.length - 24; w++) {
+        let winSum = 0;
+        let validSteps = 0;
+        for (let k = 0; k < 24; k++) {
+          const v = hourlyPrecipSlice[w + k];
+          if (v !== null && v !== undefined && Number.isFinite(v)) {
+            winSum += v;
+            validSteps++;
+          }
+        }
+        if (validSteps >= 18 && winSum > bestWin) {
+          bestWin = winSum;
+          bestIdx = w;
+        }
+      }
+      rollingPeak24hMm = Math.min(total7dPrecip ?? bestWin, Number(bestWin.toFixed(1)));
+      rollingPeak24hStartIdx = bestWin > 0 ? bestIdx : -1;
+    }
+
+    const peakDailyPrecip =
+      rollingPeak24hMm !== null ? rollingPeak24hMm : dailyPrecipAgg.max;
     const peakPrecipDate =
-      dailyPrecipAgg.maxIndex >= 0 && peakDailyPrecip !== null && peakDailyPrecip > 0
-        ? forecastDaily[dailyPrecipAgg.maxIndex]?.date || ''
-        : '';
+      rollingPeak24hMm !== null
+        ? rollingPeak24hStartIdx >= 0
+          ? forwardTimeSeries[rollingPeak24hStartIdx]?.slice(0, 10) || ''
+          : ''
+        : dailyPrecipAgg.maxIndex >= 0 && dailyPrecipAgg.max !== null && dailyPrecipAgg.max > 0
+          ? forecastDaily[dailyPrecipAgg.maxIndex]?.date || ''
+          : '';
 
     const minFzl = fzlFutureAgg.min ?? fzlNow;
     const isReporting = tempNow !== null && z500 !== null && hPrecipAgg.completenessPct >= 80;
