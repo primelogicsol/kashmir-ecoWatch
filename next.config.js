@@ -16,7 +16,7 @@ const nextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
     ...(process.env.KEW_VPS_BUILD === '1'
-      ? { cpus: 1, workerThreads: false }
+      ? { cpus: Number(process.env.KEW_VPS_CPUS || 2), workerThreads: false }
       : {}),
   },
 
