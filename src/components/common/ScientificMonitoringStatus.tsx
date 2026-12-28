@@ -82,16 +82,7 @@ export function ScientificMonitoringStatus({
                 )}
                 <div className="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5 font-mono">
                   <span>Issued: {alert.pubDate || 'Active'}</span>
-                  {alert.link && (
-                    <a
-                      href={alert.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sky-400 hover:underline flex items-center gap-1"
-                    >
-                      Official Source <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
+                  <span className="text-rose-300/80">Portal Hazard Warning</span>
                 </div>
               </div>
             ))}

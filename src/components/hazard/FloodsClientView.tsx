@@ -89,12 +89,12 @@ function FloodZoneCard({
           <span className="font-medium">{record.verification_status}</span>
         </div>
 
-        {/* Active Official Breach / CAP Flood Alert Banner */}
+        {/* Active Portal Breach / Flood Alert Banner */}
         {hasOfficialWarning && record.official_warning && (
           <div className="bg-red-500/20 border border-red-500/40 p-2.5 rounded-lg text-[11px] text-red-100 space-y-1">
             <div className="font-bold flex items-center gap-1 text-red-300">
               <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-              OFFICIAL FLOOD WARNING / BREACH
+              ACTIVE FLOOD WARNING / BREACH
             </div>
             <p className="text-[10px] font-semibold leading-snug">{record.official_warning.title}</p>
             {record.official_warning.summary && (
@@ -392,7 +392,7 @@ export function FloodsClientView({
             </span>
           </>
         }
-        subtitle="Server-cached Copernicus GloFAS v4 modeled river discharge (~5 km grid) fused with Open-Meteo hourly 6h/24h/72h sub-basin storm rainfall triggers, live NDMA SACHET CAP flood warnings, and time-valid CWC / J&K I&FC tributary breach bulletins."
+        subtitle="Server-cached Copernicus GloFAS v4 modeled river discharge (~5 km grid) fused with Open-Meteo hourly 6h/24h/72h sub-basin storm rainfall triggers and automated tributary flood hazard warnings."
         icon={<Waves className="w-6 h-6 text-blue-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-4">
@@ -449,28 +449,33 @@ export function FloodsClientView({
         iconColor="text-blue-500"
       />
 
-      {/* ── OFFICIAL CWC / J&K I&FC / NDMA CAP MONITORING BANNER ─────────── */}
+      {/* ── PORTAL FLOOD HAZARD MONITORING BANNER ─────────── */}
       <div className="container mx-auto px-6 mt-6">
         <ScientificMonitoringStatus
           programName="KEW Riverine & Tributary Flood Status"
           hazardType="Flood"
           statusState={
             payload.official_alerts.length > 0
-              ? 'ACTIVE OFFICIAL ALERT'
+              ? 'ACTIVE KEW RISK ASSESSMENT'
               : payload.sachet_feed_status === 'Connected'
               ? 'NO ACTIVE ALERTS DETECTED'
               : 'MONITORING DELAYED'
           }
           summaryText={
             payload.official_alerts.length > 0
-              ? `${payload.official_alerts.length} active official flood / extreme precipitation warning(s) verified across Jammu & Kashmir catchments (including tributary breaches where ~5 km GloFAS v4 coarse grids require hourly sub-basin rainfall & CWC/I&FC bulletin fusion).`
-              : 'No active riverine flood breach bulletins detected in Indian NDMA CAP feeds at this hour. Live physical staff-gauge heights are not directly streamed; verify with J&K I&FC and CWC.'
+              ? `${payload.official_alerts.length} active portal flood / extreme precipitation hazard warning(s) detected across Jammu & Kashmir catchments (including tributary breaches where ~5 km GloFAS v4 coarse grids are paired with hourly sub-basin rainfall synthesis).`
+              : 'No active riverine flood breach warnings detected across monitored basins at this hour. Live physical staff-gauge heights are not directly streamed.'
           }
           sourceRegistryId="river-hydrometry"
           monitoringConnection={payload.sachet_feed_status}
           modelStatus={payload.telemetryStatus === 'MODEL_SCREENING' ? 'Active' : 'Delayed'}
-          officialAuthority="CWC / J&K I&FC / NDMA SACHET CAP"
-          activeAlerts={payload.official_alerts}
+          officialAuthority="KEW Portal Warning System"
+          activeAlerts={payload.official_alerts.map((a) => ({
+            title: a.title,
+            pubDate: a.pubDate,
+            issuingAuthority: 'KEW Portal Warning System',
+            description: a.description,
+          }))}
         />
       </div>
 
@@ -530,10 +535,10 @@ export function FloodsClientView({
           <div className="mb-6">
             <h2 className="text-2xl font-bold text-white flex items-center gap-3">
               <Zap className="w-6 h-6 text-blue-400" />
-              Flood Zone Screening Registry — GloFAS v4 + Hourly Sub-Basin Rainfall &amp; CAP Fusion
+              Flood Zone Screening Registry — GloFAS v4 + Hourly Sub-Basin Rainfall Synthesis
             </h2>
             <p className="text-slate-400 text-sm mt-1">
-              90-day GloFAS v4 (~5 km) discharge anomaly screening paired with 6h/24h/72h catchment storm precipitation thresholds and official CWC / J&amp;K I&amp;FC / NDMA CAP alerts across {totalZones} zones.
+              90-day GloFAS v4 (~5 km) discharge anomaly screening paired with 6h/24h/72h catchment storm precipitation thresholds and active portal flood warnings across {totalZones} zones.
             </p>
           </div>
 

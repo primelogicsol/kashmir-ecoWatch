@@ -37,7 +37,7 @@ export function HazardIntelligenceHubClientView({
       icon: Waves,
       status: submoduleBadges.floods.status,
       statusColor: submoduleBadges.floods.statusColor,
-      desc: `36 riverine, urban & floodplain zones — Copernicus GloFAS v4 + sub-basin rainfall + NDMA CAP`,
+      desc: `36 riverine, urban & floodplain zones — Copernicus GloFAS v4 + sub-basin rainfall + portal flood warnings`,
     },
     {
       id: 'flash-floods',
@@ -91,7 +91,7 @@ export function HazardIntelligenceHubClientView({
       icon: Droplets,
       status: submoduleBadges.glofs.status,
       statusColor: submoduleBadges.glofs.statusColor,
-      desc: '27 high-altitude glacial moraine & ice-dam basins (3,200 m–5,100 m ASL) + NDMA CAP watch',
+      desc: '27 high-altitude glacial moraine & ice-dam basins (3,200 m–5,100 m ASL) + cryosphere watch',
     },
     {
       id: 'forest-fires',
@@ -156,7 +156,7 @@ export function HazardIntelligenceHubClientView({
               icon={<AlertTriangle className="w-5 h-5" />}
               onClick={() => router.push('/hazard-intelligence/avalanches')}
             >
-              Active CAP Alert Registry
+              Active Hazard Warning Registry
             </Button>
           </div>
         }
@@ -227,7 +227,7 @@ export function HazardIntelligenceHubClientView({
           totalCount={submodules.length}
           entityLabel="hazard submodules"
           spotlightTitle="Multi-Hazard Early Warning & Cryospheric Risk Synthesis"
-          spotlightSubtitle="Integrating NDMA SACHET CAP 1.2 bulletins, NCS/EMSC/USGS seismic catalogs, Copernicus GloFAS flood routing, and Open-Meteo NWP across 44 Himalayan districts."
+          spotlightSubtitle="Integrating automated multi-hazard warnings, global seismic catalogs, Copernicus GloFAS flood routing, and Open-Meteo NWP across 44 Himalayan districts."
           tabs={[
             {
               id: 'landslide-corridors',
@@ -254,7 +254,7 @@ export function HazardIntelligenceHubClientView({
                     <span className="text-xs font-bold text-teal-400 block mb-1">High-Altitude Cryosphere</span>
                     <h5 className="text-sm font-semibold text-white mb-2">27 Proglacial Moraine &amp; Ice Dams</h5>
                     <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                      27 proglacial lakes across Kashmir, Ladakh, and Karakoram monitored via elevation-adjusted NWP thermal regimes (sub-zero winter surface freeze vs. summer ablation) and NDMA CAP alerts.
+                      27 proglacial lakes across Kashmir, Ladakh, and Karakoram monitored via elevation-adjusted NWP thermal regimes (sub-zero winter surface freeze vs. summer ablation) and cryosphere hazard warnings.
                     </p>
                     <div className="text-[11px] text-teal-300 font-mono">Inventory: NRSC/CWC Glacial Lake Atlas + NWP</div>
                   </div>
@@ -276,7 +276,7 @@ export function HazardIntelligenceHubClientView({
                   <div className="p-4 rounded-xl bg-slate-950/70 border border-blue-500/20">
                     <h5 className="text-sm font-semibold text-white mb-2">Jhelum &amp; Tributary Hydrological Screening</h5>
                     <p className="text-xs text-slate-400 leading-relaxed mb-3">
-                      Combines Copernicus GloFAS v4 (~5 km) main-stem discharge routing with hourly sub-basin storm rainfall triggers and official CWC / J&amp;K I&amp;FC / NDMA CAP flood breach advisories.
+                      Combines Copernicus GloFAS v4 (~5 km) main-stem discharge routing with hourly sub-basin storm rainfall triggers and active tributary flood breach warnings.
                     </p>
                     <div className="text-[11px] text-blue-300 font-mono">Statutory Benchmarks: Sangam 21 ft · Khudwani 7.75 m</div>
                   </div>

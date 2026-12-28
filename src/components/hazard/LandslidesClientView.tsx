@@ -113,7 +113,7 @@ function getCorridorStatusBadge(status: RoadCorridor['operationalStatus']) {
 function getBulletinLevelBadge(level: OfficialBulletin['warningLevel']) {
   switch (level) {
     case 'Warning':
-      return { label: 'Official Warning', bg: 'bg-red-500/20 text-red-300 border-red-500/40' };
+      return { label: 'Portal Warning', bg: 'bg-red-500/20 text-red-300 border-red-500/40' };
     case 'Watch':
       return { label: 'Agency Watch', bg: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
     case 'Advisory':
@@ -331,7 +331,7 @@ export function LandslidesClientView({
       color: telemetryStatus === 'UNAVAILABLE' ? 'text-amber-400' : highNowcastTotal > 0 ? 'text-red-400' : 'text-emerald-400',
     },
     {
-      label: 'Official CAP & Road Warnings',
+      label: 'Active Corridor & Slope Warnings',
       value: activeBulletinsTotal,
       icon: 'Shield',
       color: activeBulletinsTotal > 0 ? 'text-red-400' : 'text-slate-400',
@@ -364,7 +364,7 @@ export function LandslidesClientView({
             </span>
           </>
         }
-        subtitle="Scientifically decoupling recorded GSI/BRO slope inventory, static geological susceptibility zonation, live Open-Meteo hourly precipitation & root-zone saturation nowcasts, NDMA SACHET CAP warnings, and J&K Traffic Police highway closure directives across 6 strategic Himalayan corridors."
+        subtitle="Scientifically decoupling recorded geological slope inventory, static susceptibility zonation, live Open-Meteo hourly precipitation & root-zone saturation nowcasts, and time-valid highway corridor closure advisories across 6 strategic Himalayan corridors."
         icon={<Mountain className="w-6 h-6 text-amber-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
@@ -538,7 +538,7 @@ export function LandslidesClientView({
             <span className="text-amber-300 font-medium"> (1) Historical Inventory</span> (recorded past failures),
             <span className="text-orange-300 font-medium"> (2) Terrain Susceptibility</span> (static GSI/GSP geology &amp; slope angle),
             <span className="text-blue-300 font-medium"> (3) Dynamic Nowcast</span> (Open-Meteo hourly NWP 24h/72h precipitation &amp; 0–7 cm soil moisture screening), and
-            <span className="text-emerald-300 font-medium"> (4) Official Bulletins &amp; Closures</span> (time-bounded J&amp;K Traffic Police directives &amp; NDMA SACHET CAP 1.2 warnings).
+            <span className="text-emerald-300 font-medium"> (4) Active Warnings &amp; Closures</span> (time-bounded corridor closure advisories &amp; regional hazard warnings).
           </div>
           <div className="flex-shrink-0 text-[10px] bg-black/40 border border-white/10 px-3 py-1.5 rounded-lg text-slate-400 flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-amber-400" />
@@ -609,7 +609,7 @@ export function LandslidesClientView({
                     </span>
                   </div>
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    <strong className="text-white">Crucial Travel Safety Rule:</strong> &quot;Absence of detected hazards is NOT proof of road clearance.&quot; Time-valid J&amp;K Traffic Police closure circulars and live NDMA SACHET CAP movement suspensions are reconciled automatically and auto-expire at their statutory validity window—never defaulting to &quot;Open&quot; without verified authority confirmation.
+                    <strong className="text-white">Crucial Travel Safety Rule:</strong> &quot;Absence of detected hazards is NOT proof of road clearance.&quot; Time-valid corridor closure advisories and active movement suspensions are reconciled automatically and auto-expire at their validity window—never defaulting to &quot;Open&quot; without verified confirmation.
                   </p>
                 </div>
               </div>
@@ -994,7 +994,7 @@ export function LandslidesClientView({
               <div>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <Shield className="w-5 h-5 text-emerald-400" />
-                  Official Agency Highway, Cryosphere &amp; Slope Bulletins ({filteredBulletins.length})
+                  Active Highway, Cryosphere &amp; Slope Warnings ({filteredBulletins.length})
                 </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Live non-expired cryosphere, slope, and weather hazard warnings integrated with time-valid highway corridor advisories.
@@ -1035,14 +1035,14 @@ export function LandslidesClientView({
 
                         <div className="bg-slate-900/70 border border-white/5 rounded-xl p-3 mb-3 text-xs leading-relaxed text-slate-300">
                           <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
-                            Official Directive &amp; Guidance
+                            Safety Guidance
                           </div>
                           {bulletin.actionGuidance}
                         </div>
 
                         <div className="space-y-1.5 text-xs mb-3">
                           <div className="flex items-center justify-between text-[11px] gap-2">
-                            <span className="text-slate-500">Issuing Authority</span>
+                            <span className="text-slate-500">Warning System</span>
                             <span className="text-white font-medium text-right">{bulletin.issuingAuthority}</span>
                           </div>
                           <div className="flex items-center justify-between text-[11px] gap-2">

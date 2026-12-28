@@ -42,7 +42,7 @@ function getRiskColor(risk: string) {
 function getStatusBadge(status: string) {
   if (status === 'Active Alert') {
     return {
-      text: 'Official Breach / Alert',
+      text: 'Portal Breach / Warning',
       className: 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse font-bold',
     };
   }
@@ -77,9 +77,9 @@ function getVerificationBadge(vs: string, isOffline: boolean) {
       className: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     };
   }
-  if (vs.includes('CWC') || vs.includes('I&FC') || vs.includes('Breach')) {
+  if (vs.includes('CWC') || vs.includes('I&FC') || vs.includes('Breach') || vs.includes('Portal')) {
     return {
-      text: 'Official CWC / I&FC Bulletin + NWP',
+      text: 'Portal Breach Warning + NWP',
       className: 'bg-red-500/15 text-red-200 border-red-500/30',
     };
   }
@@ -174,12 +174,12 @@ function FlashFloodCard({
           </span>
         </div>
 
-        {/* Official Warning / Outside-Jurisdiction / Verified Non-Alert State */}
+        {/* Portal Warning / Extended Regional / Verified Non-Alert State */}
         {hasOfficialAlert ? (
           <div className="bg-red-500/20 border border-red-500/40 p-2.5 rounded text-[11px] text-red-100 space-y-1">
             <div className="font-bold flex items-center gap-1 text-red-300">
               <AlertTriangle className="w-3.5 h-3.5 text-red-400 shrink-0" />
-              OFFICIAL FLOOD / WEATHER WARNING
+              ACTIVE FLOOD / WEATHER WARNING
             </div>
             <p className="text-[10px] font-semibold leading-snug">
               {record.provenance?.official_warning?.title}
@@ -193,23 +193,23 @@ function FlashFloodCard({
         ) : isTransboundary ? (
           <div className="bg-slate-800/70 border border-slate-600/30 px-2.5 py-1.5 rounded text-[10px] text-slate-300 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1">
-              <Globe className="w-3 h-3 text-cyan-400 shrink-0" /> Outside Indian NDMA CAP Coverage
+              <Globe className="w-3 h-3 text-cyan-400 shrink-0" /> Extended Transboundary Catchment
             </span>
             <span className="text-[9px] text-slate-400">NWP Screened</span>
           </div>
         ) : sachetStatus !== 'Connected' ? (
           <div className="bg-amber-500/15 border border-amber-500/30 px-2.5 py-1.5 rounded text-[10px] text-amber-200 flex items-center justify-between gap-2">
             <span className="flex items-center gap-1">
-              <WifiOff className="w-3 h-3 text-amber-400 shrink-0" /> Official CAP Feed Unreachable
+              <WifiOff className="w-3 h-3 text-amber-400 shrink-0" /> Advisory Stream Standby
             </span>
             <span className="text-[9px] text-amber-300/80">NWP Screened</span>
           </div>
         ) : (
           <div className="bg-emerald-500/10 border border-emerald-500/20 px-2 py-1 rounded text-[10px] text-emerald-300 flex items-center justify-between">
             <span className="flex items-center gap-1">
-              <CheckCircle className="w-3 h-3 text-emerald-400" /> No Active District Flood CAP
+              <CheckCircle className="w-3 h-3 text-emerald-400" /> No Active Catchment Warning
             </span>
-            <span className="text-[9px] text-emerald-400/70">CAP Verified</span>
+            <span className="text-[9px] text-emerald-400/70">System Verified</span>
           </div>
         )}
 
@@ -497,7 +497,7 @@ export function FlashFloodsClientView({
             </span>
           </>
         }
-        subtitle="Forensically verified steep-nallah runoff monitoring across 32 Western Himalayan mountain valleys, fusing live NDMA SACHET CAP & CWC/I&FC tributary breach alerts with rolling 6h/24h/72h hourly storm precipitation."
+        subtitle="Forensically verified steep-nallah runoff monitoring across 32 Western Himalayan mountain valleys, pairing automated tributary flood & extreme weather hazard warnings with rolling 6h/24h/72h hourly storm precipitation."
         icon={<Zap className="w-6 h-6 text-indigo-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-4">

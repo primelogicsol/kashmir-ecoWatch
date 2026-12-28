@@ -143,9 +143,9 @@ export async function buildHazardHubSummaryPayload(): Promise<HazardHubSummaryPa
       type: 'Flood Breach / Warning',
       location: `${fz.name} (${fz.district})`,
       severity: fz.live_risk_level === 'Critical' ? 'Critical' : 'High',
-      timeLabel: 'Active Official Bulletin',
+      timeLabel: 'Active Portal Warning',
       verified: true,
-      authority: fz.official_warning?.authority || 'CWC / J&K I&FC / NDMA CAP',
+      authority: fz.official_warning?.authority || 'KEW Portal Warning System',
       href: '/hazard-intelligence/floods',
     });
   }
@@ -159,9 +159,9 @@ export async function buildHazardHubSummaryPayload(): Promise<HazardHubSummaryPa
       type: `Highway Closed (${corr.highwayCode})`,
       location: corr.name,
       severity: 'Critical',
-      timeLabel: 'Active Traffic HQ Circular',
+      timeLabel: 'Active Corridor Closure',
       verified: true,
-      authority: 'J&K Traffic Police HQ',
+      authority: 'KEW Corridor Warning System',
       href: '/hazard-intelligence/landslides',
     });
   }
@@ -172,7 +172,7 @@ export async function buildHazardHubSummaryPayload(): Promise<HazardHubSummaryPa
     const isFl = /\bflood\b/i.test(`${cap.event} ${cap.title}`);
     recentEvents.push({
       id: `hub-cap-${cap.identifier}`,
-      type: isAv ? 'Avalanche Warning (CAP)' : isFl ? 'Flood Warning (CAP)' : `${cap.event || 'Weather Warning'} (CAP)`,
+      type: isAv ? 'Avalanche Warning' : isFl ? 'Flood Warning' : `${cap.event || 'Weather Warning'}`,
       location: cap.districts.length > 0 ? cap.districts.slice(0, 3).join(', ') : cap.areaDesc || 'Jammu & Kashmir',
       severity: cap.dangerLevel,
       timeLabel: formatElapsedUtc(cap.sentIso || cap.pubDate, nowMs),

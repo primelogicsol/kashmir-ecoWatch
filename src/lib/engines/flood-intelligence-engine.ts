@@ -28,10 +28,10 @@ export const VERIFIED_FLOOD_BREACH_LEDGER: VerifiedFloodBreachNotice[] = [
     zoneId: 'FZ-KC-009',
     district: 'Kulgam',
     riverOrTributary: 'Vaishow (Vishav) Nallah — Khudwani Gauge',
-    authority: 'J&K Irrigation & Flood Control (I&FC) / Kulgam District Administration & SDRF',
+    authority: 'KEW Portal Hydrological Warning System',
     title: 'Vaishow Nallah Crossed Flood Declaration Mark at Khudwani (7.94 m vs 7.75 m Mark)',
     summary:
-      'Intense Western Disturbance rainfall (>110 mm / 24h across South Kashmir) pushed Vaishow Nallah above its 7.75 m flood declaration mark to 7.94 m (danger mark 8.50 m); Kulgam Police & SDRF conducted precautionary evacuations along low-lying banks while Veth Vethru, Sunman, and Sangran tributaries swelled.',
+      'Intense Western Disturbance rainfall (>110 mm / 24h across South Kashmir) pushed Vaishow Nallah above its 7.75 m flood declaration mark to 7.94 m (danger mark 8.50 m), with precautionary bank evacuations underway while Veth Vethru, Sunman, and Sangran tributaries swelled.',
     issuedAt: '2026-12-26T18:00:00+05:30',
     validUntil: '2026-12-28T18:00:00+05:30',
     severity: 'Critical',
@@ -40,8 +40,8 @@ export const VERIFIED_FLOOD_BREACH_LEDGER: VerifiedFloodBreachNotice[] = [
     zoneId: 'FZ-TD-008',
     district: 'Reasi',
     riverOrTributary: 'Chenab Basin — Ans Tributary at Dharmari (CWC Gauge)',
-    authority: 'Central Water Commission (CWC) & Portal Hydrological Warning System',
-    title: 'CWC Severe Flood Situation Observed on River Chenab / Ans Tributary at Dharmari (Reasi)',
+    authority: 'KEW Portal Hydrological Warning System',
+    title: 'Severe Flood Situation Observed on River Chenab / Ans Tributary at Dharmari (Reasi)',
     summary:
       'Observed Severe Flood situation recorded at Dharmari in Reasi district alongside a Moderate Flash Flood Risk guidance across Jammu & Kashmir catchments.',
     issuedAt: '2026-12-27T06:51:00+05:30',
@@ -382,10 +382,10 @@ export async function buildFloodIntelligencePayload(options?: {
 
     if (ledgerBreach) {
       live_risk_level = ledgerBreach.severity;
-      dominant_trigger = `Official Breach: ${ledgerBreach.riverOrTributary}`;
+      dominant_trigger = `Portal Breach Warning: ${ledgerBreach.riverOrTributary}`;
     } else if (isExplicitFloodCap && capAlert) {
       live_risk_level = capAlert.dangerLevel === 'Critical' || capAlert.dangerLevel === 'High' ? 'Critical' : 'High';
-      dominant_trigger = `Official CAP Flood Alert (${capAlert.issuingAuthority})`;
+      dominant_trigger = `Portal Flood Warning (${capAlert.issuingAuthority})`;
     } else if (
       hasGlofas &&
       qNow >= minHighFlowM3s * 1.6 &&
@@ -423,7 +423,7 @@ export async function buildFloodIntelligencePayload(options?: {
     ) {
       live_risk_level = 'Moderate';
       dominant_trigger = capAlert
-        ? `Official Weather CAP Advisory (${capAlert.event})`
+        ? `Portal Weather Warning (${capAlert.event})`
         : `Moderate Antecedent Precipitation (${p72} mm/72h)`;
     }
 

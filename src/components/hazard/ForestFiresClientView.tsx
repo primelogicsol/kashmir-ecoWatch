@@ -506,7 +506,7 @@ export function ForestFiresClientView({
             </span>
           </>
         }
-        subtitle="Operational wildfire weather & snow-suppression telemetry across 32 forest vulnerability zones integrated with NDMA SACHET CAP bulletins and the Western Himalayan Historical Forest Fire & Satellite Burn-Scar Archive (FSI SNPP-VIIRS, NASA FIRMS & Sentinel-2 ΔNBR)."
+        subtitle="Operational wildfire weather & snow-suppression telemetry across 32 forest vulnerability zones integrated with automated portal hazard warnings and the Western Himalayan Historical Forest Fire & Satellite Burn-Scar Archive (SNPP-VIIRS, NASA FIRMS & Sentinel-2 ΔNBR)."
         icon={<Flame className="w-6 h-6 text-orange-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
@@ -568,11 +568,11 @@ export function ForestFiresClientView({
                     KEW Wildfire Atmospheric, Snow-Suppression &amp; Burn-Scar Sentinel
                   </span>
                   <Badge variant="success" size="sm" className="text-[9px]">
-                    Live Open-Meteo FWI + NDMA CAP
+                    Live Open-Meteo FWI + Portal Warnings
                   </Badge>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Couples live surface temperature, RH, wind, and snow/rain fuelbed suppression across 32 forest divisions with NDMA/FSI CAP alerts and historical satellite burn records.
+                  Couples live surface temperature, RH, wind, and snow/rain fuelbed suppression across 32 forest divisions with automated fire-weather warnings and historical satellite burn records.
                 </p>
               </div>
             </div>

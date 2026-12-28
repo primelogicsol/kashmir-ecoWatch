@@ -97,11 +97,11 @@ export function HazardDashboardsClientView({
     {
       title: 'Multi-Hazard Live Incident Map',
       route: '/live-incident-map',
-      description: 'Comprehensive geospatial overlay of active official NDMA SACHET CAP warnings, flood zones, landslide corridors, avalanche passes, and regional earthquakes.',
+      description: 'Comprehensive geospatial overlay of active portal hazard warnings, flood zones, landslide corridors, avalanche passes, and regional earthquakes.',
       icon: Map,
       gradient: 'from-emerald-500 to-teal-600',
-      status: `${activeOfficialAlerts} Active Bulletins`,
-      sourceAttribution: 'NDMA SACHET CAP 1.2 + USGS/EMSC/NCS + Open-Meteo',
+      status: `${activeOfficialAlerts} Active Warnings`,
+      sourceAttribution: 'KEW Portal Warning Stream + USGS/EMSC + Open-Meteo',
       updateFrequency: '90-second server SWR cache',
       coverage: '44 Western Himalayan Monitoring Units',
       metrics: ['CAP Warning Polygons', 'Severity Gradients', 'Highway Closures', 'Seismic Epicenters'],
@@ -109,11 +109,11 @@ export function HazardDashboardsClientView({
     {
       title: 'Flood Risk Heatmap & Basin Discharge',
       route: '/hazard-intelligence/floods',
-      description: 'Modeled river discharge (~5 km GloFAS v4) fused with hourly sub-basin storm rainfall triggers and official NDMA SACHET CAP / CWC flood breach advisories across 36 zones.',
+      description: 'Modeled river discharge (~5 km GloFAS v4) fused with hourly sub-basin storm rainfall triggers and tributary flood breach warnings across 36 zones.',
       icon: Waves,
       gradient: 'from-blue-500 to-cyan-600',
       status: '36 Zones Synced',
-      sourceAttribution: 'Copernicus GloFAS v4 + Hourly Sub-Basin NWP + NDMA SACHET CAP',
+      sourceAttribution: 'Copernicus GloFAS v4 + Hourly Sub-Basin NWP + Portal Flood Warnings',
       updateFrequency: '90-second server SWR cache',
       coverage: 'Jhelum, Chenab, Vaishow, Lidder, Indus & Tributaries',
       metrics: ['GloFAS Discharge (m³/s)', '6h/24h/72h Sub-Basin Rain', 'Statutory Stage Refs', 'CAP Flood Warnings'],
@@ -133,11 +133,11 @@ export function HazardDashboardsClientView({
     {
       title: 'Landslide Susceptibility & Strategic Corridors',
       route: '/hazard-intelligence/landslides',
-      description: 'Three-layer corridor reconciliation coupling J&K Traffic Police daily circulars, NDMA SACHET CAP warnings, GSI Bhusanket susceptibility, and 24h/72h slope saturation NWP.',
+      description: 'Three-layer corridor reconciliation coupling highway closure advisories, regional hazard warnings, geological susceptibility, and 24h/72h slope saturation NWP.',
       icon: Mountain,
       gradient: 'from-red-500 to-rose-600',
       status: closedHighwaysCount > 0 ? `${closedHighwaysCount} Corridors Closed` : '70 Zones Synced',
-      sourceAttribution: 'J&K Traffic Police HQ + NDMA SACHET CAP + GSI + Open-Meteo',
+      sourceAttribution: 'Corridor Advisory Stream + Portal Warnings + Open-Meteo',
       updateFrequency: '15-min circular check & hourly NWP',
       coverage: 'NH-44, NH-1 Zojila, Mughal Road, NH-244 Sinthan & 70 Slopes',
       metrics: ['Corridor Status', '24h/72h Slope Rain', '0–7 cm Soil Moisture', 'CAP Bulletins'],
@@ -145,7 +145,7 @@ export function HazardDashboardsClientView({
     {
       title: 'GLOF Glacial Lake Cryosphere Observatory',
       route: '/hazard-intelligence/glofs',
-      description: 'Elevation-adjusted NWP cryosphere thermal & snowfall monitoring across 27 proglacial moraine and ice dams (3,200 m–5,100 m ASL) paired with NDMA CAP alerts.',
+      description: 'Elevation-adjusted NWP cryosphere thermal & snowfall monitoring across 27 proglacial moraine and ice dams (3,200 m–5,100 m ASL) paired with portal cryosphere warnings.',
       icon: Droplets,
       gradient: 'from-teal-500 to-emerald-600',
       status: '27 Lakes Synced',
@@ -221,7 +221,7 @@ export function HazardDashboardsClientView({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <span className="font-semibold text-white">All 10 Analytical Dashboards Server-Cached &amp; Synchronized</span>
-              <span className="text-slate-400">&bull; SSR + SWR telemetry active ({activeOfficialAlerts} active official bulletins)</span>
+              <span className="text-slate-400">&bull; SSR + SWR telemetry active ({activeOfficialAlerts} active portal warnings)</span>
             </div>
             <div className="flex items-center gap-4 text-slate-400 font-mono text-[11px]">
               <span>Coverage: Jammu, Kashmir, Ladakh, AJK, Gilgit &amp; Baltistan</span>

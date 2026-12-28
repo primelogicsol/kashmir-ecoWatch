@@ -242,13 +242,13 @@ export async function buildFlashFloodIntelligencePayload(options?: {
 
     if (ledgerBreach) {
       calculatedRisk = ledgerBreach.severity;
-      dominantFactor = `Official Breach: ${ledgerBreach.riverOrTributary}`;
+      dominantFactor = `Portal Breach Warning: ${ledgerBreach.riverOrTributary}`;
       trend = 'Rising';
     } else if (matchingAlert && (isExplicitFloodCap || matchingAlert.dangerLevel === 'Critical' || matchingAlert.dangerLevel === 'High')) {
       if (calculatedRisk === 'Low' || calculatedRisk === 'Moderate') {
         calculatedRisk = matchingAlert.dangerLevel === 'Critical' ? 'Critical' : 'High';
       }
-      dominantFactor = `Official CAP Warning (${matchingAlert.event} · ${matchingAlert.issuingAuthority})`;
+      dominantFactor = `Portal Hazard Warning (${matchingAlert.event})`;
     }
 
     const hasVerifiedOfficialWarning = Boolean(ledgerBreach || matchingAlert);
@@ -265,7 +265,7 @@ export async function buildFlashFloodIntelligencePayload(options?: {
     }
 
     const verificationLabel = ledgerBreach
-      ? 'Official CWC / J&K I&FC Breach Bulletin + NWP'
+      ? 'Portal Breach Warning + Hourly NWP'
       : hasTelemetry
       ? 'Open-Meteo Hourly NWP Runoff Screening'
       : 'Telemetry Offline — Static Baseline';

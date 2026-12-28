@@ -296,7 +296,7 @@ export default function AlgalBloomIntelligencePage() {
             </span>
           </>
         }
-        subtitle="Multi-source limnological screening synthesis pairing archived Sentinel-2 optical chlorophyll-a proxy (NDCI B5/B4, ±12 µg/L uncalibrated) with Open-Meteo gridded meteorology, published CPCB/JKPCC grab-sample baselines, and published STP design/audit capacity references."
+        subtitle="Multi-source limnological screening synthesis pairing archived Sentinel-2 optical chlorophyll-a proxy (NDCI B5/B4, ±12 µg/L uncalibrated) with Open-Meteo gridded meteorology, published five-region water-quality grab-sample baselines, and published wastewater treatment design/audit capacity references."
         icon={<Waves className="w-6 h-6 text-emerald-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-3">
@@ -832,7 +832,7 @@ export default function AlgalBloomIntelligencePage() {
                               Laboratory ELISA/LC-MS cyanotoxin feed pending institutional MoU
                             </div>
                             <p className="text-xs text-slate-400 leading-relaxed">
-                              Unverified synthetic cyanotoxin assay placeholders have been quarantined. Certified microcystin-LR and anatoxin-a laboratory records will appear here only after signed chain-of-custody data sharing with JKPCC, LCMA, or accredited university limnology laboratories.
+                              Unverified synthetic cyanotoxin assay placeholders have been quarantined. Certified microcystin-LR and anatoxin-a laboratory records will appear here only after signed chain-of-custody data sharing with regional pollution control boards, environmental protection agencies, lake conservation authorities, or accredited university limnology laboratories across all five Western Himalayan regions (Kashmir Valley, Jammu Division, Ladakh, Azad Jammu &amp; Kashmir, and Gilgit-Baltistan).
                             </p>
                           </div>
                         </td>

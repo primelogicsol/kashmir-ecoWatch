@@ -281,7 +281,7 @@ export function GlofsClientView({
             <KewBrandIdentity />
             <span className="block whitespace-normal break-words leading-[1.12] overflow-visible bg-gradient-to-r from-teal-400 to-emerald-300 bg-clip-text text-transparent">GLOF Risk Intelligence</span>
           </>}
-        subtitle="Glacial Lake Outburst Flood risk monitoring across 27 high-altitude glacial zones (3,200 m–5,100 m ASL) spanning Kashmir Core, Trans-Divisional, and Transboundary scopes — coupling elevation-adjusted NWP cryosphere temperatures with NDMA SACHET CAP bulletins."
+        subtitle="Glacial Lake Outburst Flood risk monitoring across 27 high-altitude glacial zones (3,200 m–5,100 m ASL) spanning Kashmir Core, Trans-Divisional, and Transboundary scopes — coupling elevation-adjusted NWP cryosphere temperatures with automated portal hazard warnings."
         icon={<Droplets className="w-6 h-6 text-teal-400" />}
         actions={
           <div className="flex flex-col sm:flex-row flex-wrap gap-4">
@@ -323,7 +323,7 @@ export function GlofsClientView({
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold text-white uppercase tracking-wider">KEW High-Altitude Cryosphere Telemetry</span>
-                  <Badge variant="success" size="sm" className="text-[9px]">Elevation-Adjusted NWP + NDMA CAP</Badge>
+                  <Badge variant="success" size="sm" className="text-[9px]">Elevation-Adjusted NWP + Portal Warnings</Badge>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
                   Elevation-downscaled cryosphere thermal &amp; snowfall screening across 27 proglacial moraine &amp; ice dams (3,200 m–5,100 m ASL). {surfaceFrozenCount > 0 ? `${surfaceFrozenCount}/27 basins currently in sub-zero winter surface freeze.` : ''}
@@ -333,7 +333,7 @@ export function GlofsClientView({
 
             <div className="flex items-center gap-2 flex-wrap text-xs">
               <div className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300">
-                Official GLOF CAP Alerts: <strong className={officialAlertsCount > 0 ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold'}>{officialAlertsCount} Active</strong>
+                Active Portal GLOF Warnings: <strong className={officialAlertsCount > 0 ? 'text-red-400 font-bold' : 'text-emerald-400 font-bold'}>{officialAlertsCount} Active</strong>
               </div>
               <Button
                 variant="outline"
