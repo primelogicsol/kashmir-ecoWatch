@@ -88,9 +88,12 @@ export const SEASONAL_WINTER_BASELINE: Record<string, LiveEcologicalMeteoReading
   'kew-eh-027': { temp: -4.8, humidity: 50, precipitation: 0.0, windSpeed: 9.2, status: 'Seasonal Baseline' },
 };
 
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
-const CACHE_TTL_MS = 15 * 60 * 1000;
+const CACHE_TTL_MS = 30 * 60 * 1000;
 let cachedPayload: EcologicalHealthTelemetryPayload | null = null;
 let cachedAtMs = 0;
 let inFlightPromise: Promise<EcologicalHealthTelemetryPayload> | null = null;
@@ -101,7 +104,8 @@ export async function buildEcologicalHealthTelemetryPayload(options?: {
   return resolveWithPersistentSwrCache<EcologicalHealthTelemetryPayload>({
     key: 'ecological-health',
     freshTtlMs: CACHE_TTL_MS,
-    maxStaleWindowMs: 30 * 60 * 1000,
+    maxStaleWindowMs: 3 * 60 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.isLiveSynced && p.syncedUnitsCount > 0),
     compute: () => computeEcologicalHealthUncached(options),
@@ -129,13 +133,15 @@ async function computeEcologicalHealthUncached(options?: {
       const elevs = ECOLOGICAL_HEALTH_COORDS.map((c) => c.elevM).join(',');
 
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&elevation=${elevs}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&timezone=Asia%2FKolkata`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(9000) });
-
-      if (!res.ok) {
-        throw new Error(`Open-Meteo HTTP ${res.status}`);
+      const raw = await fetchCachedOpenMeteoBatchJson(url, {
+        cacheKey: 'ecological-health-units',
+        freshTtlMs: 3 * 60 * 60 * 1000,
+        timeoutMs: 9000,
+        forceRefresh,
+      });
+      if (!raw) {
+        throw new Error('Open-Meteo ecological health batch unavailable');
       }
-
-      const raw = await res.json();
       const list = Array.isArray(raw) ? raw : [raw];
       const telemetryById: Record<string, LiveEcologicalMeteoReading> = {};
       let syncedUnitsCount = 0;

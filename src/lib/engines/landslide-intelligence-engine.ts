@@ -180,30 +180,24 @@ async function probeJkTrafficPoliceAdvisoryPdf(): Promise<ParsedTrafficPdfResult
   }
 }
 
-async function fetchOpenMeteoHourlyBatch(batch: LandslideRecord[]) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
-  try {
-    const lats = batch.map((r) => r.latitude.toFixed(4)).join(',');
-    const lons = batch.map((r) => r.longitude.toFixed(4)).join(',');
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
-      `&current=soil_moisture_0_to_7cm,precipitation` +
-      `&hourly=precipitation,soil_moisture_0_to_7cm` +
-      `&past_days=3&forecast_days=2&timezone=UTC`;
+async function fetchOpenMeteoHourlyBatch(batch: LandslideRecord[], batchTag: string) {
+  const lats = batch.map((r) => r.latitude.toFixed(4)).join(',');
+  const lons = batch.map((r) => r.longitude.toFixed(4)).join(',');
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
+    `&current=soil_moisture_0_to_7cm,precipitation` +
+    `&hourly=precipitation,soil_moisture_0_to_7cm` +
+    `&past_days=3&forecast_days=2&timezone=UTC`;
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 120 },
-    });
-    if (!res.ok) {
-      throw new Error(`Open-Meteo returned HTTP ${res.status}`);
-    }
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } finally {
-    clearTimeout(timeout);
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: `landslides-${batchTag}`,
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) {
+    throw new Error('Open-Meteo landslides batch unavailable');
   }
+  return Array.isArray(json) ? json : [json];
 }
 
 function sumHourlySlice(values: unknown[] | undefined, startIdx: number, endExclusive: number): number | null {
@@ -223,10 +217,13 @@ function sumHourlySlice(values: unknown[] | undefined, startIdx: number, endExcl
   return valid > 0 ? Math.round(sum * 10) / 10 : null;
 }
 
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 let cachedLandslidePayload: { expiresAtMs: number; payload: LandslideIntelligencePayload } | null = null;
-const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
+const PAYLOAD_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export async function buildLandslideIntelligencePayload(options?: {
   forceRefresh?: boolean;
@@ -234,7 +231,8 @@ export async function buildLandslideIntelligencePayload(options?: {
   return resolveWithPersistentSwrCache<LandslideIntelligencePayload>({
     key: 'landslides',
     freshTtlMs: PAYLOAD_CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) =>
       Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE' && !p.meta?.isFallback),
@@ -257,7 +255,7 @@ async function computeLandslideIntelligenceUncached(options?: {
   const batchB = landslideData.slice(mid);
 
   const [weatherResults, sachetResult, trafficPdfResult] = await Promise.all([
-    Promise.all([fetchOpenMeteoHourlyBatch(batchA), fetchOpenMeteoHourlyBatch(batchB)])
+    Promise.all([fetchOpenMeteoHourlyBatch(batchA, 'a'), fetchOpenMeteoHourlyBatch(batchB, 'b')])
       .then(([a, b]) => [...a, ...b])
       .catch((err) => {
         console.warn('[Landslides Engine] Open-Meteo batch unavailable:', err?.message);

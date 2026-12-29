@@ -14,6 +14,11 @@
  *   - Every source call preserves provider, model, variables, response units, init UTC, valid UTC, fetch UTC & freshness.
  */
 
+import {
+  checkOpenMeteoHostCircuitBreaker,
+  recordOpenMeteoHostRateLimit,
+} from '@/lib/telemetry/persistent-telemetry-cache';
+
 export type DisplaySubRegion =
   | 'Kashmir'
   | 'Jammu'
@@ -493,7 +498,8 @@ export async function fetchOpenMeteoManagedBatch(
   opts: FetchOpenMeteoOptions
 ): Promise<IngestionBatchResult> {
   const endpointBase = opts.endpointBase || 'https://api.open-meteo.com/v1/forecast';
-  const cacheTtlMs = opts.cacheTtlMs ?? 10 * 60 * 1000;
+  // Default 3-hour batch TTL (2x oversampling of global 6-hour 00Z/06Z/12Z/18Z NWP model cycles)
+  const cacheTtlMs = opts.cacheTtlMs ?? 3 * 60 * 60 * 1000;
   const timeoutMs = opts.timeoutMs ?? 18000;
   const fetchFn = opts.fetchImpl || fetch;
   const nowMs = Date.now();
@@ -535,6 +541,9 @@ export async function fetchOpenMeteoManagedBatch(
 
       pending = (async () => {
         const execFetch = async (): Promise<CacheRecord> => {
+          if (useManagedPacing) {
+            await checkOpenMeteoHostCircuitBreaker(endpointBase);
+          }
           let lastErr: unknown = null;
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
             const controller = new AbortController();
@@ -552,10 +561,14 @@ export async function fetchOpenMeteoManagedBatch(
                 } catch {
                   // ignore body parse failure
                 }
+                if (useManagedPacing && res.status === 429) {
+                  recordOpenMeteoHostRateLimit(endpointBase, res.status, errReason);
+                }
                 const httpErr = new Error(`Upstream HTTP ${res.status} from ${endpointBase}${errReason}`);
-                if (attempt < maxAttempts && (res.status === 429 || res.status >= 500)) {
+                // Never retry HTTP 429 after 400ms (trips Open-Meteo sliding rate limit harder); only retry transient 5xx
+                if (attempt < maxAttempts && res.status >= 500) {
                   lastErr = httpErr;
-                  await new Promise((r) => setTimeout(r, 400 * attempt));
+                  await new Promise((r) => setTimeout(r, 500 * attempt));
                   continue;
                 }
                 throw httpErr;
@@ -568,10 +581,13 @@ export async function fetchOpenMeteoManagedBatch(
               const rec: CacheRecord = { rawList, fetchedAtMs: Date.now() };
               INGESTION_CACHE.set(fullUrl, rec);
               return rec;
-            } catch (err) {
+            } catch (err: any) {
               lastErr = err;
-              if (attempt < maxAttempts) {
-                await new Promise((r) => setTimeout(r, 400 * attempt));
+              const isRateLimited =
+                typeof err?.message === 'string' &&
+                (err.message.includes('HTTP 429') || err.message.includes('circuit breaker active'));
+              if (!isRateLimited && attempt < maxAttempts) {
+                await new Promise((r) => setTimeout(r, 500 * attempt));
                 continue;
               }
               throw err;

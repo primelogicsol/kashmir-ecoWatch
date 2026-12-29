@@ -110,8 +110,9 @@ export async function buildJetStreamPayload(opts: BuildJetPayloadOptions = {}) {
   const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
   return resolveWithPersistentSwrCache({
     key: 'jet-stream-circulation',
-    freshTtlMs: 10 * 60 * 1000,
-    maxStaleWindowMs: 25 * 60 * 1000,
+    freshTtlMs: 3 * 60 * 60 * 1000, // 3h (2x oversampling of 6h upper-air NWP cycles)
+    maxStaleWindowMs: 6 * 60 * 60 * 1000, // 6h SWR window
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000, // 72h LKG survival across 429/5xx & PM2 restarts
     forceRefresh: opts.forceRefresh,
     bypassCache,
     isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),

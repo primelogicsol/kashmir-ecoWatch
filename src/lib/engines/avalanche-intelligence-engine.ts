@@ -102,37 +102,24 @@ async function fetchGulmargObservation(): Promise<{
 }
 
 async function fetchElevationDownscaledOpenMeteo(records: AvalancheRecord[]) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7500);
-  try {
-    const lats = records.map((d) => d.latitude.toFixed(4)).join(',');
-    const lngs = records.map((d) => d.longitude.toFixed(4)).join(',');
-    const elevs = records.map((d) => Math.round(d.elevation_m)).join(',');
+  const lats = records.map((d) => d.latitude.toFixed(4)).join(',');
+  const lngs = records.map((d) => d.longitude.toFixed(4)).join(',');
+  const elevs = records.map((d) => Math.round(d.elevation_m)).join(',');
 
-    // Pass explicit pass/ridge elevation_m for lapse-rate downscaling + 72h past + 48h forward window in UTC
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&elevation=${elevs}` +
-      `&hourly=snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,temperature_2m` +
-      `&current=wind_speed_10m,wind_gusts_10m,temperature_2m,snow_depth,snowfall` +
-      `&past_days=3&forecast_days=2&timezone=UTC`;
+  // Pass explicit pass/ridge elevation_m for lapse-rate downscaling + 72h past + 48h forward window in UTC
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&elevation=${elevs}` +
+    `&hourly=snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,temperature_2m` +
+    `&current=wind_speed_10m,wind_gusts_10m,temperature_2m,snow_depth,snowfall` +
+    `&past_days=3&forecast_days=2&timezone=UTC`;
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 120 },
-    });
-
-    if (!res.ok) {
-      throw new Error(`Open-Meteo returned HTTP ${res.status}`);
-    }
-
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } catch (err) {
-    console.error('Open-Meteo elevation-downscaled snowfall batch error:', err);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'avalanches-snowpack',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) return null;
+  return Array.isArray(json) ? json : [json];
 }
 
 function sumValidSlice(values: unknown[] | undefined, startIdx: number, endExclusive: number): number | null {
@@ -169,10 +156,13 @@ function maxValidSlice(values: unknown[] | undefined, startIdx: number, endExclu
   return validCount > 0 ? best : null;
 }
 
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 let cachedAvalanchePayload: { expiresAtMs: number; payload: AvalancheIntelligencePayload } | null = null;
-const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
+const PAYLOAD_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export async function buildAvalancheIntelligencePayload(options?: {
   forceRefresh?: boolean;
@@ -180,7 +170,8 @@ export async function buildAvalancheIntelligencePayload(options?: {
   return resolveWithPersistentSwrCache<AvalancheIntelligencePayload>({
     key: 'avalanches',
     freshTtlMs: PAYLOAD_CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
     compute: () => computeAvalancheIntelligenceUncached(options),

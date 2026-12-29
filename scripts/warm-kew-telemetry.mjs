@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Kashmir EcoWatch — IONOS VPS Server-Side Telemetry Cache Warmer
- * ---------------------------------------------------------------
- * Keeps all Next.js server-side SWR engines warm in memory (PM2 / Node)
- * and persists validated atomic JSON snapshots under `.cache/kew-telemetry/`
- * every 10 minutes via Linux crontab.
+ * Kashmir EcoWatch — IONOS VPS Server-Side Telemetry Cache Warmer v3.0
+ * --------------------------------------------------------------------
+ * Keeps Next.js server-side SWR engines warm in PM2 memory and maintains
+ * validated atomic JSON snapshots under `.cache/kew-telemetry/` every 10 minutes.
  *
- * KEW-PERF-01 Safeguards:
+ * Quota & Resilience Safeguards:
  *   1. Non-overlapping PID lockfile (`warmer.lock`) prevents concurrent cron pile-ups.
- *   2. Covers all 14 operational telemetry APIs + Hazard Intelligence Hub SSR summary.
- *   3. Paced pair execution avoids Open-Meteo minutely quota (`HTTP 429`) bursts.
- *   4. Validates payload health before persisting — never overwrites a validated LKG
- *      snapshot with an `UNAVAILABLE`, `rateLimitedFallback`, or `isFallback` response.
+ *   2. Prioritizes the 4 Atmospheric & Extreme Weather engines FIRST before ground hazards.
+ *   3. Paced serial/pair execution prevents Open-Meteo minutely quota (`HTTP 429`) bursts.
+ *   4. Recognizes `STALE_FALLBACK` Last-Known-Good responses as operational (`ok: true`,
+ *      `servingLkgSnapshot: true`) WITHOUT overwriting clean `.cache/kew-telemetry/<key>.json`
+ *      snapshots on disk, preserving authentic upstream timestamps across upstream 429 windows.
  */
 
 import fs from 'node:fs/promises';
@@ -22,18 +22,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const CACHE_DIR = process.env.KEW_CACHE_DIR || path.join(ROOT_DIR, '.cache', 'kew-telemetry');
 const LOCK_FILE = path.join(CACHE_DIR, 'warmer.lock');
+const COOLDOWN_FILE = path.join(CACHE_DIR, '_open-meteo-cooldowns.json');
 const BASE_URL = (process.env.KEW_INTERNAL_ORIGIN || 'http://127.0.0.1:3001').replace(/\/+$/, '');
 const MAX_LOCK_AGE_MS = 8 * 60 * 1000;
 
+// Atmospheric & Extreme Weather modules run FIRST so upper-air synoptic grids
+// never sit behind 220+ ground-hazard forecast calls in the minutely quota window.
 const ENDPOINTS = [
-  { key: 'alerts-live', route: '/api/alerts/live', timeoutMs: 20000 },
-  { key: 'avalanches', route: '/api/hazard-intelligence/avalanches', timeoutMs: 25000 },
-  { key: 'landslides', route: '/api/hazard-intelligence/landslides', timeoutMs: 25000 },
-  { key: 'floods', route: '/api/hazard-intelligence/floods', timeoutMs: 25000 },
-  { key: 'flash-floods', route: '/api/hazard-intelligence/flash-floods', timeoutMs: 25000 },
-  { key: 'earthquakes', route: '/api/hazard-intelligence/earthquakes', timeoutMs: 20000 },
-  { key: 'glofs', route: '/api/hazard-intelligence/glofs', timeoutMs: 25000 },
-  { key: 'forest-fires', route: '/api/hazard-intelligence/forest-fires', timeoutMs: 25000 },
   { key: 'western-disturbances', route: '/api/hazard-intelligence/western-disturbances', timeoutMs: 35000 },
   { key: 'monsoon-dynamics', route: '/api/hazard-intelligence/monsoon-dynamics', timeoutMs: 35000 },
   { key: 'jet-stream-circulation', route: '/api/hazard-intelligence/jet-stream-circulation', timeoutMs: 35000 },
@@ -42,6 +37,14 @@ const ENDPOINTS = [
     route: '/api/hazard-intelligence/extreme-weather/extreme-rainfall-cloudbursts',
     timeoutMs: 35000,
   },
+  { key: 'alerts-live', route: '/api/alerts/live', timeoutMs: 20000 },
+  { key: 'earthquakes', route: '/api/hazard-intelligence/earthquakes', timeoutMs: 20000 },
+  { key: 'avalanches', route: '/api/hazard-intelligence/avalanches', timeoutMs: 25000 },
+  { key: 'landslides', route: '/api/hazard-intelligence/landslides', timeoutMs: 25000 },
+  { key: 'floods', route: '/api/hazard-intelligence/floods', timeoutMs: 25000 },
+  { key: 'flash-floods', route: '/api/hazard-intelligence/flash-floods', timeoutMs: 25000 },
+  { key: 'glofs', route: '/api/hazard-intelligence/glofs', timeoutMs: 25000 },
+  { key: 'forest-fires', route: '/api/hazard-intelligence/forest-fires', timeoutMs: 25000 },
   { key: 'air-pollution', route: '/api/environmental-monitoring/air-pollution', timeoutMs: 30000 },
   { key: 'ecological-health', route: '/api/environmental-monitoring/ecological-health', timeoutMs: 25000 },
 ];
@@ -59,6 +62,32 @@ function isPayloadHealthy(key, json) {
   return true;
 }
 
+function isServingStaleLkgFallback(json) {
+  if (!json || typeof json !== 'object') return false;
+  return (
+    json.freshnessStatus === 'STALE_FALLBACK' ||
+    json.meta?.freshnessStatus === 'STALE_FALLBACK'
+  );
+}
+
+async function readActiveCooldowns() {
+  try {
+    const raw = await fs.readFile(COOLDOWN_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return {};
+    const nowMs = Date.now();
+    const active = {};
+    for (const [host, rec] of Object.entries(parsed)) {
+      if (rec && typeof rec.untilMs === 'number' && rec.untilMs > nowMs) {
+        active[host] = rec;
+      }
+    }
+    return active;
+  } catch {
+    return {};
+  }
+}
+
 async function acquireLock() {
   try {
     const raw = await fs.readFile(LOCK_FILE, 'utf8');
@@ -67,7 +96,7 @@ async function acquireLock() {
     if (Number.isFinite(ageMs) && ageMs >= 0 && ageMs < MAX_LOCK_AGE_MS && lock.pid) {
       try {
         process.kill(lock.pid, 0);
-        return false; // Active warmer PID still running
+        return false;
       } catch {
         // Stale PID — safe to reclaim lock
       }
@@ -114,7 +143,7 @@ async function warmEndpoint({ key, route, timeoutMs }) {
     const res = await fetch(url, {
       headers: {
         Accept: 'application/json',
-        'User-Agent': 'KEW-IONOS-Telemetry-Warmer/2.0',
+        'User-Agent': 'KEW-IONOS-Telemetry-Warmer/3.0',
       },
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -136,6 +165,18 @@ async function warmEndpoint({ key, route, timeoutMs }) {
       };
     }
 
+    // If the engine is serving a validated LKG STALE_FALLBACK snapshot while upstream
+    // cools down, PM2 L1 memory is now warm — preserve the original L2 disk file untouched.
+    if (isServingStaleLkgFallback(json)) {
+      return {
+        key,
+        route,
+        ok: true,
+        servingLkgSnapshot: true,
+        durationMs,
+      };
+    }
+
     await writeAtomicJson(`${key}.json`, {
       warmedAtUtc: new Date().toISOString(),
       durationMs,
@@ -143,7 +184,7 @@ async function warmEndpoint({ key, route, timeoutMs }) {
       payload: json,
     });
 
-    return { key, route, ok: true, durationMs };
+    return { key, route, ok: true, servingLkgSnapshot: false, durationMs };
   } catch (err) {
     const durationMs = Date.now() - startedAt;
     const message = err instanceof Error ? err.message : String(err);
@@ -162,19 +203,21 @@ async function main() {
   }
 
   try {
+    const activeCooldowns = await readActiveCooldowns();
     const results = [];
-    // Warm in controlled pairs of 2 with 450ms inter-batch pacing to prevent Open-Meteo HTTP 429 bursts
+
+    // Warm in controlled pairs of 2 with 1,200ms inter-batch pacing
     for (let i = 0; i < ENDPOINTS.length; i += 2) {
-      if (i > 0) await sleep(450);
+      if (i > 0) await sleep(1200);
       const pair = ENDPOINTS.slice(i, i + 2);
       const pairResults = await Promise.all(pair.map((ep) => warmEndpoint(ep)));
       results.push(...pairResults);
     }
 
-    // Also warm SSR hubs & globalThis memoized indexes (Hazard Hub, Himalayan Dispatch,
-    // Environmental Monitoring, Sitemap Inventory, and Universal Search Index)
+    // Warm SSR hubs & globalThis memoized indexes
     const ssrWarmTargets = [
       { key: 'hazard-hub-ssr', route: '/hazard-intelligence' },
+      { key: 'hazard-dashboards-ssr', route: '/hazard-intelligence/dashboards' },
       { key: 'himalayan-dispatch-ssr', route: '/himalayan-dispatch' },
       { key: 'env-monitoring-ssr', route: '/environmental-monitoring' },
       { key: 'sitemap-index-memo', route: '/sitemap.xml' },
@@ -184,7 +227,7 @@ async function main() {
       try {
         const t0 = Date.now();
         const r = await fetch(`${BASE_URL}${target.route}`, {
-          headers: { 'User-Agent': 'KEW-IONOS-Telemetry-Warmer/2.1' },
+          headers: { 'User-Agent': 'KEW-IONOS-Telemetry-Warmer/3.0' },
           signal: AbortSignal.timeout(25000),
         });
         await r.arrayBuffer();
@@ -206,14 +249,17 @@ async function main() {
     }
 
     const succeeded = results.filter((r) => r.ok).length;
+    const lkgCount = results.filter((r) => r.servingLkgSnapshot).length;
     const failed = results.length - succeeded;
 
     const summary = {
       cycleStartUtc,
       cycleCompletedUtc: new Date().toISOString(),
       baseUrl: BASE_URL,
+      activeOpenMeteoCooldowns: activeCooldowns,
       totalEndpoints: results.length,
       succeeded,
+      servingLkgSnapshots: lkgCount,
       failed,
       results,
     };
@@ -221,7 +267,7 @@ async function main() {
     await writeAtomicJson('warmer-status.json', summary);
 
     console.log(
-      `[${summary.cycleCompletedUtc}] KEW Telemetry Cache Warmer: ${succeeded}/${results.length} endpoints warmed (${failed} failed).`
+      `[${summary.cycleCompletedUtc}] KEW Telemetry Cache Warmer: ${succeeded}/${results.length} operational (${lkgCount} LKG fallback, ${failed} failed).`
     );
 
     if (failed > 0) {

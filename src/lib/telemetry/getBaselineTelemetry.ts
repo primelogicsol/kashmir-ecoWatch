@@ -1,7 +1,11 @@
 import { AlertItem, alertRegistry } from '@/data/alert-registry';
 import { airQualityRegistry } from '@/data/air-quality-registry';
 import { InsightPanel } from '@/types';
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  checkOpenMeteoHostCircuitBreaker,
+  recordOpenMeteoHostRateLimit,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 export const TELEMETRY_REVALIDATE_SECONDS = 900; // 15-minute ISR window
 const UPSTREAM_TIMEOUT_MS = 3000; // Strict 3000ms budget per external upstream API
@@ -589,6 +593,10 @@ export const FALLBACK_BASELINE_TELEMETRY: BaselineTelemetryData = {
 };
 
 async function fetchJsonWithIsr<T>(url: string): Promise<T> {
+  const isOpenMeteo = url.includes('open-meteo.com');
+  if (isOpenMeteo) {
+    await checkOpenMeteoHostCircuitBreaker(url);
+  }
   const res = await fetch(url, {
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     next: { revalidate: TELEMETRY_REVALIDATE_SECONDS },
@@ -598,6 +606,13 @@ async function fetchJsonWithIsr<T>(url: string): Promise<T> {
     },
   });
   if (!res.ok) {
+    if (isOpenMeteo && res.status === 429) {
+      let errTxt = '';
+      try {
+        errTxt = await res.text();
+      } catch {}
+      recordOpenMeteoHostRateLimit(url, res.status, errTxt);
+    }
     throw new Error(`Upstream HTTP ${res.status} for ${url}`);
   }
   return (await res.json()) as T;
@@ -611,8 +626,9 @@ async function fetchJsonWithIsr<T>(url: string): Promise<T> {
 export async function getBaselineTelemetry(): Promise<BaselineTelemetryData> {
   return resolveWithPersistentSwrCache<BaselineTelemetryData>({
     key: 'homepage-baseline-telemetry',
-    freshTtlMs: TELEMETRY_REVALIDATE_SECONDS * 1000,
-    maxStaleWindowMs: 30 * 60 * 1000,
+    freshTtlMs: 30 * 60 * 1000,
+    maxStaleWindowMs: 2 * 60 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     isValidForCache: (d) => Boolean(d && d.sourceMode === 'live'),
     compute: computeBaselineTelemetryUncached,
   });

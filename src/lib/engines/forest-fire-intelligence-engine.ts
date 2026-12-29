@@ -5,7 +5,10 @@ import {
   findBestMatchingDistrictAlert,
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface NasaFirmsHotspot {
   lat: number;
@@ -121,32 +124,18 @@ async function fetchLiveNasaFirms(): Promise<{
 }
 
 async function fetchOpenMeteoFireWeather(records: ForestFireRecord[]) {
-  try {
-    const lats = records.map((r) => r.latitude.toFixed(4)).join(',');
-    const lons = records.map((r) => r.longitude.toFixed(4)).join(',');
+  const lats = records.map((r) => r.latitude.toFixed(4)).join(',');
+  const lons = records.map((r) => r.longitude.toFixed(4)).join(',');
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,snow_depth,precipitation&daily=temperature_2m_max,relative_humidity_2m_min,wind_speed_10m_max,precipitation_sum,snowfall_sum&hourly=soil_moisture_0_to_7cm&past_days=6&forecast_days=1&timezone=Asia%2FKolkata`;
 
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,snow_depth,precipitation&daily=temperature_2m_max,relative_humidity_2m_min,wind_speed_10m_max,precipitation_sum,snowfall_sum&hourly=soil_moisture_0_to_7cm&past_days=6&forecast_days=1&timezone=Asia%2FKolkata`;
-
-    const res = await fetch(url, {
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-
-    clearTimeout(timeout);
-
-    if (!res.ok) {
-      throw new Error(`Open-Meteo returned ${res.status}`);
-    }
-
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } catch (err) {
-    console.warn('[Forest Fire Engine] Open-Meteo batch fire weather warning:', err);
-    return null;
-  }
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'forest-fires-fwi',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) return null;
+  return Array.isArray(json) ? json : [json];
 }
 
 export async function buildForestFireIntelligencePayload(options?: {
@@ -154,8 +143,9 @@ export async function buildForestFireIntelligencePayload(options?: {
 }): Promise<ForestFireIntelligencePayload> {
   return resolveWithPersistentSwrCache<ForestFireIntelligencePayload>({
     key: 'forest-fires',
-    freshTtlMs: CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
     compute: () => computeForestFireIntelligenceUncached(options),

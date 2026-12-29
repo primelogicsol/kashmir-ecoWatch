@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { useRouter } from 'next/navigation';
 import { useLiveAlerts } from '@/hooks/useLiveAlerts';
+import { PLATFORM_METRICS } from '@/data/platform-metrics';
 import type { BaselineTelemetryData } from '@/lib/telemetry/getBaselineTelemetry';
 import {
   AlertTriangle, Bell, MapPin, Calendar, Clock, ChevronRight,
@@ -302,8 +303,8 @@ export function AlertResponseSystem({ initialData }: AlertResponseSystemProps = 
 
                   <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-white/5 space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400">KEW Hardware Sensors</span>
-                      <span className="font-bold text-slate-200 font-mono">0 (External Feeds)</span>
+                      <span className="text-slate-400">Integrated Data Sources</span>
+                      <span className="font-bold text-slate-200 font-mono">{PLATFORM_METRICS.integratedDataSourcesCount.formattedValue} (Satellite &amp; Agency Feeds)</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-slate-400">River Stage Benchmarks</span>

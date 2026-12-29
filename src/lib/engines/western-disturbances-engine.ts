@@ -589,8 +589,9 @@ export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOption
   const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
   return resolveWithPersistentSwrCache({
     key: 'western-disturbances',
-    freshTtlMs: 10 * 60 * 1000,
-    maxStaleWindowMs: 25 * 60 * 1000,
+    freshTtlMs: 3 * 60 * 60 * 1000, // 3h (2x oversampling of 6h ECMWF/GFS/ICON synoptic cycles)
+    maxStaleWindowMs: 6 * 60 * 60 * 1000, // 6h SWR window
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000, // 72h LKG survival across 429/5xx & PM2 restarts
     forceRefresh: opts.forceRefresh,
     bypassCache,
     isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),

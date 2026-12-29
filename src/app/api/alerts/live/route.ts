@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { AlertItem, getActiveAlerts } from '@/data/alert-registry';
 import { allowForcedUpstreamRefresh } from '@/lib/seo/admin-session';
 import { fetchVerifiedJkLadakhSachetAlerts } from '@/lib/sachet-cap-ingestion';
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  checkOpenMeteoHostCircuitBreaker,
+  recordOpenMeteoHostRateLimit,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,13 +98,25 @@ function findNearestCanonicalDistrict(lat: number, lon: number): { district: str
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 4500) {
+  const isOpenMeteo = url.includes('open-meteo.com');
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    if (isOpenMeteo) {
+      await checkOpenMeteoHostCircuitBreaker(url);
+    }
     const response = await fetch(url, {
       signal: controller.signal,
       cache: 'no-store',
     });
+    if (isOpenMeteo && response.status === 429) {
+      let txt = '';
+      try {
+        txt = await response.clone().text();
+      } catch {}
+      recordOpenMeteoHostRateLimit(url, response.status, txt);
+      return null;
+    }
     return response;
   } catch {
     return null;
@@ -116,8 +132,9 @@ export async function GET(request: Request) {
 
   const result = await resolveWithPersistentSwrCache<Record<string, unknown>>({
     key: 'alerts-live',
-    freshTtlMs: CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh,
     isValidForCache: (p) =>
       Boolean(p && p.success === true && Array.isArray(p.alerts) && p.alerts.length > 0),

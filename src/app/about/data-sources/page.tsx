@@ -156,6 +156,9 @@ export default function DataSourcesPage() {
           <div className="mb-10">
             <h2 className="text-2xl font-bold text-white mb-2">Source Categories</h2>
             <p className="text-slate-400">Environmental intelligence on Kashmir EcoWatch is built from six evidence classes</p>
+            <p className="text-xs sm:text-sm text-slate-300 mt-3 max-w-4xl leading-relaxed">
+              The 23 integrated data sources comprise 13 automated scientific and agency feed groups, 2 GIS mapping service groups and 8 curated statutory, scientific and satellite reference archive groups. Kashmir EcoWatch does not currently operate proprietary physical monitoring sensors.
+            </p>
           </div>
 
           <div className="space-y-6">

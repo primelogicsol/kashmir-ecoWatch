@@ -92,8 +92,9 @@ export async function buildMonsoonDynamicsPayload(opts: BuildMonsoonPayloadOptio
   const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
   return resolveWithPersistentSwrCache({
     key: 'monsoon-dynamics',
-    freshTtlMs: 10 * 60 * 1000,
-    maxStaleWindowMs: 25 * 60 * 1000,
+    freshTtlMs: 3 * 60 * 60 * 1000, // 3h (2x oversampling of 6h NWP cycles)
+    maxStaleWindowMs: 6 * 60 * 60 * 1000, // 6h SWR window
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000, // 72h LKG survival across 429/5xx & PM2 restarts
     forceRefresh: opts.forceRefresh,
     bypassCache,
     isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),
@@ -165,7 +166,7 @@ async function computeMonsoonDynamicsPayloadUncached(opts: BuildMonsoonPayloadOp
       expectedUnits: {
         precipitation_sum: ['mm'],
       },
-      cacheTtlMs: 30 * 60 * 1000,
+      cacheTtlMs: 6 * 60 * 60 * 1000,
       forceRefresh: opts.forceRefresh,
       fetchImpl: fetchFn,
     }),

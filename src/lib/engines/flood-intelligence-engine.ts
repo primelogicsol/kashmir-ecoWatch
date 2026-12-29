@@ -5,7 +5,10 @@ import {
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
 import { safeFinite, findHourlyValidIndex } from '@/lib/atmospheric-ingestion';
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface VerifiedFloodBreachNotice {
   zoneId: string;
@@ -183,68 +186,51 @@ function sumHourlySlice(values: unknown[] | undefined, startIdx: number, endExcl
 }
 
 async function fetchBatchedGloFAS(zones: FloodZoneRecord[]) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7500);
-  try {
-    const lats = zones.map((z) => z.latitude.toFixed(4)).join(',');
-    const lons = zones.map((z) => z.longitude.toFixed(4)).join(',');
-    const url =
-      `https://flood-api.open-meteo.com/v1/flood?latitude=${lats}&longitude=${lons}` +
-      `&daily=river_discharge,river_discharge_mean,river_discharge_p75` +
-      `&past_days=92&forecast_days=14&timezone=UTC`;
+  const lats = zones.map((z) => z.latitude.toFixed(4)).join(',');
+  const lons = zones.map((z) => z.longitude.toFixed(4)).join(',');
+  const url =
+    `https://flood-api.open-meteo.com/v1/flood?latitude=${lats}&longitude=${lons}` +
+    `&daily=river_discharge,river_discharge_mean,river_discharge_p75` +
+    `&past_days=92&forecast_days=14&timezone=UTC`;
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 300 },
-    });
-    if (!res.ok) throw new Error(`GloFAS HTTP ${res.status}`);
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } catch (err) {
-    console.warn('[Floods Engine] GloFAS batch fetch failed:', err);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'floods-glofas',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) return null;
+  return Array.isArray(json) ? json : [json];
 }
 
 async function fetchBatchedHourlyPrecipitation(zones: FloodZoneRecord[]) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
-  try {
-    const lats = zones.map((z) => z.latitude.toFixed(4)).join(',');
-    const lons = zones.map((z) => z.longitude.toFixed(4)).join(',');
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
-      `&hourly=precipitation` +
-      `&past_days=3&forecast_days=3&timezone=UTC`;
+  const lats = zones.map((z) => z.latitude.toFixed(4)).join(',');
+  const lons = zones.map((z) => z.longitude.toFixed(4)).join(',');
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
+    `&hourly=precipitation` +
+    `&past_days=3&forecast_days=3&timezone=UTC`;
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 180 },
-    });
-    if (!res.ok) throw new Error(`Open-Meteo precip HTTP ${res.status}`);
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } catch (err) {
-    console.warn('[Floods Engine] Open-Meteo hourly precip failed:', err);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'floods-precip',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) return null;
+  return Array.isArray(json) ? json : [json];
 }
 
 let cachedFloodPayload: { expiresAtMs: number; payload: FloodIntelligencePayload } | null = null;
 let lastKnownGoodFloodPayload: FloodIntelligencePayload | null = null;
-const PAYLOAD_CACHE_TTL_MS = 90 * 1000;
+const PAYLOAD_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export async function buildFloodIntelligencePayload(options?: {
   forceRefresh?: boolean;
 }): Promise<FloodIntelligencePayload> {
   return resolveWithPersistentSwrCache<FloodIntelligencePayload>({
     key: 'floods',
-    freshTtlMs: 60 * 1000,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    freshTtlMs: PAYLOAD_CACHE_TTL_MS,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
     compute: () => computeFloodIntelligenceUncached(options),

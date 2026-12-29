@@ -70,42 +70,32 @@ function maxHourlySlice(values: unknown[] | undefined, startIdx: number, endExcl
 }
 
 async function fetchOpenMeteoCatchmentRunoff(records: FlashFloodRecord[]) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7500);
-  try {
-    const lats = records.map((d) => d.latitude.toFixed(4)).join(',');
-    const lons = records.map((d) => d.longitude.toFixed(4)).join(',');
+  const lats = records.map((d) => d.latitude.toFixed(4)).join(',');
+  const lons = records.map((d) => d.longitude.toFixed(4)).join(',');
 
-    // Include past_days=3 + forecast_days=2 so active 6h / 24h / 72h storm runoff is captured alongside 24h forecast!
-    const url =
-      `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
-      `&hourly=precipitation,rain,showers,snowfall,temperature_2m` +
-      `&past_days=3&forecast_days=2&timezone=UTC`;
+  // Include past_days=3 + forecast_days=2 so active 6h / 24h / 72h storm runoff is captured alongside 24h forecast!
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
+    `&hourly=precipitation,rain,showers,snowfall,temperature_2m` +
+    `&past_days=3&forecast_days=2&timezone=UTC`;
 
-    const res = await fetch(url, {
-      signal: controller.signal,
-      next: { revalidate: 120 },
-    });
-
-    if (!res.ok) {
-      throw new Error(`Open-Meteo returned status ${res.status}`);
-    }
-
-    const data = await res.json();
-    return Array.isArray(data) ? data : [data];
-  } catch (err) {
-    console.error('Open-Meteo flash-flood catchment forecast error:', err);
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const data = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'flash-floods-runoff',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!data) return null;
+  return Array.isArray(data) ? data : [data];
 }
 
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 let cachedFlashFloodPayload: { expiresAtMs: number; payload: FlashFloodIntelligencePayload } | null = null;
 let lastKnownGoodFlashFloodPayload: FlashFloodIntelligencePayload | null = null;
-const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
+const PAYLOAD_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export async function buildFlashFloodIntelligencePayload(options?: {
   forceRefresh?: boolean;
@@ -113,7 +103,8 @@ export async function buildFlashFloodIntelligencePayload(options?: {
   return resolveWithPersistentSwrCache<FlashFloodIntelligencePayload>({
     key: 'flash-floods',
     freshTtlMs: PAYLOAD_CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
     compute: () => computeFlashFloodIntelligenceUncached(options),

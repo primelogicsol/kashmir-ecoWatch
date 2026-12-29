@@ -302,6 +302,11 @@ export default function MethodologyPage() {
                         </div>
                       ))}
                     </div>
+                    <div className="rounded-xl bg-blue-950/30 border border-blue-500/20 p-4 mt-3">
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        The 23 integrated data sources comprise 13 automated scientific and agency feed groups, 2 GIS mapping service groups and 8 curated statutory, scientific and satellite reference archive groups. Kashmir EcoWatch does not currently operate proprietary physical monitoring sensors.
+                      </p>
+                    </div>
                   </Section>
 
                   <div className="border-t border-white/5" />

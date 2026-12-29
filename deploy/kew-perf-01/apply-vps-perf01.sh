@@ -22,8 +22,8 @@ set -euo pipefail
 export PATH="/opt/plesk/node/25/bin:/usr/local/bin:${PATH}"
 
 APP_DIR="${APP_DIR:-/var/www/kashmir-ecoWatch}"
-TARGET_BRANCH="${KEW_TARGET_BRANCH:-perf/kew-perf-01}"
-TARGET_REMOTE_REF="${KEW_TARGET_REMOTE_REF:-origin/perf/kew-perf-01}"
+TARGET_BRANCH="${KEW_TARGET_BRANCH:-master}"
+TARGET_REMOTE_REF="${KEW_TARGET_REMOTE_REF:-origin/master}"
 NODE_BIN="${NODE_BIN:-$(command -v node)}"
 PM2_BIN="${PM2_BIN:-$(command -v pm2 || echo /root/.npm/_npx/5f7878ce38f1eb13/node_modules/pm2/bin/pm2)}"
 PM2_APP_NAME="${KEW_PM2_APP_NAME:-kashmir-ecoWatch}"
@@ -40,7 +40,7 @@ cd "${APP_DIR}"
 CURRENT_COMMIT="$(git rev-parse HEAD)"
 CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 
-if [ "${CURRENT_BRANCH}" != "${TARGET_BRANCH}" ]; then
+if [ "${CURRENT_BRANCH}" != "${TARGET_BRANCH}" ] && [ ! -f "${ROLLBACK_DIR}/pre-perf01-commit.txt" ]; then
   echo "${CURRENT_COMMIT}" > "${ROLLBACK_DIR}/pre-perf01-commit.txt"
   echo "${CURRENT_BRANCH}" > "${ROLLBACK_DIR}/pre-perf01-branch.txt"
   git status --short > "${ROLLBACK_DIR}/pre-perf01-status.txt"

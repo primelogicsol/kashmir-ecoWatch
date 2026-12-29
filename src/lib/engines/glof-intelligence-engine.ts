@@ -4,7 +4,10 @@ import {
   findBestMatchingDistrictAlert,
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
-import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+import {
+  resolveWithPersistentSwrCache,
+  fetchCachedOpenMeteoBatchJson,
+} from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface GlofEnrichedRecord extends GLOFRecord {
   live_temperature_current?: number | null;
@@ -54,35 +57,21 @@ let cachedGlofAt = 0;
 let inFlightGlofPromise: Promise<GlofIntelligencePayload> | null = null;
 
 async function fetchOpenMeteoGlacialMelt(records: GLOFRecord[]) {
-  try {
-    const validRecords = records.filter((r) => r.latitude !== undefined && r.longitude !== undefined);
-    const lats = validRecords.map((r) => r.latitude!.toFixed(4)).join(',');
-    const lons = validRecords.map((r) => r.longitude!.toFixed(4)).join(',');
-    const elevs = validRecords.map((r) => Math.round(r.elevation_m || 3800)).join(',');
+  const validRecords = records.filter((r) => r.latitude !== undefined && r.longitude !== undefined);
+  const lats = validRecords.map((r) => r.latitude!.toFixed(4)).join(',');
+  const lons = validRecords.map((r) => r.longitude!.toFixed(4)).join(',');
+  const elevs = validRecords.map((r) => Math.round(r.elevation_m || 3800)).join(',');
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+  // Explicitly pass &elevation= so 3,200m–5,100m glacial moraine lakes receive elevation-adjusted NWP temperatures
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&current=temperature_2m,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FKolkata&past_days=6&forecast_days=1`;
 
-    // Explicitly pass &elevation= so 3,200m–5,100m glacial moraine lakes receive elevation-adjusted NWP temperatures
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&current=temperature_2m,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FKolkata&past_days=6&forecast_days=1`;
-
-    const res = await fetch(url, {
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-
-    clearTimeout(timeout);
-
-    if (!res.ok) {
-      throw new Error(`Open-Meteo returned ${res.status}`);
-    }
-
-    const json = await res.json();
-    return Array.isArray(json) ? json : [json];
-  } catch (err) {
-    console.warn('[GLOF Engine] Open-Meteo high-altitude glacial fetch warning:', err);
-    return null;
-  }
+  const json = await fetchCachedOpenMeteoBatchJson(url, {
+    cacheKey: 'glofs-cryosphere',
+    freshTtlMs: 3 * 60 * 60 * 1000,
+    timeoutMs: 9000,
+  });
+  if (!json) return null;
+  return Array.isArray(json) ? json : [json];
 }
 
 export async function buildGlofIntelligencePayload(options?: {
@@ -90,8 +79,9 @@ export async function buildGlofIntelligencePayload(options?: {
 }): Promise<GlofIntelligencePayload> {
   return resolveWithPersistentSwrCache<GlofIntelligencePayload>({
     key: 'glofs',
-    freshTtlMs: CACHE_TTL_MS,
-    maxStaleWindowMs: 20 * 60 * 1000,
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    lkgFallbackWindowMs: 72 * 60 * 60 * 1000,
     forceRefresh: options?.forceRefresh,
     isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
     compute: () => computeGlofIntelligenceUncached(options),

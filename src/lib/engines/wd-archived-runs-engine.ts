@@ -3,6 +3,10 @@ import {
   safeFinite,
 } from '@/lib/atmospheric-ingestion';
 import {
+  checkOpenMeteoHostCircuitBreaker,
+  recordOpenMeteoHostRateLimit,
+} from '@/lib/telemetry/persistent-telemetry-cache';
+import {
   WD_CORRIDOR_STATIONS,
   WDArchivedModelKey,
   WDArchivedModelWindowMetrics,
@@ -48,8 +52,15 @@ const ARCHIVED_MODELS: Array<{
   { key: 'icon_global', label: 'DWD ICON' },
 ];
 
-// Ephemeral in-flight request deduplicator ONLY (freed immediately on settle; 0 persistent retention)
+// Ephemeral in-flight deduplicator + bounded in-memory-only TTL cache (0 disk writes, max 4 windows)
 const IN_FLIGHT_ARCHIVE_REQUESTS = new Map<string, Promise<WDArchivedRunsPayload>>();
+const ARCHIVE_RAM_TTL_MS = 6 * 60 * 60 * 1000; // 6h in-memory memo for immutable historical windows
+const globalArchiveRef = globalThis as unknown as {
+  __kewWdArchivedRamMemo?: Map<string, { body: WDArchivedRunsPayload; expiresAtMs: number }>;
+};
+const ARCHIVE_RAM_MEMO =
+  globalArchiveRef.__kewWdArchivedRamMemo ??
+  (globalArchiveRef.__kewWdArchivedRamMemo = new Map());
 
 function roundTo(val: number | null, decimals: number): number | null {
   if (val === null || !Number.isFinite(val)) return null;
@@ -222,6 +233,9 @@ async function fetchJsonChunkedNoStore(
   }
 
   try {
+    if (fetchFn === fetch) {
+      await checkOpenMeteoHostCircuitBreaker(baseUrl);
+    }
     const chunkResponses = await Promise.all(
       chunks.map(async ({ latSlice, lonSlice }) => {
         const search = new URLSearchParams();
@@ -239,6 +253,13 @@ async function fetchJsonChunkedNoStore(
             signal: controller.signal,
           });
           if (!res.ok) {
+            let errBody = '';
+            try {
+              errBody = await res.text();
+            } catch {}
+            if (fetchFn === fetch && res.status === 429) {
+              recordOpenMeteoHostRateLimit(baseUrl, res.status, errBody);
+            }
             throw new Error(`HTTP ${res.status} from ${baseUrl}`);
           }
           const json = await res.json();
@@ -520,6 +541,13 @@ export async function buildWDArchivedRunsPayload(
 ): Promise<{ httpStatus: number; body: WDArchivedRunsPayload }> {
   const win = resolveArchivedVerificationWindow(opts);
   const inFlightKey = `${win.runParam}|${win.startDate}|${win.endDate}`;
+
+  if (!opts.fetchImpl) {
+    const memoHit = ARCHIVE_RAM_MEMO.get(inFlightKey);
+    if (memoHit && memoHit.expiresAtMs > Date.now()) {
+      return { httpStatus: 200, body: memoHit.body };
+    }
+  }
 
   const existing = IN_FLIGHT_ARCHIVE_REQUESTS.get(inFlightKey);
   if (existing && !opts.fetchImpl) {
@@ -805,6 +833,16 @@ export async function buildWDArchivedRunsPayload(
 
   try {
     const body = await task;
+    if (!opts.fetchImpl && body.success) {
+      if (ARCHIVE_RAM_MEMO.size >= 4) {
+        const oldestKey = ARCHIVE_RAM_MEMO.keys().next().value;
+        if (oldestKey) ARCHIVE_RAM_MEMO.delete(oldestKey);
+      }
+      ARCHIVE_RAM_MEMO.set(inFlightKey, {
+        body,
+        expiresAtMs: Date.now() + ARCHIVE_RAM_TTL_MS,
+      });
+    }
     return { httpStatus: body.success ? 200 : 503, body };
   } finally {
     if (!opts.fetchImpl) {

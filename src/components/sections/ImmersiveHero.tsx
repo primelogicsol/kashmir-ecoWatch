@@ -839,10 +839,10 @@ export function ImmersiveHero({ initialData = FALLBACK_BASELINE_TELEMETRY }: Imm
                 trend: `${PLATFORM_METRICS.verifiedSpeciesProfilesCount.formattedValue} Verified Species`,
               },
               {
-                value: PLATFORM_METRICS.kewOwnedPhysicalSensorsCount.formattedValue,
-                label: 'KEW Hardware Sensors',
+                value: PLATFORM_METRICS.integratedDataSourcesCount.formattedValue,
+                label: 'Integrated Data Sources',
                 icon: Satellite,
-                trend: 'External Public Feeds',
+                trend: 'Satellite & Agency Feeds',
               },
             ].map((stat, index) => (
               <motion.div
@@ -876,7 +876,7 @@ export function ImmersiveHero({ initialData = FALLBACK_BASELINE_TELEMETRY }: Imm
             <div className="inline-flex items-center gap-3 px-3 sm:px-4 py-2.5 rounded-[4px] glass-light border border-white/10 max-w-full">
               <Database className="w-4 h-4 text-blue-400 shrink-0" />
               <span className="text-[11px] sm:text-xs 3xl:text-sm text-slate-300 leading-relaxed">
-                Provenance-verified synthesis across {PLATFORM_METRICS.subregionsCount.formattedValue} Subregions, {PLATFORM_METRICS.operationalDistrictsCount.formattedValue} Districts, {PLATFORM_METRICS.ramsarWetlandsCount.formattedValue} Ramsar Wetlands &amp; {PLATFORM_METRICS.mappedWaterbodiesCount.formattedValue} Cataloged Waterbodies — External Public Satellite &amp; Agency Feeds — {PLATFORM_METRICS.kewOwnedPhysicalSensorsCount.formattedValue} KEW Hardware Sensors
+                Powered by {PLATFORM_METRICS.integratedDataSourcesCount.formattedValue} Integrated Scientific, Satellite &amp; Agency Data Sources.
               </span>
             </div>
           </motion.div>
