@@ -24,10 +24,15 @@ import {
 import { Heading } from '@/components/common/Heading';
 import { ModuleKpiStrip } from '@/components/common/ModuleKpiStrip';
 import { Button } from '@/components/ui/Button';
+import dynamic from 'next/dynamic';
 import { WebinarNav } from '@/components/webinars/WebinarNav';
 import { WebinarCard } from '@/components/webinars/WebinarCard';
-import { RegistrationModal } from '@/components/webinars/RegistrationModal';
 import { SCIENTIFIC_WEBINARS, WEBINAR_KPIS, WebinarSession } from '@/data/webinars';
+
+const RegistrationModal = dynamic(
+  () => import('@/components/webinars/RegistrationModal').then((m) => m.RegistrationModal),
+  { ssr: false }
+);
 import { CONFERENCES_DETAILED, VERIFIED_INSTITUTIONS } from '@/data/conference-system';
 import { KewBrandIdentity } from '@/components/common/KewBrandIdentity';
 import { WEBINAR_HERO_SLIDES } from '@/data/webinar-hero-carousel';

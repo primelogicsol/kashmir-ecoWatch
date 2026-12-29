@@ -9,6 +9,7 @@ import {
   ORDERED_SUBREGIONS,
   SIX_SUBREGION_DEFINITIONS,
 } from '@/lib/atmospheric-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 import {
   JET_CIRCULATION_SECTORS,
   SWJ_DETECTION_LATITUDES,
@@ -106,6 +107,22 @@ export interface BuildJetPayloadOptions {
 }
 
 export async function buildJetStreamPayload(opts: BuildJetPayloadOptions = {}) {
+  const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
+  return resolveWithPersistentSwrCache({
+    key: 'jet-stream-circulation',
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 25 * 60 * 1000,
+    forceRefresh: opts.forceRefresh,
+    bypassCache,
+    isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),
+    unwrapFromDisk: (diskBody) =>
+      diskBody && diskBody.success === true ? ({ httpStatus: 200, body: diskBody } as any) : null,
+    serializeForDisk: (res) => res.body,
+    compute: () => computeJetStreamPayloadUncached(opts),
+  });
+}
+
+async function computeJetStreamPayloadUncached(opts: BuildJetPayloadOptions = {}) {
   const nowMs = opts.nowMs ?? Date.now();
   const fetchFn = opts.fetchImpl || fetch;
 

@@ -239,7 +239,10 @@ export function useWesternDisturbanceIntelligence(initialBody?: Record<string, a
     if (!hasInitial) {
       fetchTelemetry(false);
     }
-    fetchArchivedRuns();
+    const timer = window.setTimeout(() => {
+      fetchArchivedRuns();
+    }, 180);
+    return () => window.clearTimeout(timer);
   }, [fetchTelemetry, fetchArchivedRuns, hasInitial]);
 
   return {

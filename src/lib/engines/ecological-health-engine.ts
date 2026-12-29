@@ -88,12 +88,27 @@ export const SEASONAL_WINTER_BASELINE: Record<string, LiveEcologicalMeteoReading
   'kew-eh-027': { temp: -4.8, humidity: 50, precipitation: 0.0, windSpeed: 9.2, status: 'Seasonal Baseline' },
 };
 
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+
 const CACHE_TTL_MS = 15 * 60 * 1000;
 let cachedPayload: EcologicalHealthTelemetryPayload | null = null;
 let cachedAtMs = 0;
 let inFlightPromise: Promise<EcologicalHealthTelemetryPayload> | null = null;
 
 export async function buildEcologicalHealthTelemetryPayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<EcologicalHealthTelemetryPayload> {
+  return resolveWithPersistentSwrCache<EcologicalHealthTelemetryPayload>({
+    key: 'ecological-health',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.isLiveSynced && p.syncedUnitsCount > 0),
+    compute: () => computeEcologicalHealthUncached(options),
+  });
+}
+
+async function computeEcologicalHealthUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<EcologicalHealthTelemetryPayload> {
   const forceRefresh = options?.forceRefresh === true;

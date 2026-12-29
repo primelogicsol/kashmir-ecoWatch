@@ -4,6 +4,7 @@ import {
   findBestMatchingDistrictAlert,
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface GlofEnrichedRecord extends GLOFRecord {
   live_temperature_current?: number | null;
@@ -85,6 +86,19 @@ async function fetchOpenMeteoGlacialMelt(records: GLOFRecord[]) {
 }
 
 export async function buildGlofIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<GlofIntelligencePayload> {
+  return resolveWithPersistentSwrCache<GlofIntelligencePayload>({
+    key: 'glofs',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
+    compute: () => computeGlofIntelligenceUncached(options),
+  });
+}
+
+async function computeGlofIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<GlofIntelligencePayload> {
   const forceRefresh = Boolean(options?.forceRefresh);

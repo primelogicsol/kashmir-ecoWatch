@@ -482,6 +482,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon\\.ico|images/|audio/|data/|kew_LOGO\\.png).*)',
+    '/((?!_next/static|_next/image|favicon\\.ico|favicon-kew-solid|images/|audio/|data/|kew_LOGO\\.png|background\\.(?:png|webp)|.*\\.(?:webp|png|jpg|jpeg|gif|svg|ico|woff2?|ogg|mp3|css|js|map)$).*)',
   ],
 };

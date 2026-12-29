@@ -32,15 +32,52 @@ import {
   Video,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import { useMastheadStickyObserver } from '@/hooks/useScrolledHeader';
 import { cn } from '@/lib/utils';
-import { HeaderSearch } from '@/components/navigation/HeaderSearch';
-import {
-  KewControlCenter,
-  formatContributorRoleLabel,
-  isUsableAvatarUrl,
-  type ControlCenterTab,
-} from '@/components/navigation/KewControlCenter';
+import type { ControlCenterTab } from '@/components/navigation/KewControlCenter';
+import type { ContributorRole } from '@/context/AuthContext';
+
+const HeaderSearch = dynamic(
+  () => import('@/components/navigation/HeaderSearch').then((m) => m.HeaderSearch),
+  { ssr: false }
+);
+
+const KewControlCenter = dynamic(
+  () => import('@/components/navigation/KewControlCenter').then((m) => m.KewControlCenter),
+  { ssr: false }
+);
+
+const MOCK_GOOGLE_PLACEHOLDER_AVATAR = 'https://lh3.googleusercontent.com/a/default-user';
+
+function formatContributorRoleLabel(
+  role?: ContributorRole | string | null,
+  isServerAdmin: boolean = false
+): string {
+  if (!role) return 'Public Open Access';
+  switch (role) {
+    case 'citizen_scientist':
+      return 'Citizen Scientist';
+    case 'researcher':
+      return 'Researcher';
+    case 'field_observer':
+      return 'Field Observer';
+    case 'student':
+      return 'Ecology Scholar';
+    case 'administrator':
+      return isServerAdmin ? 'Administrator' : 'Platform Contributor';
+    default:
+      return String(role)
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+}
+
+function isUsableAvatarUrl(url?: string | null): boolean {
+  if (!url) return false;
+  if (url === MOCK_GOOGLE_PLACEHOLDER_AVATAR) return false;
+  return true;
+}
 import { useLiveAlerts } from '@/hooks/useLiveAlerts';
 import { useAuth } from '@/context/AuthContext';
 import {

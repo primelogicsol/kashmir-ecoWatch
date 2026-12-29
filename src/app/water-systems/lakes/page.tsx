@@ -4,13 +4,21 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { WaterEntityListingPage } from '@/components/common/WaterEntityListingPage';
 import { lakesData } from '@/data/water-systems';
+import dynamic from 'next/dynamic';
 import {
   KASHMIR_10_DISTRICT_LAKE_SUMMARY,
   MASTER_LAKE_REGISTRY,
   MASTER_LAKE_SUMMARY_STATS,
   type MasterTrophicStatus,
 } from '@/data/hydrology/master-lake-registry';
-import { RegionalLakeTrophicAtlasMap } from '@/components/water/RegionalLakeTrophicAtlasMap';
+
+const RegionalLakeTrophicAtlasMap = dynamic(
+  () =>
+    import('@/components/water/RegionalLakeTrophicAtlasMap').then(
+      (m) => m.RegionalLakeTrophicAtlasMap
+    ),
+  { ssr: false }
+);
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import {

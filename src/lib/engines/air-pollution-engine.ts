@@ -1,4 +1,5 @@
 import { KEW_OWNED_PHYSICAL_SENSORS_COUNT } from '@/data/monitoring-infrastructure-registry';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 import {
   airQualityRegistry,
   groundStationsRegistry,
@@ -278,6 +279,23 @@ function extractActiveSensorNodes(zone?: BreatheZoneRaw): SensorNodeReading[] {
 }
 
 export async function buildAirPollutionPayload(options?: {
+  forceRefresh?: boolean;
+  simulation?: string | null;
+}): Promise<Record<string, unknown>> {
+  const simulation = options?.simulation || null;
+  return resolveWithPersistentSwrCache<Record<string, unknown>>({
+    key: 'air-pollution',
+    freshTtlMs: 5 * 60 * 1000,
+    maxStaleWindowMs: 25 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    bypassCache: Boolean(simulation),
+    isValidForCache: (p) =>
+      Boolean(p && p.success === true && !p.rateLimitedFallback && p.isLiveTelemetry !== false),
+    compute: () => computeAirPollutionUncached(options),
+  });
+}
+
+async function computeAirPollutionUncached(options?: {
   forceRefresh?: boolean;
   simulation?: string | null;
 }): Promise<Record<string, unknown>> {

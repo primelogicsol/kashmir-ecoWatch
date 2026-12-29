@@ -348,6 +348,14 @@ async function inspectCapXmlDetail(entry: RawFeedEntry) {
   }
 }
 
+const globalForSachet = globalThis as unknown as {
+  __kewSachetInFlight?: Promise<{
+    alerts: VerifiedSachetCapAlert[];
+    status: 'Connected' | 'Unreachable';
+    feedsReachable: number;
+  }> | null;
+};
+
 /**
  * Fetches and verifies all active (non-expired, non-cancelled, non-superseded)
  * NDMA SACHET CAP alerts for Jammu & Kashmir and Ladakh.
@@ -368,131 +376,158 @@ export async function fetchVerifiedJkLadakhSachetAlerts(options?: {
     status = sharedFeedCache.status;
     feedsReachable = sharedFeedCache.feedsReachable;
   } else {
-    const feedResponses = await Promise.all(
-      SACHET_FEEDS.map(async (feed) => {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 5500);
-        try {
-          const res = await fetch(feed.url, {
-            headers: {
-              'User-Agent': 'KashmirEcoWatch-HazardSentinel/2.1 (Stateless CAP Ingestion)',
-            },
-            signal: controller.signal,
-            cache: 'no-store',
+    if (!options?.forceRefresh && globalForSachet.__kewSachetInFlight) {
+      const shared = await globalForSachet.__kewSachetInFlight;
+      allActiveAlerts = shared.alerts;
+      status = shared.status;
+      feedsReachable = shared.feedsReachable;
+    } else {
+      const runBatch = (async () => {
+        const feedResponses = await Promise.all(
+          SACHET_FEEDS.map(async (feed) => {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5500);
+            try {
+              const res = await fetch(feed.url, {
+                headers: {
+                  'User-Agent': 'KashmirEcoWatch-HazardSentinel/2.1 (Stateless CAP Ingestion)',
+                },
+                signal: controller.signal,
+                cache: 'no-store',
+              });
+              if (!res.ok) return { ok: false, entries: [] as RawFeedEntry[] };
+              const body = await res.text();
+              return { ok: true, entries: parseSachetFeedDocument(body, feed.isJkLadakhScoped) };
+            } catch {
+              return { ok: false, entries: [] as RawFeedEntry[] };
+            } finally {
+              clearTimeout(timeout);
+            }
+          })
+        );
+
+        const reachableCount = feedResponses.filter((r) => r.ok).length;
+        const batchStatus: 'Connected' | 'Unreachable' = reachableCount > 0 ? 'Connected' : 'Unreachable';
+
+        // Deduplicate candidate J&K / Ladakh entries across the 3 feeds
+        const byId = new Map<string, RawFeedEntry>();
+        for (const resp of feedResponses) {
+          for (const entry of resp.entries) {
+            if (!isRelevantToJkOrLadakh(entry)) continue;
+            const existing = byId.get(entry.identifier);
+            if (!existing || (!existing.isJkLadakhScoped && entry.isJkLadakhScoped)) {
+              byId.set(entry.identifier, entry);
+            }
+          }
+        }
+
+        const candidates = Array.from(byId.values()).slice(0, 25);
+        const details = await Promise.all(candidates.map((c) => inspectCapXmlDetail(c)));
+
+        // Track superseded identifiers so older bulletins replaced by updates are dropped
+        const supersededSet = new Set<string>();
+        for (const d of details) {
+          if (d?.supersededIds) {
+            for (const sid of d.supersededIds) supersededSet.add(sid);
+          }
+        }
+
+        const verified: VerifiedSachetCapAlert[] = [];
+        const evalNowMs = Date.now();
+        const evalFetchedUtc = new Date(evalNowMs).toISOString();
+        for (let i = 0; i < candidates.length; i++) {
+          const entry = candidates[i];
+          const detail = details[i];
+
+          if (detail?.isCancelled) continue;
+          if (detail?.capId && supersededSet.has(detail.capId)) {
+            continue;
+          }
+
+          // Enforce strict CAP expiration gate so yesterday's expired bulletins never display as active
+          if (detail?.expiresIso) {
+            const expMs = new Date(detail.expiresIso).getTime();
+            if (Number.isFinite(expMs) && expMs <= evalNowMs) {
+              continue;
+            }
+          } else if (entry.pubDate) {
+            const pubMs = new Date(entry.pubDate).getTime();
+            if (Number.isFinite(pubMs) && evalNowMs - pubMs > 30 * 3600 * 1000) {
+              continue;
+            }
+          }
+
+          const title = detail?.title || entry.title;
+          const districts =
+            detail && detail.districts && detail.districts.length > 0
+              ? detail.districts
+              : extractJkLadakhDistrictsFromText(`${title} ${entry.description}`);
+
+          // Exclude alerts that resolved purely to neighbouring states (e.g. Himachal / Uttarakhand) with zero J&K/Ladakh districts
+          if (districts.length === 0 && !/\b(?:jammu|kashmir|ladakh)\b/i.test(title)) {
+            continue;
+          }
+
+          const dangerLevel = classifyDangerLevel(
+            `${title} ${detail?.description || ''}`,
+            detail?.capSeverity || ''
+          );
+
+          verified.push({
+            identifier: detail?.capId || entry.identifier,
+            title,
+            pubDate: entry.pubDate || detail?.sentIso || evalFetchedUtc,
+            sentIso: detail?.sentIso || null,
+            effectiveIso: detail?.effectiveIso || null,
+            expiresIso: detail?.expiresIso || null,
+            link: entry.link,
+            event: detail?.event || 'Weather / Hazard Alert',
+            capSeverity: detail?.capSeverity || 'Moderate',
+            dangerLevel,
+            severity: dangerLevel,
+            urgency: detail?.urgency || 'Immediate',
+            certainty: detail?.certainty || 'Likely',
+            sender: detail?.sender || 'NDMA-SACHET',
+            issuingAuthority: detail?.issuingAuthority || 'KEW Portal Warning System',
+            description: detail?.description || '',
+            instruction: detail?.instruction || '',
+            areaDesc: detail?.areaDesc || districts.join(', '),
+            altitudeMeters:
+              detail?.altitudeMeters !== undefined
+                ? detail.altitudeMeters
+                : parseAltitudeMeters('', title),
+            districts,
+            district: districts.length > 0 ? districts.join(', ') : 'Jammu & Kashmir',
+            supersededIds: detail?.supersededIds || [],
           });
-          if (!res.ok) return { ok: false, entries: [] as RawFeedEntry[] };
-          const body = await res.text();
-          return { ok: true, entries: parseSachetFeedDocument(body, feed.isJkLadakhScoped) };
-        } catch {
-          return { ok: false, entries: [] as RawFeedEntry[] };
-        } finally {
-          clearTimeout(timeout);
         }
-      })
-    );
 
-    feedsReachable = feedResponses.filter((r) => r.ok).length;
-    status = feedsReachable > 0 ? 'Connected' : 'Unreachable';
-
-    // Deduplicate candidate J&K / Ladakh entries across the 3 feeds
-    const byId = new Map<string, RawFeedEntry>();
-    for (const resp of feedResponses) {
-      for (const entry of resp.entries) {
-        if (!isRelevantToJkOrLadakh(entry)) continue;
-        const existing = byId.get(entry.identifier);
-        if (!existing || (!existing.isJkLadakhScoped && entry.isJkLadakhScoped)) {
-          byId.set(entry.identifier, entry);
+        if (batchStatus === 'Connected') {
+          sharedFeedCache = {
+            fetchedAtMs: Date.now(),
+            alerts: verified,
+            status: batchStatus,
+            feedsReachable: reachableCount,
+          };
         }
-      }
-    }
 
-    const candidates = Array.from(byId.values()).slice(0, 25);
-    const details = await Promise.all(candidates.map((c) => inspectCapXmlDetail(c)));
-
-    // Track superseded identifiers so older bulletins replaced by updates are dropped
-    const supersededSet = new Set<string>();
-    for (const d of details) {
-      if (d?.supersededIds) {
-        for (const sid of d.supersededIds) supersededSet.add(sid);
-      }
-    }
-
-    const verified: VerifiedSachetCapAlert[] = [];
-    for (let i = 0; i < candidates.length; i++) {
-      const entry = candidates[i];
-      const detail = details[i];
-
-      if (detail?.isCancelled) continue;
-      if (detail?.capId && supersededSet.has(detail.capId)) {
-        continue;
-      }
-
-      // Enforce strict CAP expiration gate so yesterday's expired bulletins never display as active
-      if (detail?.expiresIso) {
-        const expMs = new Date(detail.expiresIso).getTime();
-        if (Number.isFinite(expMs) && expMs <= nowMs) {
-          continue;
-        }
-      } else if (entry.pubDate) {
-        const pubMs = new Date(entry.pubDate).getTime();
-        if (Number.isFinite(pubMs) && nowMs - pubMs > 30 * 3600 * 1000) {
-          continue;
-        }
-      }
-
-      const title = detail?.title || entry.title;
-      const districts =
-        detail && detail.districts && detail.districts.length > 0
-          ? detail.districts
-          : extractJkLadakhDistrictsFromText(`${title} ${entry.description}`);
-
-      // Exclude alerts that resolved purely to neighbouring states (e.g. Himachal / Uttarakhand) with zero J&K/Ladakh districts
-      if (districts.length === 0 && !/\b(?:jammu|kashmir|ladakh)\b/i.test(title)) {
-        continue;
-      }
-
-      const dangerLevel = classifyDangerLevel(
-        `${title} ${detail?.description || ''}`,
-        detail?.capSeverity || ''
-      );
-
-      verified.push({
-        identifier: detail?.capId || entry.identifier,
-        title,
-        pubDate: entry.pubDate || detail?.sentIso || fetchedAtUtc,
-        sentIso: detail?.sentIso || null,
-        effectiveIso: detail?.effectiveIso || null,
-        expiresIso: detail?.expiresIso || null,
-        link: entry.link,
-        event: detail?.event || 'Weather / Hazard Alert',
-        capSeverity: detail?.capSeverity || 'Moderate',
-        dangerLevel,
-        severity: dangerLevel,
-        urgency: detail?.urgency || 'Immediate',
-        certainty: detail?.certainty || 'Likely',
-        sender: detail?.sender || 'NDMA-SACHET',
-        issuingAuthority: detail?.issuingAuthority || 'KEW Portal Warning System',
-        description: detail?.description || '',
-        instruction: detail?.instruction || '',
-        areaDesc: detail?.areaDesc || districts.join(', '),
-        altitudeMeters:
-          detail?.altitudeMeters !== undefined
-            ? detail.altitudeMeters
-            : parseAltitudeMeters('', title),
-        districts,
-        district: districts.length > 0 ? districts.join(', ') : 'Jammu & Kashmir',
-        supersededIds: detail?.supersededIds || [],
+        return {
+          alerts: verified,
+          status: batchStatus,
+          feedsReachable: reachableCount,
+        };
+      })().finally(() => {
+        globalForSachet.__kewSachetInFlight = null;
       });
-    }
 
-    allActiveAlerts = verified;
-    if (status === 'Connected') {
-      sharedFeedCache = {
-        fetchedAtMs: nowMs,
-        alerts: allActiveAlerts,
-        status,
-        feedsReachable,
-      };
+      if (!options?.forceRefresh) {
+        globalForSachet.__kewSachetInFlight = runBatch;
+      }
+
+      const out = await runBatch;
+      allActiveAlerts = out.alerts;
+      status = out.status;
+      feedsReachable = out.feedsReachable;
     }
   }
 

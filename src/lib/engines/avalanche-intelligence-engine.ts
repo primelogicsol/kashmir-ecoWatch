@@ -169,10 +169,25 @@ function maxValidSlice(values: unknown[] | undefined, startIdx: number, endExclu
   return validCount > 0 ? best : null;
 }
 
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+
 let cachedAvalanchePayload: { expiresAtMs: number; payload: AvalancheIntelligencePayload } | null = null;
 const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
 
 export async function buildAvalancheIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<AvalancheIntelligencePayload> {
+  return resolveWithPersistentSwrCache<AvalancheIntelligencePayload>({
+    key: 'avalanches',
+    freshTtlMs: PAYLOAD_CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
+    compute: () => computeAvalancheIntelligenceUncached(options),
+  });
+}
+
+async function computeAvalancheIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<AvalancheIntelligencePayload> {
   const nowMs = Date.now();

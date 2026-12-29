@@ -381,6 +381,16 @@ function resolveSitemapPriority(
   return { priority: 0.7, changeFrequency: 'monthly' };
 }
 
+const globalForSitemap = globalThis as unknown as {
+  __kewValidatedSitemapInventory?: {
+    corpusBuiltAt: string;
+    result: {
+      entries: ValidatedSitemapEntry[];
+      audit: SitemapAuditBreakdown;
+    };
+  };
+};
+
 /**
  * Executes the complete inventory audit across all candidate corpus + static routes,
  * returning both the pruned eligible sitemap entries and exact audit counts.
@@ -390,6 +400,12 @@ export function buildValidatedSitemapInventory(): {
   audit: SitemapAuditBreakdown;
 } {
   const corpus = getCompiledSearchCorpus();
+  if (
+    globalForSitemap.__kewValidatedSitemapInventory &&
+    globalForSitemap.__kewValidatedSitemapInventory.corpusBuiltAt === corpus.builtAt
+  ) {
+    return globalForSitemap.__kewValidatedSitemapInventory.result;
+  }
   const defaultDate = new Date('2026-11-25T00:00:00Z');
 
   // Collect all unique candidate paths from search corpus + static app routes
@@ -845,5 +861,10 @@ export function buildValidatedSitemapInventory(): {
   }
 
   eligible.sort((a, b) => b.priority - a.priority || a.pathname.localeCompare(b.pathname));
-  return { entries: eligible, audit };
+  const result = { entries: eligible, audit };
+  globalForSitemap.__kewValidatedSitemapInventory = {
+    corpusBuiltAt: corpus.builtAt,
+    result,
+  };
+  return result;
 }

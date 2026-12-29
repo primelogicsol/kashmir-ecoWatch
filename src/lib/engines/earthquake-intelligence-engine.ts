@@ -4,6 +4,7 @@ import {
   haversineKm,
   localizeSeismicEpicenter,
 } from '@/data/hazard-earthquakes';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export type SeismicAgencySource =
   | 'NCS'
@@ -302,6 +303,20 @@ function combineAgencyTag(existing: SeismicAgencySource, incoming: 'NCS' | 'EMSC
 }
 
 export async function buildEarthquakeIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<EarthquakeIntelligencePayload> {
+  return resolveWithPersistentSwrCache<EarthquakeIntelligencePayload>({
+    key: 'earthquakes',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) =>
+      Boolean(p && p.success && p.meta?.activeProviders && p.meta.activeProviders !== 'Telemetry Offline'),
+    compute: () => computeEarthquakeIntelligenceUncached(options),
+  });
+}
+
+async function computeEarthquakeIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<EarthquakeIntelligencePayload> {
   const forceRefresh = Boolean(options?.forceRefresh);

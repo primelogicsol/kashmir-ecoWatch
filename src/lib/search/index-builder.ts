@@ -62,12 +62,33 @@ export interface CompiledSearchCorpus {
   };
 }
 
+import fs from 'fs';
+import path from 'path';
+
 const globalForSearch = globalThis as unknown as {
   __kewCompiledSearchCorpus?: CompiledSearchCorpus;
-  __kewCorpusBuiltAtMs?: number;
+  __kewCorpusStoreStamp?: string;
 };
 
-const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes automatic refresh window
+function computeMutableStoresStamp(): string {
+  const dataDir = path.join(process.cwd(), 'data');
+  const trackedFiles = [
+    'sectoral-research-series-store.json',
+    'himalayan-dispatch-store.json',
+    'hdn-editorial-store.json',
+    'hd-anie-store.json',
+  ];
+  const parts: string[] = [];
+  for (const name of trackedFiles) {
+    try {
+      const st = fs.statSync(path.join(dataDir, name));
+      parts.push(`${name}:${Math.floor(st.mtimeMs)}`);
+    } catch {
+      parts.push(`${name}:0`);
+    }
+  }
+  return parts.join('|');
+}
 
 function safeRunAdapter(id: string, name: string, fn: () => SearchAdapterOutput): SearchAdapterOutput {
   try {
@@ -97,12 +118,11 @@ export function isValidCanonicalRoute(
 }
 
 export function getCompiledSearchCorpus(forceRebuild = false): CompiledSearchCorpus {
-  const now = Date.now();
+  const currentStamp = computeMutableStoresStamp();
   if (
     !forceRebuild &&
     globalForSearch.__kewCompiledSearchCorpus &&
-    globalForSearch.__kewCorpusBuiltAtMs &&
-    now - globalForSearch.__kewCorpusBuiltAtMs < CACHE_TTL_MS &&
+    globalForSearch.__kewCorpusStoreStamp === currentStamp &&
     globalForSearch.__kewCompiledSearchCorpus.adapters.every((a) => a.sourceHealthy)
   ) {
     return globalForSearch.__kewCompiledSearchCorpus;
@@ -273,11 +293,11 @@ export function getCompiledSearchCorpus(forceRebuild = false): CompiledSearchCor
   };
 
   globalForSearch.__kewCompiledSearchCorpus = compiled;
-  globalForSearch.__kewCorpusBuiltAtMs = now;
+  globalForSearch.__kewCorpusStoreStamp = currentStamp;
   return compiled;
 }
 
 export function invalidateSearchCorpusCache(): void {
   globalForSearch.__kewCompiledSearchCorpus = undefined;
-  globalForSearch.__kewCorpusBuiltAtMs = undefined;
+  globalForSearch.__kewCorpusStoreStamp = undefined;
 }

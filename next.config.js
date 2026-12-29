@@ -4,17 +4,19 @@ const path = require('path');
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
 
   typescript: {
     ignoreBuildErrors: true,
   },
 
   turbopack: {
-    root: path.resolve(__dirname),
+    root: process.env.KEW_TURBOPACK_WORKSPACE_ROOT || path.resolve(__dirname),
   },
 
   experimental: {
-    optimizePackageImports: ['lucide-react'],
+    optimizePackageImports: ['lucide-react', 'recharts', 'framer-motion'],
     ...(process.env.KEW_VPS_BUILD === '1'
       ? { cpus: Number(process.env.KEW_VPS_CPUS || 2), workerThreads: false }
       : {}),
@@ -54,7 +56,33 @@ const nextConfig = {
         value: 'noindex, nofollow, noarchive',
       },
     ];
+    const staticAssetCacheHeaders = [
+      {
+        key: 'Cache-Control',
+        value: 'public, max-age=604800, stale-while-revalidate=2592000',
+      },
+    ];
     return [
+      {
+        source: '/images/:path*',
+        headers: staticAssetCacheHeaders,
+      },
+      {
+        source: '/audio/:path*',
+        headers: staticAssetCacheHeaders,
+      },
+      {
+        source: '/kew_LOGO.png',
+        headers: staticAssetCacheHeaders,
+      },
+      {
+        source: '/favicon-kew-solid.png',
+        headers: staticAssetCacheHeaders,
+      },
+      {
+        source: '/favicon-kew-solid-512.png',
+        headers: staticAssetCacheHeaders,
+      },
       {
         source: '/:path*',
         headers: securityHeaders,
@@ -311,12 +339,15 @@ const nextConfig = {
   },
 
   webpack: (config, { isServer }) => {
-    config.cache = false;
+    if (process.env.KEW_DISABLE_WEBPACK_CACHE === '1' || process.env.KEW_VPS_BUILD === '1') {
+      config.cache = false;
+    }
 
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
         fs: false,
+        path: false,
       };
     }
 

@@ -35,7 +35,7 @@ import {
   ForecastValidationStatus,
 } from '@/hooks/useAlgalBloomIntelligence';
 import { KewBrandIdentity } from '@/components/common/KewBrandIdentity';
-import { MASTER_LAKE_SUMMARY_STATS } from '@/data/hydrology/master-lake-registry';
+import { MASTER_LAKE_SUMMARY_STATS } from '@/data/hydrology/master-lake-summary';
 
 // ─── Active Layer Tabs ────────────────────────────────────────────────────────
 

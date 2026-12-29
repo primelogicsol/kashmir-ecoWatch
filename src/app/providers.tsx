@@ -1,8 +1,12 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { GlobalFilterProvider } from '@/context/GlobalFilterContext';
 import { AuthProvider } from '@/context/AuthContext';
-import AuthModal from '@/components/auth/AuthModal';
+
+const AuthModal = dynamic(() => import('@/components/auth/AuthModal'), {
+  ssr: false,
+});
 
 /**
  * Wraps the app in AuthProvider and GlobalFilterProvider so that any page can consume

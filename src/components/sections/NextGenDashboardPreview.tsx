@@ -16,7 +16,6 @@ import {
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { airQualityRegistry } from '@/data/air-quality-registry';
-import { waterQualitySites } from '@/data/water-systems';
 import { phenologyData } from '@/data/phenology-flowering';
 import { districtParticipation } from '@/data/contribution-intelligence';
 import { PLATFORM_METRICS } from '@/data/platform-metrics';
@@ -175,11 +174,8 @@ export function NextGenDashboardPreview({
     };
   }, []);
 
-  // 2. Water Quality: Connected to 65 empirical monitoring stations in waterQualitySites
-  const validPhSites = waterQualitySites.filter(s => s.waterQuality?.pH);
-  const avgPh = validPhSites.length > 0
-    ? (validPhSites.reduce((sum, s) => sum + (s.waterQuality?.pH || 0), 0) / validPhSites.length).toFixed(1)
-    : '7.5';
+  // 2. Water Quality: Connected to 65 empirical monitoring stations in baseline telemetry
+  const avgPh = (initialData?.waterQuality?.avgPh ?? 7.5).toFixed(1);
 
   const realWaterQualityData = [
     { label: 'Dal Lake', value: 7.2 },

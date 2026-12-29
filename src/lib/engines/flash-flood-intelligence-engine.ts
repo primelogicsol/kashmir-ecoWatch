@@ -101,11 +101,26 @@ async function fetchOpenMeteoCatchmentRunoff(records: FlashFloodRecord[]) {
   }
 }
 
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+
 let cachedFlashFloodPayload: { expiresAtMs: number; payload: FlashFloodIntelligencePayload } | null = null;
 let lastKnownGoodFlashFloodPayload: FlashFloodIntelligencePayload | null = null;
 const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
 
 export async function buildFlashFloodIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<FlashFloodIntelligencePayload> {
+  return resolveWithPersistentSwrCache<FlashFloodIntelligencePayload>({
+    key: 'flash-floods',
+    freshTtlMs: PAYLOAD_CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
+    compute: () => computeFlashFloodIntelligenceUncached(options),
+  });
+}
+
+async function computeFlashFloodIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<FlashFloodIntelligencePayload> {
   const nowMs = Date.now();

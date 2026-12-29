@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { AlertItem, getActiveAlerts } from '@/data/alert-registry';
 import { allowForcedUpstreamRefresh } from '@/lib/seo/admin-session';
 import { fetchVerifiedJkLadakhSachetAlerts } from '@/lib/sachet-cap-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -109,13 +110,27 @@ async function fetchWithTimeout(url: string, timeoutMs = 4500) {
 }
 
 export async function GET(request: Request) {
-  const nowMs = Date.now();
   const { searchParams } = new URL(request.url);
   const rawRefresh = searchParams.get('refresh') === '1';
   const forceRefresh = rawRefresh && allowForcedUpstreamRefresh(request, 'alerts-live', 60_000);
 
-  if (!forceRefresh && cachedAlertsPayload && nowMs - cachedAlertsAt < CACHE_TTL_MS) {
-    return NextResponse.json(cachedAlertsPayload);
+  const result = await resolveWithPersistentSwrCache<Record<string, unknown>>({
+    key: 'alerts-live',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh,
+    isValidForCache: (p) =>
+      Boolean(p && p.success === true && Array.isArray(p.alerts) && p.alerts.length > 0),
+    compute: computeLiveAlertsUncached,
+  });
+
+  return NextResponse.json(result);
+}
+
+async function computeLiveAlertsUncached(): Promise<Record<string, unknown>> {
+  const nowMs = Date.now();
+  if (cachedAlertsPayload && nowMs - cachedAlertsAt < CACHE_TTL_MS) {
+    return cachedAlertsPayload;
   }
 
   if (!inFlightAlertsJob) {
@@ -650,6 +665,5 @@ export async function GET(request: Request) {
     });
   }
 
-  const result = await inFlightAlertsJob;
-  return NextResponse.json(result);
+  return await inFlightAlertsJob;
 }

@@ -5,6 +5,7 @@ import {
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
 import { safeFinite, findHourlyValidIndex } from '@/lib/atmospheric-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface VerifiedFloodBreachNotice {
   zoneId: string;
@@ -238,6 +239,19 @@ let lastKnownGoodFloodPayload: FloodIntelligencePayload | null = null;
 const PAYLOAD_CACHE_TTL_MS = 90 * 1000;
 
 export async function buildFloodIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<FloodIntelligencePayload> {
+  return resolveWithPersistentSwrCache<FloodIntelligencePayload>({
+    key: 'floods',
+    freshTtlMs: 60 * 1000,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
+    compute: () => computeFloodIntelligenceUncached(options),
+  });
+}
+
+async function computeFloodIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<FloodIntelligencePayload> {
   const nowMs = Date.now();

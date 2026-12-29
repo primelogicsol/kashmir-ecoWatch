@@ -9,6 +9,7 @@ import {
   SIX_SUBREGION_DEFINITIONS,
   DisplaySubRegion,
 } from '@/lib/atmospheric-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 import {
   MONSOON_CORRIDOR_STATIONS,
   MOISTURE_TRANSPORT_NODES,
@@ -88,6 +89,22 @@ export interface BuildMonsoonPayloadOptions {
 }
 
 export async function buildMonsoonDynamicsPayload(opts: BuildMonsoonPayloadOptions = {}) {
+  const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
+  return resolveWithPersistentSwrCache({
+    key: 'monsoon-dynamics',
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 25 * 60 * 1000,
+    forceRefresh: opts.forceRefresh,
+    bypassCache,
+    isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),
+    unwrapFromDisk: (diskBody) =>
+      diskBody && diskBody.success === true ? ({ httpStatus: 200, body: diskBody } as any) : null,
+    serializeForDisk: (res) => res.body,
+    compute: () => computeMonsoonDynamicsPayloadUncached(opts),
+  });
+}
+
+async function computeMonsoonDynamicsPayloadUncached(opts: BuildMonsoonPayloadOptions = {}) {
   const nowMs = opts.nowMs ?? Date.now();
   const nowDate = new Date(nowMs);
   const monthIdx = nowDate.getUTCMonth(); // 0=Jan .. 11=Dec; Jun-Sep (5..8) = ISM climatological window

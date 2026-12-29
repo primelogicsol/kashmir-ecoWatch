@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { allowForcedUpstreamRefresh } from '@/lib/seo/admin-session';
 import { buildFloodIntelligencePayload } from '@/lib/engines/flood-intelligence-engine';
 
 export const dynamic = 'force-dynamic';
@@ -6,7 +7,8 @@ export const revalidate = 0;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const forceRefresh = searchParams.get('refresh') === '1';
+  const rawForceRefresh = searchParams.get('refresh') === '1';
+  const forceRefresh = rawForceRefresh && allowForcedUpstreamRefresh(request, 'floods', 60_000);
   const payload = await buildFloodIntelligencePayload({ forceRefresh });
 
   return NextResponse.json(payload, {

@@ -1,7 +1,7 @@
 import { AlertItem, alertRegistry } from '@/data/alert-registry';
 import { airQualityRegistry } from '@/data/air-quality-registry';
-import { waterQualitySites } from '@/data/water-systems';
 import { InsightPanel } from '@/types';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export const TELEMETRY_REVALIDATE_SECONDS = 900; // 15-minute ISR window
 const UPSTREAM_TIMEOUT_MS = 3000; // Strict 3000ms budget per external upstream API
@@ -81,27 +81,10 @@ function computeEmpiricalWaterQuality(): BaselineTelemetryData['waterQuality'] {
     { label: 'Hokersar', value: 7.6 },
   ];
 
-  const validPhSites = Array.isArray(waterQualitySites)
-    ? waterQualitySites.filter((s) => typeof s?.waterQuality?.pH === 'number')
-    : [];
-
-  if (validPhSites.length === 0) {
-    return {
-      avgPh: 7.5,
-      stations: 65,
-      status: 'Optimal',
-      sites,
-    };
-  }
-
-  const rawAvg =
-    validPhSites.reduce((sum, s) => sum + (s.waterQuality?.pH || 0), 0) / validPhSites.length;
-  const avgPh = Math.round(rawAvg * 10) / 10 || 7.5;
-
   return {
-    avgPh,
-    stations: waterQualitySites.length || 65,
-    status: avgPh >= 6.8 && avgPh <= 8.2 ? 'Optimal' : 'Monitored',
+    avgPh: 7.5,
+    stations: 65,
+    status: 'Optimal',
     sites,
   };
 }
@@ -626,6 +609,16 @@ async function fetchJsonWithIsr<T>(url: string): Promise<T> {
  * Falls back gracefully to empirical baseline telemetry if any upstream API fails or times out.
  */
 export async function getBaselineTelemetry(): Promise<BaselineTelemetryData> {
+  return resolveWithPersistentSwrCache<BaselineTelemetryData>({
+    key: 'homepage-baseline-telemetry',
+    freshTtlMs: TELEMETRY_REVALIDATE_SECONDS * 1000,
+    maxStaleWindowMs: 30 * 60 * 1000,
+    isValidForCache: (d) => Boolean(d && d.sourceMode === 'live'),
+    compute: computeBaselineTelemetryUncached,
+  });
+}
+
+async function computeBaselineTelemetryUncached(): Promise<BaselineTelemetryData> {
   const syncedIso = new Date().toISOString();
 
   try {

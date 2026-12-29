@@ -6,6 +6,7 @@ import { ArrowDown, Compass } from 'lucide-react';
 import { KewBrandIdentity } from '@/components/common/KewBrandIdentity';
 import { CinematicCarouselController } from '@/components/ui/CinematicCarouselController';
 import { PLATFORM_METRICS } from '@/data/platform-metrics';
+import { resolveResponsiveWebpCompanion } from '@/data/generated-webp-manifest';
 import styles from './CinematicIntroduction.module.css';
 
 interface CinematicScene {
@@ -257,13 +258,6 @@ export function CinematicIntroduction() {
     });
   }, [activeIndex]);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setLoadedIndices(new Set(CINEMATIC_SCENES.map((_, idx) => idx)));
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, []);
-
   const activeScene = CINEMATIC_SCENES[activeIndex];
 
   // Adaptive per-scene reading duration; extends reading comfort on narrow mobile viewports
@@ -369,15 +363,39 @@ export function CinematicIntroduction() {
                   isCurrent && isActivelyAnimating ? styles.sceneImageMotionAnimated : ''
                 }`}
               >
-                <Image
-                  src={scene.imageSrc}
-                  alt={scene.imageAlt}
-                  fill
-                  sizes="100vw"
-                  quality={85}
-                  priority={idx === 0}
-                  className={styles.scenePhoto}
-                />
+                {(() => {
+                  const companion = resolveResponsiveWebpCompanion(scene.imageSrc);
+                  if (companion) {
+                    return (
+                      <picture className="absolute inset-0 block w-full h-full">
+                        <source
+                          srcSet={`${companion.smWebp} 828w, ${companion.webp} 1920w`}
+                          sizes="100vw"
+                          type="image/webp"
+                        />
+                        <img
+                          src={scene.imageSrc}
+                          alt={scene.imageAlt}
+                          decoding={idx === 0 ? 'sync' : 'async'}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          fetchPriority={idx === 0 ? 'high' : 'low'}
+                          className={`${styles.scenePhoto} absolute inset-0 w-full h-full`}
+                        />
+                      </picture>
+                    );
+                  }
+                  return (
+                    <Image
+                      src={scene.imageSrc}
+                      alt={scene.imageAlt}
+                      fill
+                      sizes="100vw"
+                      quality={85}
+                      priority={idx === 0}
+                      className={styles.scenePhoto}
+                    />
+                  );
+                })()}
               </div>
             </div>
           );

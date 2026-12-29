@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { buildValidatedSitemapInventory } from '@/lib/seo/sitemap-validator';
 
+export const revalidate = 3600;
+
 /**
  * Generates the validated canonical XML sitemap for https://kashmir-ecowatch.com.
  * Excludes redirects, non-indexable admin/auth routes, restricted reports,

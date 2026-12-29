@@ -9,6 +9,10 @@ import {
   SIX_SUBREGION_DEFINITIONS,
 } from '@/lib/atmospheric-ingestion';
 import {
+  resolveWithPersistentSwrCache,
+  fetchCachedRainViewerRadarMeta,
+} from '@/lib/telemetry/persistent-telemetry-cache';
+import {
   EXTREME_RAINFALL_WATERSHEDS,
   HISTORICAL_CLOUDBURST_RECORDS,
   ExtremeRainfallLiveRecord,
@@ -41,31 +45,7 @@ function rollingMaxSum(arr: unknown[], windowSize: number): { maxSum: number | n
 }
 
 async function fetchRadarMeta(fetchImpl: typeof fetch = fetch) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
-  try {
-    const res = await fetchImpl('https://api.rainviewer.com/public/weather-maps.json', {
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-    if (!res.ok) return { available: false, latestTileTemplate: null, observedAtUtc: null };
-    const json = await res.json();
-    const past = json?.radar?.past;
-    const host = json?.host || 'https://tilecache.rainviewer.com';
-    if (Array.isArray(past) && past.length > 0) {
-      const latest = past[past.length - 1];
-      return {
-        available: true,
-        latestTileTemplate: `${host}${latest.path}/256/{z}/{x}/{y}/2/1_1.png`,
-        observedAtUtc: latest.time ? new Date(latest.time * 1000).toISOString() : null,
-      };
-    }
-    return { available: false, latestTileTemplate: null, observedAtUtc: null };
-  } catch {
-    return { available: false, latestTileTemplate: null, observedAtUtc: null };
-  } finally {
-    clearTimeout(timer);
-  }
+  return fetchCachedRainViewerRadarMeta(fetchImpl);
 }
 
 export interface BuildExtremeRainfallOptions {
@@ -75,6 +55,22 @@ export interface BuildExtremeRainfallOptions {
 }
 
 export async function buildExtremeRainfallPayload(opts: BuildExtremeRainfallOptions = {}) {
+  const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
+  return resolveWithPersistentSwrCache({
+    key: 'extreme-rainfall-cloudbursts',
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 25 * 60 * 1000,
+    forceRefresh: opts.forceRefresh,
+    bypassCache,
+    isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),
+    unwrapFromDisk: (diskBody) =>
+      diskBody && diskBody.success === true ? ({ httpStatus: 200, body: diskBody } as any) : null,
+    serializeForDisk: (res) => res.body,
+    compute: () => computeExtremeRainfallPayloadUncached(opts),
+  });
+}
+
+async function computeExtremeRainfallPayloadUncached(opts: BuildExtremeRainfallOptions = {}) {
   const nowMs = opts.nowMs ?? Date.now();
   const fetchFn = opts.fetchImpl || fetch;
 

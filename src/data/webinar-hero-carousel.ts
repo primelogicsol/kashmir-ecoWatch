@@ -9,6 +9,8 @@
  * 4. Conceptual online studio visual attribution & media credit disclosures (kept off the visible hero surface).
  */
 
+import { resolveResponsiveWebpCompanion } from '@/data/generated-webp-manifest';
+
 export type WebinarEventClassification =
   | 'flagship_conference'
   | 'specialist_webinar'
@@ -62,6 +64,7 @@ export interface WebinarHeroSlide {
 
 export interface CarouselSlideAssetMeta {
   src: string;
+  smWebpSrc?: string;
   fallbackSrc?: string;
   focalDesktop?: string;
   focalMobile?: string;
@@ -479,14 +482,24 @@ WEBINAR_HERO_SLIDES.forEach((slide) => {
   SLIDE_BY_ANY_PATH.set(slide.fallbackJpgPath, slide);
 });
 
-/** Look up responsive focal points & WebP/JPEG fallback metadata for any known webinar hero image path */
+/** Look up responsive focal points & WebP/JPEG fallback metadata for any known hero image path */
 export function resolveWebinarSlideAssetMeta(src: string): CarouselSlideAssetMeta {
   const matched = SLIDE_BY_ANY_PATH.get(src);
   if (!matched) {
+    const companion = resolveResponsiveWebpCompanion(src);
+    if (companion) {
+      return {
+        src: companion.webp,
+        smWebpSrc: companion.smWebp,
+        fallbackSrc: src,
+      };
+    }
     return { src };
   }
+  const webinarCompanion = resolveResponsiveWebpCompanion(matched.fallbackJpgPath);
   return {
     src: matched.imagePath,
+    smWebpSrc: webinarCompanion?.smWebp,
     fallbackSrc: matched.fallbackJpgPath,
     focalDesktop: matched.focalPositionDesktop,
     focalMobile: matched.focalPositionMobile,

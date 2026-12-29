@@ -4,7 +4,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { InvestigationRecord } from '@/types/environmental-investigations';
-import { MASTER_LAKE_SUMMARY_STATS as MLS } from '@/data/hydrology/master-lake-registry';
+import { MASTER_LAKE_SUMMARY_STATS as MLS } from '@/data/hydrology/master-lake-summary';
 
 function buildScopingSections(
   leadExec: string,

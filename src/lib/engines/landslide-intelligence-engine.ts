@@ -223,10 +223,26 @@ function sumHourlySlice(values: unknown[] | undefined, startIdx: number, endExcl
   return valid > 0 ? Math.round(sum * 10) / 10 : null;
 }
 
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
+
 let cachedLandslidePayload: { expiresAtMs: number; payload: LandslideIntelligencePayload } | null = null;
 const PAYLOAD_CACHE_TTL_MS = 60 * 1000;
 
 export async function buildLandslideIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<LandslideIntelligencePayload> {
+  return resolveWithPersistentSwrCache<LandslideIntelligencePayload>({
+    key: 'landslides',
+    freshTtlMs: PAYLOAD_CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) =>
+      Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE' && !p.meta?.isFallback),
+    compute: () => computeLandslideIntelligenceUncached(options),
+  });
+}
+
+async function computeLandslideIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<LandslideIntelligencePayload> {
   const now = new Date();

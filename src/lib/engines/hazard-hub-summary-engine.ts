@@ -9,6 +9,7 @@ import { buildAvalancheIntelligencePayload } from '@/lib/engines/avalanche-intel
 import { buildEarthquakeIntelligencePayload } from '@/lib/engines/earthquake-intelligence-engine';
 import { buildGlofIntelligencePayload } from '@/lib/engines/glof-intelligence-engine';
 import { buildForestFireIntelligencePayload } from '@/lib/engines/forest-fire-intelligence-engine';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface HubRecentHazardEvent {
   id: string;
@@ -80,6 +81,16 @@ function formatElapsedUtc(isoOrDate: string | null | undefined, nowMs: number): 
 }
 
 export async function buildHazardHubSummaryPayload(): Promise<HazardHubSummaryPayload> {
+  return resolveWithPersistentSwrCache<HazardHubSummaryPayload>({
+    key: 'hazard-hub-summary',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    isValidForCache: (p) => Boolean(p && p.syncedAtUtc && p.kpis?.districtsMonitored > 0),
+    compute: computeHazardHubSummaryUncached,
+  });
+}
+
+async function computeHazardHubSummaryUncached(): Promise<HazardHubSummaryPayload> {
   const nowMs = Date.now();
   if (cachedHubSummary && nowMs - cachedHubAt < CACHE_TTL_MS) {
     return cachedHubSummary;

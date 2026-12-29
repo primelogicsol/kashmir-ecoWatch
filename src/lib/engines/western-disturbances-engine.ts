@@ -10,6 +10,11 @@ import {
   SIX_SUBREGION_DEFINITIONS,
 } from '@/lib/atmospheric-ingestion';
 import {
+  resolveWithPersistentSwrCache,
+  fetchCachedRainViewerRadarMeta,
+  probeCachedAgencyPortalStatus,
+} from '@/lib/telemetry/persistent-telemetry-cache';
+import {
   WD_CORRIDOR_STATIONS,
   UPSTREAM_SYNOPTIC_CORRIDOR,
   WAVEGUIDE_LONGITUDE_SECTORS,
@@ -180,47 +185,14 @@ function evaluateCompoundTriggers(params: {
 }
 
 async function fetchRainViewerRadarMeta(fetchImpl: typeof fetch = fetch) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4500);
-  try {
-    const res = await fetchImpl('https://api.rainviewer.com/public/weather-maps.json', {
-      signal: controller.signal,
-      cache: 'no-store',
-    });
-    if (!res.ok) return { available: false, latestTileTemplate: null, observedAtUtc: null };
-    const json = await res.json();
-    const past = json?.radar?.past;
-    const host = json?.host || 'https://tilecache.rainviewer.com';
-    if (Array.isArray(past) && past.length > 0) {
-      const latest = past[past.length - 1];
-      return {
-        available: true,
-        latestTileTemplate: `${host}${latest.path}/256/{z}/{x}/{y}/2/1_1.png`,
-        observedAtUtc: latest.time ? new Date(latest.time * 1000).toISOString() : null,
-      };
-    }
-    return { available: false, latestTileTemplate: null, observedAtUtc: null };
-  } catch {
-    return { available: false, latestTileTemplate: null, observedAtUtc: null };
-  } finally {
-    clearTimeout(timeout);
-  }
+  return fetchCachedRainViewerRadarMeta(fetchImpl);
 }
 
 async function probeAgencyPortalStatus(
   url: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<{ reachable: boolean; httpStatus: number | null }> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2800);
-  try {
-    const res = await fetchImpl(url, { method: 'HEAD', signal: controller.signal, cache: 'no-store' });
-    return { reachable: res.status >= 200 && res.status < 400, httpStatus: res.status };
-  } catch {
-    return { reachable: false, httpStatus: null };
-  } finally {
-    clearTimeout(timeout);
-  }
+  return probeCachedAgencyPortalStatus(url, fetchImpl);
 }
 
 /**
@@ -614,6 +586,22 @@ export interface BuildWDPayloadOptions {
 }
 
 export async function buildWesternDisturbancesPayload(opts: BuildWDPayloadOptions = {}) {
+  const bypassCache = opts.nowMs !== undefined || opts.fetchImpl !== undefined;
+  return resolveWithPersistentSwrCache({
+    key: 'western-disturbances',
+    freshTtlMs: 10 * 60 * 1000,
+    maxStaleWindowMs: 25 * 60 * 1000,
+    forceRefresh: opts.forceRefresh,
+    bypassCache,
+    isValidForCache: (res) => Boolean(res && res.httpStatus === 200 && res.body?.success === true),
+    unwrapFromDisk: (diskBody) =>
+      diskBody && diskBody.success === true ? ({ httpStatus: 200, body: diskBody } as any) : null,
+    serializeForDisk: (res) => res.body,
+    compute: () => computeWesternDisturbancesPayloadUncached(opts),
+  });
+}
+
+async function computeWesternDisturbancesPayloadUncached(opts: BuildWDPayloadOptions = {}) {
   const currentNowMs = opts.nowMs ?? Date.now();
   const fetchFn = opts.fetchImpl || fetch;
 

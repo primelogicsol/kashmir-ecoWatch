@@ -270,7 +270,15 @@ export function BackgroundCarousel({
             {shouldMountImage &&
               (meta.fallbackSrc && meta.src.endsWith('.webp') ? (
                 <picture className="block w-full h-full">
-                  <source srcSet={meta.src} type="image/webp" />
+                  <source
+                    srcSet={
+                      meta.smWebpSrc
+                        ? `${meta.smWebpSrc} 828w, ${meta.src} 1920w`
+                        : meta.src
+                    }
+                    sizes="100vw"
+                    type="image/webp"
+                  />
                   <img
                     ref={(el) => {
                       imgRefs.current[i] = el;

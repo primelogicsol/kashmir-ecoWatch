@@ -417,8 +417,50 @@ interface CacheRecord {
   fetchedAtMs: number;
 }
 
-const INGESTION_CACHE = new Map<string, CacheRecord>();
-const IN_FLIGHT_MAP = new Map<string, Promise<CacheRecord>>();
+const globalForAtmosIngestion = globalThis as unknown as {
+  __kewAtmosIngestionCache?: Map<string, CacheRecord>;
+  __kewAtmosInFlightMap?: Map<string, Promise<CacheRecord>>;
+  __kewAtmosHostSemaphores?: Map<string, { active: number; queue: Array<() => void> }>;
+};
+
+const INGESTION_CACHE =
+  globalForAtmosIngestion.__kewAtmosIngestionCache ??
+  (globalForAtmosIngestion.__kewAtmosIngestionCache = new Map<string, CacheRecord>());
+
+const IN_FLIGHT_MAP =
+  globalForAtmosIngestion.__kewAtmosInFlightMap ??
+  (globalForAtmosIngestion.__kewAtmosInFlightMap = new Map<string, Promise<CacheRecord>>());
+
+const HOST_SEMAPHORES =
+  globalForAtmosIngestion.__kewAtmosHostSemaphores ??
+  (globalForAtmosIngestion.__kewAtmosHostSemaphores = new Map());
+
+async function withHostConcurrencyLimit<T>(
+  endpointBase: string,
+  maxConcurrent: number,
+  fn: () => Promise<T>
+): Promise<T> {
+  let hostKey = 'open-meteo';
+  try {
+    hostKey = new URL(endpointBase).host;
+  } catch {}
+  let sem = HOST_SEMAPHORES.get(hostKey);
+  if (!sem) {
+    sem = { active: 0, queue: [] };
+    HOST_SEMAPHORES.set(hostKey, sem);
+  }
+  if (sem.active >= maxConcurrent) {
+    await new Promise<void>((resolve) => sem!.queue.push(resolve));
+  }
+  sem.active += 1;
+  try {
+    return await fn();
+  } finally {
+    sem.active -= 1;
+    const next = sem.queue.shift();
+    if (next) next();
+  }
+}
 
 export function clearAtmosphericIngestionCache(): void {
   INGESTION_CACHE.clear();
@@ -487,35 +529,62 @@ export async function fetchOpenMeteoManagedBatch(
   try {
     let pending = IN_FLIGHT_MAP.get(fullUrl);
     if (!pending || opts.forceRefresh) {
+      const useManagedPacing = !opts.fetchImpl;
+      const attemptTimeoutMs = useManagedPacing ? Math.min(timeoutMs, 11000) : timeoutMs;
+      const maxAttempts = useManagedPacing ? 2 : 1;
+
       pending = (async () => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          const res = await fetchFn(fullUrl, {
-            signal: controller.signal,
-            cache: 'no-store',
-          });
-          if (!res.ok) {
-            let errReason = '';
+        const execFetch = async (): Promise<CacheRecord> => {
+          let lastErr: unknown = null;
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), attemptTimeoutMs);
             try {
-              const txt = await res.text();
-              errReason = txt ? `: ${txt.slice(0, 220)}` : '';
-            } catch {
-              // ignore body parse failure
+              const res = await fetchFn(fullUrl, {
+                signal: controller.signal,
+                cache: 'no-store',
+              });
+              if (!res.ok) {
+                let errReason = '';
+                try {
+                  const txt = await res.text();
+                  errReason = txt ? `: ${txt.slice(0, 220)}` : '';
+                } catch {
+                  // ignore body parse failure
+                }
+                const httpErr = new Error(`Upstream HTTP ${res.status} from ${endpointBase}${errReason}`);
+                if (attempt < maxAttempts && (res.status === 429 || res.status >= 500)) {
+                  lastErr = httpErr;
+                  await new Promise((r) => setTimeout(r, 400 * attempt));
+                  continue;
+                }
+                throw httpErr;
+              }
+              const json = await res.json();
+              if (json && typeof json === 'object' && !Array.isArray(json) && json.error) {
+                throw new Error(String(json.reason || 'Open-Meteo returned error object'));
+              }
+              const rawList = Array.isArray(json) ? json : [json];
+              const rec: CacheRecord = { rawList, fetchedAtMs: Date.now() };
+              INGESTION_CACHE.set(fullUrl, rec);
+              return rec;
+            } catch (err) {
+              lastErr = err;
+              if (attempt < maxAttempts) {
+                await new Promise((r) => setTimeout(r, 400 * attempt));
+                continue;
+              }
+              throw err;
+            } finally {
+              clearTimeout(timer);
             }
-            throw new Error(`Upstream HTTP ${res.status} from ${endpointBase}${errReason}`);
           }
-          const json = await res.json();
-          if (json && typeof json === 'object' && !Array.isArray(json) && json.error) {
-            throw new Error(String(json.reason || 'Open-Meteo returned error object'));
-          }
-          const rawList = Array.isArray(json) ? json : [json];
-          const rec: CacheRecord = { rawList, fetchedAtMs: Date.now() };
-          INGESTION_CACHE.set(fullUrl, rec);
-          return rec;
-        } finally {
-          clearTimeout(timer);
-        }
+          throw lastErr || new Error('Open-Meteo batch failed');
+        };
+
+        return useManagedPacing
+          ? withHostConcurrencyLimit(endpointBase, 2, execFetch)
+          : execFetch();
       })().finally(() => {
         IN_FLIGHT_MAP.delete(fullUrl);
       });

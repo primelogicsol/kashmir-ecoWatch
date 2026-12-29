@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { allowForcedUpstreamRefresh } from '@/lib/seo/admin-session';
 import {
   buildLandslideIntelligencePayload,
   buildFallbackLandslidePayload,
@@ -9,7 +10,9 @@ export const revalidate = 0;
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const forceRefresh = searchParams.get('refresh') === '1';
+  const rawForceRefresh = searchParams.get('refresh') === '1';
+  const forceRefresh =
+    rawForceRefresh && allowForcedUpstreamRefresh(request, 'landslides', 60_000);
 
   try {
     const payload = await buildLandslideIntelligencePayload({ forceRefresh });

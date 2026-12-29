@@ -5,6 +5,7 @@ import {
   findBestMatchingDistrictAlert,
   VerifiedSachetCapAlert,
 } from '@/lib/sachet-cap-ingestion';
+import { resolveWithPersistentSwrCache } from '@/lib/telemetry/persistent-telemetry-cache';
 
 export interface NasaFirmsHotspot {
   lat: number;
@@ -149,6 +150,19 @@ async function fetchOpenMeteoFireWeather(records: ForestFireRecord[]) {
 }
 
 export async function buildForestFireIntelligencePayload(options?: {
+  forceRefresh?: boolean;
+}): Promise<ForestFireIntelligencePayload> {
+  return resolveWithPersistentSwrCache<ForestFireIntelligencePayload>({
+    key: 'forest-fires',
+    freshTtlMs: CACHE_TTL_MS,
+    maxStaleWindowMs: 20 * 60 * 1000,
+    forceRefresh: options?.forceRefresh,
+    isValidForCache: (p) => Boolean(p && p.success && p.telemetryStatus !== 'UNAVAILABLE'),
+    compute: () => computeForestFireIntelligenceUncached(options),
+  });
+}
+
+async function computeForestFireIntelligenceUncached(options?: {
   forceRefresh?: boolean;
 }): Promise<ForestFireIntelligencePayload> {
   const forceRefresh = Boolean(options?.forceRefresh);
