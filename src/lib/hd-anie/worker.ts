@@ -19,9 +19,14 @@ import {
   canPublishDraft,
   compileConsolidatedDailyDigest,
   readAnieStore,
+  readAnieStoreReadonly,
   recordAnieAudit,
-  writeAnieStore,
+  writeAnieStoreAsync,
 } from './store';
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
 
 const globalWorkerState = globalThis as unknown as {
   __hdAnieIntervalHandle?: ReturnType<typeof setInterval>;
@@ -75,22 +80,9 @@ export async function runAniePipelineCycle(options?: {
     };
   }
 
-  const store = readAnieStore();
-  if (store.engineMode !== 'running' && !options?.forceAllSources) {
-    return {
-      skippedReason: `Engine is currently in "${store.engineMode}" mode.`,
-      sourcesPolled: 0,
-      sourcesSucceeded: 0,
-      newSignalsAccepted: 0,
-      duplicatesOrIrrelevantFiltered: 0,
-      clustersUpdated: 0,
-      newDraftsGenerated: 0,
-      scheduledArticlesReleased: 0,
-      durationMs: 0,
-    };
-  }
-
-  if (store.engineMode === 'emergency_stop') {
+  // Fast non-mutating check using cached readonly store so idle ticks perform ZERO disk reads/writes!
+  const readonlySnap = readAnieStoreReadonly();
+  if (readonlySnap.engineMode === 'emergency_stop') {
     return {
       skippedReason: 'EMERGENCY STOP is active — all autonomous operations halted until administrator clears stop.',
       sourcesPolled: 0,
@@ -103,6 +95,52 @@ export async function runAniePipelineCycle(options?: {
       durationMs: 0,
     };
   }
+  if (readonlySnap.engineMode !== 'running' && !options?.forceAllSources) {
+    return {
+      skippedReason: `Engine is currently in "${readonlySnap.engineMode}" mode.`,
+      sourcesPolled: 0,
+      sourcesSucceeded: 0,
+      newSignalsAccepted: 0,
+      duplicatesOrIrrelevantFiltered: 0,
+      clustersUpdated: 0,
+      newDraftsGenerated: 0,
+      scheduledArticlesReleased: 0,
+      durationMs: 0,
+    };
+  }
+
+  const nowCheckMs = Date.now();
+  const anyDueSource = readonlySnap.sources.some((src) => {
+    if (!isSourceDueForPoll(src, Boolean(options?.forceAllSources))) return false;
+    if (src.category === 'regional_news' && !readonlySnap.subsystems.regionalSourceMonitoring) return false;
+    if (src.category === 'scientific_repository' && !readonlySnap.subsystems.scientificResearchDiscovery) return false;
+    if ((src.category === 'international_media' || src.category === 'global_discovery_index') && !readonlySnap.subsystems.globalNewsDiscovery) return false;
+    return true;
+  });
+  const anyDueScheduledRelease =
+    readonlySnap.subsystems.scheduledReleaseGateway &&
+    readonlySnap.drafts.some(
+      (d) =>
+        d.editorialStatus === 'scheduled' &&
+        Boolean(d.scheduledPublicationAt) &&
+        new Date(d.scheduledPublicationAt!).getTime() <= nowCheckMs
+    );
+
+  if (!anyDueSource && !anyDueScheduledRelease && !options?.forceAllSources) {
+    return {
+      skippedReason: 'No sources or scheduled releases due on this check interval.',
+      sourcesPolled: 0,
+      sourcesSucceeded: 0,
+      newSignalsAccepted: 0,
+      duplicatesOrIrrelevantFiltered: 0,
+      clustersUpdated: readonlySnap.clusters.length,
+      newDraftsGenerated: 0,
+      scheduledArticlesReleased: 0,
+      durationMs: Date.now() - startedMs,
+    };
+  }
+
+  const store = readAnieStore();
 
   globalWorkerState.__hdAnieCycleLock = true;
   const nowIso = new Date().toISOString();
@@ -228,12 +266,21 @@ export async function runAniePipelineCycle(options?: {
 
     // 3. Evidence Dossier Compilation & Autonomous Editorial Drafting (idempotent: never re-drafts an already-drafted cluster!)
     if (store.subsystems.autonomousEditorialWriting && store.subsystems.factAndSourceVerification) {
-      const maxDrafts = options?.maxNewDraftsPerCycle ?? 8;
+      const maxDrafts = options?.maxNewDraftsPerCycle ?? 4;
+      const existingTopics = new Set(
+        store.drafts
+          .flatMap((d) => [
+            (d.headline || '').trim().toLowerCase(),
+            (d.slug || '').trim().toLowerCase(),
+          ])
+          .filter(Boolean)
+      );
       const eligiblePool = store.clusters.filter(
         (cl) =>
           cl.status === 'queued_for_research' &&
           !cl.draftId &&
           !store.drafts.some((d) => d.clusterId === cl.id) &&
+          !existingTopics.has((cl.canonicalTopic || '').trim().toLowerCase()) &&
           cl.scorecard.compositePriorityScore >= 64
       );
 
@@ -254,6 +301,7 @@ export async function runAniePipelineCycle(options?: {
       }
 
       for (const cl of prioritizedClusters) {
+        await yieldToEventLoop();
         const clSignals = store.signals.filter((s) => cl.signalIds.includes(s.id));
         if (clSignals.length === 0) continue;
 
@@ -339,7 +387,8 @@ export async function runAniePipelineCycle(options?: {
       });
     }
 
-    writeAnieStore(store);
+    await yieldToEventLoop();
+    await writeAnieStoreAsync(store);
 
     return {
       sourcesPolled,
@@ -357,7 +406,7 @@ export async function runAniePipelineCycle(options?: {
     jobRecord.completedAt = new Date().toISOString();
     jobRecord.errorMessage = msg;
     store.deadLetterQueue.unshift({ ...jobRecord, status: 'dead_letter' });
-    writeAnieStore(store);
+    await writeAnieStoreAsync(store);
     return {
       skippedReason: `Worker error isolated: ${msg}`,
       sourcesPolled,
@@ -384,20 +433,31 @@ export function ensureInProcessAnieWorkerStarted(): void {
   const instanceId = `hd-anie-worker-${process.pid}-${Date.now().toString(36)}`;
   globalWorkerState.__hdAnieWorkerInstanceId = instanceId;
 
-  const store = readAnieStore();
-  store.workerHeartbeat.workerInstanceId = instanceId;
-  store.workerHeartbeat.inProcessSchedulerActive = true;
-  store.workerHeartbeat.lastHeartbeatAt = new Date().toISOString();
-  writeAnieStore(store);
+  // Defer initial heartbeat registration off the server startup critical path
+  const bootTimer = setTimeout(() => {
+    void (async () => {
+      try {
+        const store = readAnieStore();
+        store.workerHeartbeat.workerInstanceId = instanceId;
+        store.workerHeartbeat.inProcessSchedulerActive = true;
+        store.workerHeartbeat.lastHeartbeatAt = new Date().toISOString();
+        await writeAnieStoreAsync(store);
+      } catch {
+        // Non-fatal startup heartbeat error
+      }
+    })();
+  }, 20_000);
+  if (typeof bootTimer.unref === 'function') bootTimer.unref();
 
-  // Check every 60 seconds for due sources (15m regional / 30m international / 6h scientific) & scheduled releases
+  // Check every 5 minutes (aligned with minimum 15-min regional discovery cadence);
+  // idle ticks perform zero disk I/O when no sources or scheduled releases are due.
   globalWorkerState.__hdAnieIntervalHandle = setInterval(() => {
     void runAniePipelineCycle({
       forceAllSources: false,
-      maxNewDraftsPerCycle: 5,
+      maxNewDraftsPerCycle: 3,
       triggeredBy: 'HD-ANIE Persistent Server Scheduler',
     });
-  }, 60_000);
+  }, 5 * 60_000);
 
   if (typeof globalWorkerState.__hdAnieIntervalHandle.unref === 'function') {
     globalWorkerState.__hdAnieIntervalHandle.unref();

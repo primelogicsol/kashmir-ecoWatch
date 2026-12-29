@@ -268,29 +268,63 @@ export function PremiumStickyHeader() {
   // Verify real server-side administrator clearance before exposing any Admin Command links
   useEffect(() => {
     let active = true;
-    const verifyServerAdmin = async () => {
+    const ADMIN_CACHE_KEY = 'kew_admin_session_check_v1';
+    const isAdminRoute = Boolean(pathname && pathname.startsWith('/admin'));
+
+    const verifyServerAdmin = async (force = false) => {
+      if (!force && !isAdminRoute && typeof window !== 'undefined') {
+        try {
+          const cachedRaw = window.sessionStorage.getItem(ADMIN_CACHE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            if (
+              cached &&
+              typeof cached.ts === 'number' &&
+              Date.now() - cached.ts < 60_000 &&
+              cached.uid === (user?.id || '')
+            ) {
+              if (active) setIsServerAdmin(Boolean(cached.isAdmin));
+              return;
+            }
+          }
+        } catch {}
+      }
+
       try {
         const res = await fetch('/api/admin/session', {
           cache: 'no-store',
           credentials: 'same-origin',
         });
         if (!active) return;
+        let isAdmin = false;
         if (res.ok) {
           const data = await res.json();
-          setIsServerAdmin(Boolean(data?.authenticated && data?.role === 'administrator'));
-        } else {
-          setIsServerAdmin(false);
+          isAdmin = Boolean(data?.authenticated && data?.role === 'administrator');
         }
+        setIsServerAdmin(isAdmin);
+        try {
+          window.sessionStorage.setItem(
+            ADMIN_CACHE_KEY,
+            JSON.stringify({ ts: Date.now(), uid: user?.id || '', isAdmin })
+          );
+        } catch {}
       } catch {
         if (active) setIsServerAdmin(false);
       }
     };
 
-    verifyServerAdmin();
-    window.addEventListener('kew_admin_session_updated', verifyServerAdmin);
+    const handleSessionUpdated = () => {
+      try {
+        window.sessionStorage.removeItem(ADMIN_CACHE_KEY);
+      } catch {}
+      void verifyServerAdmin(true);
+    };
+
+    void verifyServerAdmin(false);
+    window.addEventListener('kew_admin_session_updated', handleSessionUpdated);
     return () => {
       active = false;
-      window.removeEventListener('kew_admin_session_updated', verifyServerAdmin);
+      window.removeEventListener('kew_admin_session_updated', handleSessionUpdated);
     };
   }, [user?.id, isLoggedIn, pathname]);
 
@@ -544,20 +578,45 @@ export function PremiumStickyHeader() {
 
   useEffect(() => {
     let active = true;
+    const SUBDOMAIN_CACHE_KEY = 'kew_dispatch_subdomain_status_v1';
+    const applySubdomainData = (data: any) => {
+      if (!active || !data) return;
+      const verified = Boolean(data.ready && data.tlsValid && data.statusCode === 200);
+      setIsDispatchSubdomainVerified(verified);
+      const isLocalDevHost =
+        typeof window !== 'undefined' &&
+        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+      if (verified && (!isLocalDevHost || IS_DISPATCH_SUBDOMAIN_LIVE)) {
+        setDispatchDirectUrl(DISPATCH_SUBDOMAIN_DIRECT_URL);
+      } else {
+        setDispatchDirectUrl('/himalayan-dispatch');
+      }
+    };
+
+    try {
+      const cachedRaw = window.sessionStorage.getItem(SUBDOMAIN_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && typeof cached.ts === 'number' && Date.now() - cached.ts < 300_000) {
+          applySubdomainData(cached.data);
+          return () => {
+            active = false;
+          };
+        }
+      }
+    } catch {}
+
     fetch('/api/himalayan-dispatch/subdomain-status')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!active || !data) return;
-        const verified = Boolean(data.ready && data.tlsValid && data.statusCode === 200);
-        setIsDispatchSubdomainVerified(verified);
-        const isLocalDevHost =
-          typeof window !== 'undefined' &&
-          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-        if (verified && (!isLocalDevHost || IS_DISPATCH_SUBDOMAIN_LIVE)) {
-          setDispatchDirectUrl(DISPATCH_SUBDOMAIN_DIRECT_URL);
-        } else {
-          setDispatchDirectUrl('/himalayan-dispatch');
-        }
+        if (!data) return;
+        try {
+          window.sessionStorage.setItem(
+            SUBDOMAIN_CACHE_KEY,
+            JSON.stringify({ ts: Date.now(), data })
+          );
+        } catch {}
+        applySubdomainData(data);
       })
       .catch(() => {});
     return () => {

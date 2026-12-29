@@ -95,7 +95,16 @@ async function writeAtomicJson(filename, payload) {
   const target = path.join(CACHE_DIR, filename);
   const tmp = `${target}.${process.pid}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(payload, null, 2), 'utf8');
-  await fs.rename(tmp, target);
+  try {
+    await fs.rename(tmp, target);
+  } catch (err) {
+    if (err && (err.code === 'EPERM' || err.code === 'EACCES')) {
+      await sleep(60);
+      await fs.rename(tmp, target);
+    } else {
+      throw err;
+    }
+  }
 }
 
 async function warmEndpoint({ key, route, timeoutMs }) {
@@ -162,28 +171,38 @@ async function main() {
       results.push(...pairResults);
     }
 
-    // Also warm the aggregated Hazard Intelligence Hub summary SSR route (uses already-warmed sub-engines)
-    try {
-      const hubT0 = Date.now();
-      const hubRes = await fetch(`${BASE_URL}/hazard-intelligence`, {
-        headers: { 'User-Agent': 'KEW-IONOS-Telemetry-Warmer/2.0' },
-        signal: AbortSignal.timeout(20000),
-      });
-      await hubRes.arrayBuffer();
-      results.push({
-        key: 'hazard-hub-ssr',
-        route: '/hazard-intelligence',
-        ok: hubRes.ok,
-        durationMs: Date.now() - hubT0,
-      });
-    } catch (err) {
-      results.push({
-        key: 'hazard-hub-ssr',
-        route: '/hazard-intelligence',
-        ok: false,
-        durationMs: 0,
-        error: err instanceof Error ? err.message : String(err),
-      });
+    // Also warm SSR hubs & globalThis memoized indexes (Hazard Hub, Himalayan Dispatch,
+    // Environmental Monitoring, Sitemap Inventory, and Universal Search Index)
+    const ssrWarmTargets = [
+      { key: 'hazard-hub-ssr', route: '/hazard-intelligence' },
+      { key: 'himalayan-dispatch-ssr', route: '/himalayan-dispatch' },
+      { key: 'env-monitoring-ssr', route: '/environmental-monitoring' },
+      { key: 'sitemap-index-memo', route: '/sitemap.xml' },
+      { key: 'search-index-memo', route: '/api/search/suggest?q=kashmir&limit=2' },
+    ];
+    for (const target of ssrWarmTargets) {
+      try {
+        const t0 = Date.now();
+        const r = await fetch(`${BASE_URL}${target.route}`, {
+          headers: { 'User-Agent': 'KEW-IONOS-Telemetry-Warmer/2.1' },
+          signal: AbortSignal.timeout(25000),
+        });
+        await r.arrayBuffer();
+        results.push({
+          key: target.key,
+          route: target.route,
+          ok: r.ok,
+          durationMs: Date.now() - t0,
+        });
+      } catch (err) {
+        results.push({
+          key: target.key,
+          route: target.route,
+          ok: false,
+          durationMs: 0,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
 
     const succeeded = results.filter((r) => r.ok).length;

@@ -1390,8 +1390,13 @@ export function readHdnStore(): HdnPersistentStore {
   }
 }
 
-let cachedHdnReadonlyKey = '';
-let cachedHdnReadonlyStore: HdnPersistentStore | null = null;
+const globalForHdnStore = globalThis as unknown as {
+  __kewHdnReadonlyCache?: { key: string; store: HdnPersistentStore | null };
+};
+
+const HDN_READONLY_CACHE =
+  globalForHdnStore.__kewHdnReadonlyCache ??
+  (globalForHdnStore.__kewHdnReadonlyCache = { key: '', store: null });
 
 function getHdnFileStamp(filePath: string): string {
   try {
@@ -1408,18 +1413,16 @@ export function getHdnStoreCacheStamp(): string {
 
 export function readHdnStoreReadonly(): HdnPersistentStore {
   const key = getHdnStoreCacheStamp();
-  if (cachedHdnReadonlyStore && cachedHdnReadonlyKey === key) {
-    return cachedHdnReadonlyStore;
+  if (HDN_READONLY_CACHE.store && HDN_READONLY_CACHE.key === key) {
+    return HDN_READONLY_CACHE.store;
   }
   const fresh = readHdnStore();
-  cachedHdnReadonlyKey = getHdnStoreCacheStamp();
-  cachedHdnReadonlyStore = fresh;
+  HDN_READONLY_CACHE.key = getHdnStoreCacheStamp();
+  HDN_READONLY_CACHE.store = fresh;
   return fresh;
 }
 
 export function writeHdnStore(store: HdnPersistentStore): void {
-  cachedHdnReadonlyStore = null;
-  cachedHdnReadonlyKey = '';
   try {
     const dir = path.dirname(HDN_STORE_FILE);
     if (!fs.existsSync(dir)) {
@@ -1430,7 +1433,11 @@ export function writeHdnStore(store: HdnPersistentStore): void {
     const tmp = `${HDN_STORE_FILE}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(store, null, 2), 'utf8');
     fs.renameSync(tmp, HDN_STORE_FILE);
+    HDN_READONLY_CACHE.store = store;
+    HDN_READONLY_CACHE.key = getHdnStoreCacheStamp();
   } catch (err) {
+    HDN_READONLY_CACHE.store = null;
+    HDN_READONLY_CACHE.key = '';
     console.error('[HDN Store] Write failed:', err);
   }
 }

@@ -20,30 +20,49 @@ function filterActiveAlerts(list: AlertItem[]): AlertItem[] {
   return list.filter((a) => a && (a.status === 'active' || a.status === 'monitoring'));
 }
 
-// Module-level singleton state shared across PremiumStickyHeader, MobileQuickTelemetryBar,
-// NotificationDropdown, and AlertResponseSystem so alert counts are 100% identical across all routes.
-const singletonState: LiveAlertsSingletonState = {
-  alerts: filterActiveAlerts(getActiveAlerts()),
-  isLoading: false,
-  isLive: false,
-  hasSynced: false,
-  lastUpdated: null,
-  readAlertIds: new Set<string>(),
+interface LiveAlertsGlobalRuntime {
+  state: LiveAlertsSingletonState;
+  inFlightPromise: Promise<void> | null;
+  lastFetchedMs: number;
+  pollingTimer: ReturnType<typeof setInterval> | null;
+  storageHydrated: boolean;
+  subscribers: Set<() => void>;
+}
+
+const globalForLiveAlerts = globalThis as unknown as {
+  __kewLiveAlertsRuntime?: LiveAlertsGlobalRuntime;
 };
 
-let inFlightPromise: Promise<void> | null = null;
-let lastFetchedMs = 0;
-let pollingTimer: ReturnType<typeof setInterval> | null = null;
-let storageHydrated = false;
-const subscribers = new Set<() => void>();
+// Cross-chunk globalThis singleton shared across PremiumStickyHeader, MobileQuickTelemetryBar,
+// NotificationDropdown, and AlertResponseSystem so /api/alerts/live is fetched ONCE per page load.
+const alertsRuntime: LiveAlertsGlobalRuntime =
+  globalForLiveAlerts.__kewLiveAlertsRuntime ??
+  (globalForLiveAlerts.__kewLiveAlertsRuntime = {
+    state: {
+      alerts: filterActiveAlerts(getActiveAlerts()),
+      isLoading: false,
+      isLive: false,
+      hasSynced: false,
+      lastUpdated: null,
+      readAlertIds: new Set<string>(),
+    },
+    inFlightPromise: null,
+    lastFetchedMs: 0,
+    pollingTimer: null,
+    storageHydrated: false,
+    subscribers: new Set<() => void>(),
+  });
+
+const singletonState = alertsRuntime.state;
+const subscribers = alertsRuntime.subscribers;
 
 function notifySubscribers() {
   subscribers.forEach((fn) => fn());
 }
 
 function hydrateFromBrowserStorageOnce() {
-  if (storageHydrated || typeof window === 'undefined') return;
-  storageHydrated = true;
+  if (alertsRuntime.storageHydrated || typeof window === 'undefined') return;
+  alertsRuntime.storageHydrated = true;
 
   try {
     const storedRead = window.localStorage.getItem(READ_STORAGE_KEY);
@@ -73,7 +92,7 @@ function hydrateFromBrowserStorageOnce() {
         singletonState.lastUpdated = parsed.lastUpdated || null;
         singletonState.hasSynced = true;
         singletonState.isLoading = false;
-        lastFetchedMs = parsed.cachedAt;
+        alertsRuntime.lastFetchedMs = parsed.cachedAt;
       }
     }
   } catch {
@@ -86,18 +105,18 @@ async function syncSingletonAlerts(force = false): Promise<void> {
   hydrateFromBrowserStorageOnce();
 
   const now = Date.now();
-  if (!force && singletonState.hasSynced && now - lastFetchedMs < REFRESH_INTERVAL_MS) {
+  if (!force && singletonState.hasSynced && now - alertsRuntime.lastFetchedMs < REFRESH_INTERVAL_MS) {
     return;
   }
 
-  if (inFlightPromise) {
-    return inFlightPromise;
+  if (alertsRuntime.inFlightPromise) {
+    return alertsRuntime.inFlightPromise;
   }
 
   singletonState.isLoading = true;
   notifySubscribers();
 
-  inFlightPromise = (async () => {
+  alertsRuntime.inFlightPromise = (async () => {
     try {
       const res = await fetch('/api/alerts/live');
       if (res.ok) {
@@ -108,7 +127,7 @@ async function syncSingletonAlerts(force = false): Promise<void> {
           singletonState.isLive = data.source === 'live-api';
           singletonState.lastUpdated = data.fetchedAt || new Date().toISOString();
           singletonState.hasSynced = true;
-          lastFetchedMs = Date.now();
+          alertsRuntime.lastFetchedMs = Date.now();
 
           try {
             window.sessionStorage.setItem(
@@ -117,7 +136,7 @@ async function syncSingletonAlerts(force = false): Promise<void> {
                 alerts: activeList,
                 isLive: singletonState.isLive,
                 lastUpdated: singletonState.lastUpdated,
-                cachedAt: lastFetchedMs,
+                cachedAt: alertsRuntime.lastFetchedMs,
               })
             );
           } catch {
@@ -130,12 +149,12 @@ async function syncSingletonAlerts(force = false): Promise<void> {
     } finally {
       singletonState.hasSynced = true;
       singletonState.isLoading = false;
-      inFlightPromise = null;
+      alertsRuntime.inFlightPromise = null;
       notifySubscribers();
     }
   })();
 
-  return inFlightPromise;
+  return alertsRuntime.inFlightPromise;
 }
 
 function syncReadIdsFromStorage() {
@@ -157,14 +176,14 @@ export function useLiveAlerts(initialAlerts?: AlertItem[]) {
     const rerender = () => setTick((n) => n + 1);
     subscribers.add(rerender);
 
-    if (!singletonState.hasSynced || Date.now() - lastFetchedMs >= REFRESH_INTERVAL_MS) {
+    if (!singletonState.hasSynced || Date.now() - alertsRuntime.lastFetchedMs >= REFRESH_INTERVAL_MS) {
       void syncSingletonAlerts(false);
     } else {
       rerender();
     }
 
-    if (!pollingTimer && subscribers.size > 0) {
-      pollingTimer = setInterval(() => {
+    if (!alertsRuntime.pollingTimer && subscribers.size > 0) {
+      alertsRuntime.pollingTimer = setInterval(() => {
         void syncSingletonAlerts(true);
       }, REFRESH_INTERVAL_MS);
     }
@@ -176,9 +195,9 @@ export function useLiveAlerts(initialAlerts?: AlertItem[]) {
       subscribers.delete(rerender);
       window.removeEventListener('storage', syncReadIdsFromStorage);
       window.removeEventListener('kew_alerts_updated', syncReadIdsFromStorage);
-      if (subscribers.size === 0 && pollingTimer) {
-        clearInterval(pollingTimer);
-        pollingTimer = null;
+      if (subscribers.size === 0 && alertsRuntime.pollingTimer) {
+        clearInterval(alertsRuntime.pollingTimer);
+        alertsRuntime.pollingTimer = null;
       }
     };
   }, []);

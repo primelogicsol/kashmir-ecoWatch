@@ -186,8 +186,18 @@ export function readAnieStore(): AniePersistentStore {
   }
 }
 
-let cachedAnieReadonlyKey = '';
-let cachedAnieReadonlyStore: AniePersistentStore | null = null;
+interface GlobalAnieCacheState {
+  key: string;
+  store: AniePersistentStore | null;
+}
+
+const globalForAnieStore = globalThis as unknown as {
+  __kewAnieReadonlyCache?: GlobalAnieCacheState;
+};
+
+const ANIE_READONLY_CACHE: GlobalAnieCacheState =
+  globalForAnieStore.__kewAnieReadonlyCache ??
+  (globalForAnieStore.__kewAnieReadonlyCache = { key: '', store: null });
 
 function getFileStamp(filePath: string): string {
   try {
@@ -198,40 +208,127 @@ function getFileStamp(filePath: string): string {
   }
 }
 
+const MAX_UNREVIEWED_AUTO_DRAFTS = 150;
+
+/**
+ * Preserves 100% of published, scheduled, approved, human-assigned, human-edited,
+ * or reviewed drafts while deduplicating and bounding untouched `awaiting_review`
+ * autonomous drafts so `hd-anie-store.json` never grows into hundreds of megabytes.
+ */
+export function compactAndDeduplicateAnieDrafts(
+  drafts: AnieEditorialDraft[]
+): AnieEditorialDraft[] {
+  if (!Array.isArray(drafts) || drafts.length === 0) return [];
+  const protectedDrafts: AnieEditorialDraft[] = [];
+  const autoAwaiting: AnieEditorialDraft[] = [];
+  const seenKeys = new Set<string>();
+
+  for (const d of drafts) {
+    if (!d) continue;
+    const isProtected =
+      d.editorialStatus !== 'awaiting_review' ||
+      Boolean(d.assignedJournalistSlug) ||
+      Boolean(d.scientificReviewApproved) ||
+      Boolean(d.legalReviewApproved) ||
+      (Array.isArray(d.revisionHistory) && d.revisionHistory.length > 1) ||
+      (Array.isArray(d.corrections) && d.corrections.length > 0);
+
+    if (isProtected) {
+      protectedDrafts.push(d);
+      if (d.slug) seenKeys.add(`slug:${d.slug}`);
+      if (d.headline) seenKeys.add(`hl:${d.headline.trim().toLowerCase()}`);
+      continue;
+    }
+
+    const slugKey = d.slug ? `slug:${d.slug}` : '';
+    const hlKey = d.headline ? `hl:${d.headline.trim().toLowerCase()}` : '';
+    if ((slugKey && seenKeys.has(slugKey)) || (hlKey && seenKeys.has(hlKey))) {
+      continue;
+    }
+    if (slugKey) seenKeys.add(slugKey);
+    if (hlKey) seenKeys.add(hlKey);
+    autoAwaiting.push(d);
+  }
+
+  return [...protectedDrafts, ...autoAwaiting.slice(0, MAX_UNREVIEWED_AUTO_DRAFTS)];
+}
+
+function applyAnieStoreBounds(store: AniePersistentStore): void {
+  store.signals = store.signals.slice(0, 600);
+  store.clusters = store.clusters.slice(0, 250);
+  store.dossiers = store.dossiers.slice(0, 250);
+  store.drafts = compactAndDeduplicateAnieDrafts(store.drafts);
+  store.workerJobs = store.workerJobs.slice(0, 120);
+  store.deadLetterQueue = store.deadLetterQueue.slice(0, 60);
+  store.auditLog = store.auditLog.slice(0, 300);
+
+  const activeDraftIdSet = new Set(store.drafts.map((d) => d.id));
+  store.dailyDigests = store.dailyDigests.slice(0, 35).map((dig) => ({
+    ...dig,
+    greenBulkEligibleDraftIds: (dig.greenBulkEligibleDraftIds || [])
+      .filter((id) => activeDraftIdSet.has(id))
+      .slice(0, MAX_UNREVIEWED_AUTO_DRAFTS),
+    amberReviewRequiredDraftIds: (dig.amberReviewRequiredDraftIds || [])
+      .filter((id) => activeDraftIdSet.has(id))
+      .slice(0, MAX_UNREVIEWED_AUTO_DRAFTS),
+    redMandatoryHoldDraftIds: (dig.redMandatoryHoldDraftIds || [])
+      .filter((id) => activeDraftIdSet.has(id))
+      .slice(0, MAX_UNREVIEWED_AUTO_DRAFTS),
+    monthlyEditionCandidateIds: (dig.monthlyEditionCandidateIds || [])
+      .filter((id) => activeDraftIdSet.has(id))
+      .slice(0, MAX_UNREVIEWED_AUTO_DRAFTS),
+  }));
+}
+
 export function readAnieStoreReadonly(): AniePersistentStore {
   const today = new Date().toISOString().slice(0, 10);
   const key = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
-  if (cachedAnieReadonlyStore && cachedAnieReadonlyKey === key) {
-    return cachedAnieReadonlyStore;
+  if (ANIE_READONLY_CACHE.store && ANIE_READONLY_CACHE.key === key) {
+    return ANIE_READONLY_CACHE.store;
   }
   const fresh = readAnieStore();
-  cachedAnieReadonlyKey = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
-  cachedAnieReadonlyStore = fresh;
+  applyAnieStoreBounds(fresh);
+  ANIE_READONLY_CACHE.key = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
+  ANIE_READONLY_CACHE.store = fresh;
   return fresh;
 }
 
 export function writeAnieStore(store: AniePersistentStore): void {
-  cachedAnieReadonlyStore = null;
-  cachedAnieReadonlyKey = '';
   try {
     const dir = path.dirname(ANIE_STORE_FILE);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    // Bound historical arrays so JSON store stays fast & compact over months of operation
-    store.signals = store.signals.slice(0, 600);
-    store.clusters = store.clusters.slice(0, 250);
-    store.dossiers = store.dossiers.slice(0, 250);
-    store.workerJobs = store.workerJobs.slice(0, 120);
-    store.deadLetterQueue = store.deadLetterQueue.slice(0, 60);
-    store.auditLog = store.auditLog.slice(0, 300);
-    store.dailyDigests = store.dailyDigests.slice(0, 35);
+    applyAnieStoreBounds(store);
 
     const tmpFile = `${ANIE_STORE_FILE}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(store, null, 2), 'utf8');
     fs.renameSync(tmpFile, ANIE_STORE_FILE);
+
+    const today = new Date().toISOString().slice(0, 10);
+    ANIE_READONLY_CACHE.store = store;
+    ANIE_READONLY_CACHE.key = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
   } catch (err) {
     console.error('[HD-ANIE Store] Write error:', err);
+  }
+}
+
+export async function writeAnieStoreAsync(store: AniePersistentStore): Promise<void> {
+  try {
+    const dir = path.dirname(ANIE_STORE_FILE);
+    await fs.promises.mkdir(dir, { recursive: true });
+    applyAnieStoreBounds(store);
+
+    const serialized = JSON.stringify(store, null, 2);
+    const tmpFile = `${ANIE_STORE_FILE}.${process.pid}.tmp`;
+    await fs.promises.writeFile(tmpFile, serialized, 'utf8');
+    await fs.promises.rename(tmpFile, ANIE_STORE_FILE);
+
+    const today = new Date().toISOString().slice(0, 10);
+    ANIE_READONLY_CACHE.store = store;
+    ANIE_READONLY_CACHE.key = `${getFileStamp(ANIE_STORE_FILE)}:${today}`;
+  } catch (err) {
+    console.error('[HD-ANIE Store] Async write error:', err);
   }
 }
 

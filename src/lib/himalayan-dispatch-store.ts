@@ -319,8 +319,34 @@ export function readDispatchStore(): DispatchPersistentStoreData {
 }
 
 const ANIE_STORE_STAMP_FILE = path.join(process.cwd(), 'data', 'hd-anie-store.json');
-let cachedPublicStoriesKey = '';
-let cachedPublicStoriesList: MagazineStory[] | null = null;
+
+interface DispatchGlobalMemo {
+  rawStoreKey: string;
+  rawStore: DispatchPersistentStoreData | null;
+  storiesKey: string;
+  storiesList: MagazineStory[] | null;
+  bundleKey: string;
+  bundleValue: any | null;
+  dailyKey: string;
+  dailyList: DailyDispatchArticle[] | null;
+}
+
+const globalForDispatchMemo = globalThis as unknown as {
+  __kewDispatchMemo?: DispatchGlobalMemo;
+};
+
+const DISPATCH_MEMO: DispatchGlobalMemo =
+  globalForDispatchMemo.__kewDispatchMemo ??
+  (globalForDispatchMemo.__kewDispatchMemo = {
+    rawStoreKey: '',
+    rawStore: null,
+    storiesKey: '',
+    storiesList: null,
+    bundleKey: '',
+    bundleValue: null,
+    dailyKey: '',
+    dailyList: null,
+  });
 
 function getSingleFileStamp(filePath: string): string {
   try {
@@ -331,9 +357,19 @@ function getSingleFileStamp(filePath: string): string {
   }
 }
 
+function getCombinedDispatchStamp(): string {
+  return `${getSingleFileStamp(STORE_FILE)}|${getHdnStoreCacheStamp()}|${getSingleFileStamp(ANIE_STORE_STAMP_FILE)}`;
+}
+
 export function writeDispatchStore(data: DispatchPersistentStoreData): void {
-  cachedPublicStoriesList = null;
-  cachedPublicStoriesKey = '';
+  DISPATCH_MEMO.rawStore = null;
+  DISPATCH_MEMO.rawStoreKey = '';
+  DISPATCH_MEMO.storiesList = null;
+  DISPATCH_MEMO.storiesKey = '';
+  DISPATCH_MEMO.bundleValue = null;
+  DISPATCH_MEMO.bundleKey = '';
+  DISPATCH_MEMO.dailyList = null;
+  DISPATCH_MEMO.dailyKey = '';
   try {
     const dir = path.dirname(STORE_FILE);
     if (!fs.existsSync(dir)) {
@@ -500,9 +536,9 @@ export function getAllMergedAssignmentsInternal(): ForthcomingAssignment[] {
  * stories with administrator-approved & published HD-ANIE articles seamlessly).
  */
 export function getPublicPublishedStories(): MagazineStory[] {
-  const combinedStamp = `${getSingleFileStamp(STORE_FILE)}|${getHdnStoreCacheStamp()}|${getSingleFileStamp(ANIE_STORE_STAMP_FILE)}`;
-  if (cachedPublicStoriesList && cachedPublicStoriesKey === combinedStamp) {
-    return cachedPublicStoriesList;
+  const combinedStamp = getCombinedDispatchStamp();
+  if (DISPATCH_MEMO.storiesList && DISPATCH_MEMO.storiesKey === combinedStamp) {
+    return DISPATCH_MEMO.storiesList;
   }
   const hdnStore = readHdnStoreReadonly();
   const allowedPublicStages = new Set<EditorialWorkflowStage>([
@@ -536,8 +572,8 @@ export function getPublicPublishedStories(): MagazineStory[] {
       hasCompletedIndependentReview,
     });
   }
-  cachedPublicStoriesKey = combinedStamp;
-  cachedPublicStoriesList = combined;
+  DISPATCH_MEMO.storiesKey = combinedStamp;
+  DISPATCH_MEMO.storiesList = combined;
   return combined;
 }
 
@@ -922,6 +958,11 @@ export function getPublicMastheadPositions(): PublicMastheadPosition[] {
 }
 
 export function getPublicDispatchBundle() {
+  const combinedStamp = getCombinedDispatchStamp();
+  if (DISPATCH_MEMO.bundleValue && DISPATCH_MEMO.bundleKey === combinedStamp) {
+    return DISPATCH_MEMO.bundleValue;
+  }
+
   const currentEdition =
     MAGAZINE_EDITIONS.find((e) => e.status === 'current') || MAGAZINE_EDITIONS[0];
   const forthcomingEdition =
@@ -934,7 +975,7 @@ export function getPublicDispatchBundle() {
   const internalPositions = getAllMastheadPositionsInternal();
   const rosterSummary = computeMastheadRosterSummary(internalPositions);
 
-  return {
+  const builtBundle = {
     currentEdition,
     currentEditionStories,
     dailyDispatchStories: getPublicDailyDispatchStories(),
@@ -968,6 +1009,10 @@ export function getPublicDispatchBundle() {
     onboardingLifecycle: ONBOARDING_LIFECYCLE_STEPS,
     publicationCalendar: PUBLICATION_CALENDAR_MILESTONES,
   };
+
+  DISPATCH_MEMO.bundleKey = combinedStamp;
+  DISPATCH_MEMO.bundleValue = builtBundle;
+  return builtBundle;
 }
 
 // ─── PUBLIC PITCH INTAKE (STAGE 01: PITCHING) ───────────────────────────────
@@ -2136,6 +2181,11 @@ export function adminTransferAnieDossierToJournalist(
 // ─── DAILY DISPATCH, BEATS, DEPARTMENTS, BUREAUS & CORRECTIONS GETTERS ──────
 
 export function getPublicDailyDispatches(): DailyDispatchArticle[] {
+  const combinedStamp = getCombinedDispatchStamp();
+  if (DISPATCH_MEMO.dailyList && DISPATCH_MEMO.dailyKey === combinedStamp) {
+    return DISPATCH_MEMO.dailyList;
+  }
+
   const store = readDispatchStore();
   const anieStore = readAnieStoreReadonly();
 
@@ -2220,7 +2270,10 @@ export function getPublicDailyDispatches(): DailyDispatchArticle[] {
       readingTimeMinutes: ddMetrics.readingTimeMinutes,
     });
   }
-  return merged.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const sorted = merged.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  DISPATCH_MEMO.dailyKey = combinedStamp;
+  DISPATCH_MEMO.dailyList = sorted;
+  return sorted;
 }
 
 export function getPublicDailyDispatchBySlug(slug: string): DailyDispatchArticle | null {
