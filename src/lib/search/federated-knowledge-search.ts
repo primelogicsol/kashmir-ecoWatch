@@ -448,6 +448,9 @@ export async function executeFederatedKnowledgeSearch(
       if (da !== db) return db.localeCompare(da);
     }
     if (b.score !== a.score) return b.score - a.score;
+    const da = a.publishedOrUpdatedDate || '';
+    const db = b.publishedOrUpdatedDate || '';
+    if (da !== db) return db.localeCompare(da);
     return a.title.localeCompare(b.title);
   };
 

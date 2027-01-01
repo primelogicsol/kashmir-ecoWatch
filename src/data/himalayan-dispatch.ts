@@ -46,6 +46,7 @@ import { THE_PRICE_OF_POWER_STORY } from './himalayan-dispatch-price-of-power-st
 import { THE_WEALTH_BENEATH_THE_MOUNTAINS_STORY } from './himalayan-dispatch-wealth-beneath-mountains-story';
 import { THE_RIVERS_THAT_NO_LONGER_BELONG_STORY } from './himalayan-dispatch-ajk-rivers-story';
 import { THE_WESTERN_HIMALAYAS_TIME_BOMB_STORY } from './himalayan-dispatch-time-bomb-story';
+import { WHEN_THE_MOUNTAIN_FELL_GUREZ_STORY } from './himalayan-dispatch-gurez-avalanche-story';
 import { STORY_14_NATURE_NOT_CONTRACTOR } from './himalayan-dispatch-stories/story-14-nature-is-not-a-contractor';
 import { STORY_15_CLIMATE_AGRICULTURAL_SCIENCE } from './himalayan-dispatch-stories/story-15-climate-has-changed-has-agricultural-science';
 import { STORY_16_SIX_YEARS_WARNINGS_AIR } from './himalayan-dispatch-stories/story-16-six-years-of-warnings-kashmir-cannot-breathe';
@@ -439,7 +440,7 @@ export const MAGAZINE_EDITIONS: MagazineEdition[] = [
       'Across Kashmir EcoWatch, sensors, satellite passes, geospatial models and hydrological ledgers measure the Western Himalayas with necessary precision. Yet numbers alone rarely explain the human cost of keeping a mountain watershed standing, or what happens to a home in Verinag or Doda when a forest guard never returns from duty.',
       'Himalayan Dispatch was founded to build a different kind of room: unhurried, intellectually independent, literary, visually uncompromising and anchored in verifiable truth. A room where scientific evidence meets human experience, where historical decisions encounter contemporary consequences, and where environmental responsibility extends beyond institutional declarations.',
       'Our inaugural cover story, The Price of Protecting Paradise, turns towards the forgotten guardians of Kashmir’s forests, reconciling official memorials with lived occupational realities and asking who protects the protectors.',
-      'Across this inaugural volume of thirty-six dispatches, our correspondents listen to high cirque lakes beneath Haramukh, trace Srinagar’s buried waterways, stand at dawn along Hokersar’s reedlines, follow migratory birds across political boundaries and examine thirty-eight winters of snowline retreat.',
+      'Across this inaugural volume of thirty-seven dispatches, our correspondents listen to high cirque lakes beneath Haramukh, trace Srinagar’s buried waterways, stand at dawn along Hokersar’s reedlines, follow migratory birds across political boundaries and examine thirty-eight winters of snowline retreat.',
       'But this edition also enters less comfortable territory.',
       'The Mathematics of a Dying Lake reconstructs the unresolved engineering questions and eight mass balances of Dal Lake conservation. The Laboratory That Kashmir Lost investigates the displacement and deterioration of the scientific infrastructure established to understand the very ecosystem Kashmir continues attempting to restore. The Art of Encroachment examines the historical transformation of water into land, the pressures of property development, the consequences of political instability and documented allegations of administrative collusion.',
       'The National Park That Became a Golf Course revisits the transformation of part of Srinagar’s Sálim Ali National Park, asking what protected status means when conservation landscapes become available for competing development priorities.',
@@ -452,6 +453,7 @@ export const MAGAZINE_EDITIONS: MagazineEdition[] = [
       'The Wealth Beneath the Mountains—prepared by our Research Desk’s Gilgit-Baltistan Coverage ahead of future regional correspondent ownership—examines Gilgit-Baltistan’s mineral resources across the Karakoram, Himalaya and Hindu Kush, asking who owns the mineral wealth, who captures its economic value, and who inherits riverbed destabilization, slope hazards and environmental liabilities after the mountains are excavated.',
       'The Rivers That No Longer Belong to Their Valleys—prepared by our Research Desk’s Muzaffarabad Coverage under Central Editorial Board oversight—turns across all ten districts of Azad Jammu & Kashmir, from Muzaffarabad’s post-diversion river-flow and drinking-water paradox to six decades of Mangla submergence, unfinished compensation, drying springs, forest pressures and mining-concession reversals.',
       'The Western Himalayas Are Sitting on a Time Bomb brings these concerns into a wider scientific examination of tectonic instability, accumulated seismic strain, glacial lake outbursts, landslides, extreme weather, vulnerable settlements and interdependent critical infrastructure. Its purpose is not to predict catastrophe or cultivate fear, but to investigate whether our societies are adequately preparing for the natural hazards and human-created vulnerabilities that increasingly coexist within these mountains.',
+      'When the Mountain Fell confronts what happens when those warnings cease to be theoretical—reconstructing the December 2026 destruction of Gund Gul Sheikh in Tulail Valley across 136 days of an unbuilt ₹2.95 lakh avalanche-protection tender, acknowledged forest-clearance disputes, audited land-cover datasets and seventy-two hours of winter communication silence, while launching an independent environmental and disaster-governance audit across the entire Gurez–Tulail basin.',
       'Our atmospheric investigations examine the persistence of unhealthy air, transboundary pollution transport, the integrity of environmental measurements and the limitations of explanations confined within political borders.',
       'Our legal and civil society investigations ask whether environmental legislation is producing environmental protection, whether lake restoration extends beyond recurring cleanup operations, whether activism is generating measurable outcomes, and whether public declarations are being translated into institutional action.',
       'When Politics Promises Green examines environmental commitments against the documentary record of governance, expenditure, implementation and ecological outcomes.',
@@ -498,6 +500,7 @@ export const MAGAZINE_EDITIONS: MagazineEdition[] = [
       'the-wealth-beneath-the-mountains',
       'the-rivers-that-no-longer-belong-to-their-valleys',
       'the-western-himalayas-are-sitting-on-a-time-bomb',
+      'when-the-mountain-fell-gurez-avalanche-investigation',
       'nature-is-not-a-contractor',
       'the-climate-has-changed-has-agricultural-science',
       'six-years-of-warnings-and-kashmir-still-cannot-breathe',
@@ -1115,6 +1118,36 @@ export const MAGAZINE_EDITIONS: MagazineEdition[] = [
       'the-desert-is-not-empty',
     ],
   },
+  {
+    id: 'ed-monograph-19-gurez-audit',
+    slug: 'monograph-19-when-the-mountain-fell-gurez-audit',
+    volumeLabel: 'MONOGRAPH 19 · GUREZ–TULAIL REGIONAL AUDIT',
+    issueNumberLabel: 'SPECIAL INVESTIGATIVE DOSSIER & REGIONAL AUDIT',
+    status: 'archived',
+    title:
+      'When the Mountain Fell: A Decade of Warnings, Development and Unanswered Questions in Gurez',
+    themeKicker:
+      'AVALANCHE GOVERNANCE · PROCUREMENT ACCOUNTABILITY · REMOTE-SENSING AUDIT · MOUNTAIN LIFELINE RESILIENCE',
+    subtitle:
+      'Gurez Avalanche 2026 Investigative Research Dossier & Independent Gurez–Tulail Environmental and Disaster-Governance Audit — 16 Longform Chapters, 8 Regional Audit Pillars, 17 Accountable Institutions & 12 Priority RTI Filings (January 1, 2027 Update).',
+    publicationDateLabel:
+      'Special Investigative Dossier & Regional Audit Baseline · January 1, 2027 (Open-Source Synthesis · RTI & Satellite Reprocessing Ongoing)',
+    publishedIsoDate: '2027-01-01',
+    coverImage: '/images/hazard-intelligence/hazard-avalanches-snow.jpg',
+    coverLocation:
+      'Gund Gul Sheikh (Buglinder-A) · Tulail Valley · Gurez Sub-Division · Bandipora District · Kishanganga Basin',
+    coverCaption:
+      'High-relief Western Himalayan snowpack, steep release chutes, and valley-floor runout terrain representative of the Gurez–Tulail mountain corridor (Illustrative regional archival plate — Kashmir EcoWatch Visual Archive; not incident photography).',
+    coverCredit: 'Kashmir EcoWatch Visual Archive',
+    editorsNoteTitle: 'Why Gund Gul Sheikh Must Launch a Regional Audit, Not Merely an Editorial',
+    editorsNoteBody: [
+      'Updated on January 1, 2027 following high-level official acknowledgments of the October 10, 2026 forest-clearance request, villagers’ November 26 public appeal, and the unbuilt August 2026 ₹2.95 lakh pit-plate tender (2026_PWDJK_319294_8), Monograph 19 pairs our 16-chapter long-form investigation into the destruction of Gund Gul Sheikh (47 confirmed deaths, 8 missing; 72 confirmed deaths, 10 missing across Gurez–Tulail) with an eight-pillar regional environmental and disaster-governance audit.',
+      'Enforcing strict scientific discipline, this dossier quarantines the published 29.5% Gurez deforestation figure after uncovering an unexplained −197.29 km² (−21.1%) domain shrinkage across 2014–2024 thesis tables, mandates matched-boundary 2016–2026 Landsat 8/9 and Sentinel-2 reprocessing, records zero verified causal evidence linking the 330 MW Kishanganga dam to the GG Sheikh slide, and extends systematic hazard-governance scrutiny across Buglinder, Baduab, Kilshay, Bagtore, Dangithal, Badugam, Hussangam, Dawar, Burnai, and Kanzalwan.',
+    ],
+    editorsNoteAuthor: 'Dr. Fayaz Ahmad Khan',
+    editorsNoteRole: 'Founding Editor-in-Chief · Himalayan Dispatch',
+    storySlugs: ['when-the-mountain-fell-gurez-avalanche-investigation'],
+  },
 ];
 
 export const MAGAZINE_STORIES: MagazineStory[] = [
@@ -1149,6 +1182,7 @@ export const MAGAZINE_STORIES: MagazineStory[] = [
   THE_WEALTH_BENEATH_THE_MOUNTAINS_STORY,
   THE_RIVERS_THAT_NO_LONGER_BELONG_STORY,
   THE_WESTERN_HIMALAYAS_TIME_BOMB_STORY,
+  WHEN_THE_MOUNTAIN_FELL_GUREZ_STORY,
   STORY_14_NATURE_NOT_CONTRACTOR,
   STORY_15_CLIMATE_AGRICULTURAL_SCIENCE,
 

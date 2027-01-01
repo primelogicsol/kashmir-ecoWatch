@@ -61,6 +61,11 @@ import {
   AJK_RIVERS_MONOGRAPH_SPEC,
   MUZAFFARABAD_DIVERSION_METRICS,
 } from '@/data/himalayan-dispatch-ajk-rivers-monograph';
+import {
+  GUREZ_AVALANCHE_FLAGSHIP_SPEC,
+  GUREZ_MAJOR_ADMIN_DEVELOPMENTS_3,
+  GUREZ_PIT_PLATES_TENDER_RECORD,
+} from '@/data/himalayan-dispatch-gurez-avalanche-dossier';
 
 export function CurrentEditionExperience({
   edition,
@@ -127,6 +132,12 @@ export function CurrentEditionExperience({
   );
   const timeBombNo = dispatchNoOf(
     'the-western-himalayas-are-sitting-on-a-time-bomb'
+  );
+  const specialGurezAvalancheInvestigation = bySlug(
+    'when-the-mountain-fell-gurez-avalanche-investigation'
+  );
+  const gurezAvalancheNo = dispatchNoOf(
+    'when-the-mountain-fell-gurez-avalanche-investigation'
   );
   const specialAtmosphereInvestigation = bySlug('the-atmosphere-has-no-borders');
   const specialEnvironmentalLawFlagship = bySlug(
@@ -379,6 +390,162 @@ export function CurrentEditionExperience({
           </div>
         </div>
       </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          SPECIAL INVESTIGATIVE DOSSIER & REGIONAL AUDIT (JAN 1, 2027 UPDATE)
+          "When the Mountain Fell: A Decade of Warnings, Development and Unanswered
+           Questions in Gurez" + Monograph 19 Regional Audit
+          ═══════════════════════════════════════════════════════════════════════ */}
+      {specialGurezAvalancheInvestigation && (
+        <section
+          className="w-full px-4 sm:px-8 lg:px-14 py-16 sm:py-24 border-t"
+          style={{
+            borderColor: 'var(--hd-rule-strong)',
+            backgroundColor: '#171614',
+            color: '#F2EFE7',
+          }}
+        >
+          <div className="max-w-[1440px] mx-auto space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              <div className="lg:col-span-7 space-y-5">
+                <span className="hd-font-sans text-[11px] font-semibold tracking-[0.24em] uppercase text-[#D8C3A5]">
+                  DISPATCH {gurezAvalancheNo} &nbsp;·&nbsp; JAN 1, 2027 RESEARCH DOSSIER &amp;
+                  GUREZ–TULAIL REGIONAL AUDIT
+                </span>
+
+                <Link
+                  href={resolveCanonicalStoryUrl(specialGurezAvalancheInvestigation)}
+                  className="block group space-y-2.5"
+                >
+                  <h2 className="hd-font-display text-4xl sm:text-6xl font-semibold leading-[1.01] text-[#F2EFE7] group-hover:underline underline-offset-4">
+                    {GUREZ_AVALANCHE_FLAGSHIP_SPEC.title}
+                  </h2>
+                  <p className="hd-font-display text-xl sm:text-2xl italic text-[#D8C3A5] leading-relaxed">
+                    {GUREZ_AVALANCHE_FLAGSHIP_SPEC.subtitle}
+                  </p>
+                </Link>
+
+                <p className="hd-font-body text-base sm:text-lg leading-relaxed text-[#F2EFE7]/85 max-w-3xl">
+                  {GUREZ_AVALANCHE_FLAGSHIP_SPEC.standfirst}
+                </p>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-5 border-y border-[#F2EFE7]/20">
+                  {GUREZ_AVALANCHE_FLAGSHIP_SPEC.heroStats.map((st) => (
+                    <div key={st.label} className="space-y-1">
+                      <div className="hd-font-display text-3xl sm:text-5xl font-semibold text-[#F2EFE7]">
+                        {st.value}
+                      </div>
+                      <div className="hd-font-sans text-[10px] sm:text-xs tracking-[0.18em] uppercase text-[#D8C3A5]">
+                        {st.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-1.5 text-xs text-[#F2EFE7]/75">
+                  <p className="hd-font-sans tracking-[0.16em] uppercase text-[#D8C3A5]">
+                    PRIMARY LOCATION: GUND GUL SHEIKH (CODE 002721 · ~2,400 M), BUGLINDER-A, TULAIL, BANDIPORA
+                  </p>
+                  <p className="hd-font-body">
+                    By {GUREZ_AVALANCHE_FLAGSHIP_SPEC.proposedByline}
+                  </p>
+                  <p className="hd-font-body italic text-[#F2EFE7]/65">
+                    Editorial Mandate Adopted: Launches an independent 8-pillar environmental &amp;
+                    disaster-governance audit of the entire Gurez–Tulail basin rather than a single
+                    standalone editorial.
+                  </p>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center gap-4">
+                  <Link
+                    href={resolveCanonicalStoryUrl(specialGurezAvalancheInvestigation)}
+                    className="hd-font-sans inline-flex items-center gap-2.5 px-6 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase text-[#F2EFE7] transition-opacity hover:opacity-90"
+                    style={{ backgroundColor: '#8C3125' }}
+                  >
+                    <span>
+                      Read 16-Chapter Longform Investigation (
+                      {specialGurezAvalancheInvestigation.readingTimeMinutes} min)
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+
+                  <Link
+                    href={HD_ROUTES.monograph19GurezAudit}
+                    className="hd-font-sans inline-flex items-center gap-2.5 px-5 py-3.5 border border-[#F2EFE7]/45 text-xs font-semibold tracking-[0.2em] uppercase text-[#F2EFE7] hover:bg-[#F2EFE7]/10 transition-colors"
+                  >
+                    <span>Open Gurez–Tulail Regional Audit (Monograph 19)</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+
+              <aside className="lg:col-span-5 border border-[#F2EFE7]/25 p-6 sm:p-7 space-y-4 bg-[#201E1C]">
+                <p className="hd-font-sans text-[10px] font-semibold tracking-[0.24em] uppercase text-[#D8C3A5]">
+                  KEY BREAKTHROUGHS &amp; SCIENTIFIC AUDIT GUARDRAILS (JAN 1, 2027)
+                </p>
+
+                <div className="space-y-2.5 text-xs">
+                  {GUREZ_MAJOR_ADMIN_DEVELOPMENTS_3.map((dev) => (
+                    <div
+                      key={dev.date}
+                      className="p-3 border border-[#F2EFE7]/15 bg-[#171614] space-y-1"
+                    >
+                      <span className="hd-font-sans text-[10px] uppercase tracking-wider text-[#D8C3A5]">
+                        {dev.date} · {dev.title}
+                      </span>
+                      <p className="hd-font-body text-[#F2EFE7]/85 leading-relaxed">
+                        {dev.investigativeSignificance}
+                      </p>
+                    </div>
+                  ))}
+
+                  <div className="p-3 border border-[#8C3125] bg-[#171614] space-y-1">
+                    <span className="hd-font-sans text-[10px] uppercase tracking-wider text-[#D8C3A5]">
+                      Tender {GUREZ_PIT_PLATES_TENDER_RECORD.tenderId} &amp; LULC Quarantine
+                    </span>
+                    <p className="hd-font-body text-[#F2EFE7]/85 leading-relaxed">
+                      Archived R&amp;B tender ({GUREZ_PIT_PLATES_TENDER_RECORD.noticeNumber},{' '}
+                      {GUREZ_PIT_PLATES_TENDER_RECORD.estimatedValueInr}, L1{' '}
+                      {GUREZ_PIT_PLATES_TENDER_RECORD.lowestReportedBid}) closed Aug 13, 2026—136
+                      days before the Dec 27 slide. Meanwhile, our remote-sensing audit quarantines
+                      the 29.5% thesis forest-loss figure due to an unexplained −197.29 km² (−21.1%)
+                      domain shrinkage between 2014 (934.89 km²) and 2024 (737.60 km²).
+                    </p>
+                  </div>
+                </div>
+              </aside>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#F2EFE7]/20">
+              {GUREZ_AVALANCHE_FLAGSHIP_SPEC.publicationHierarchy.map((item) => (
+                <div
+                  key={item.level}
+                  className="p-5 border border-[#F2EFE7]/20 bg-[#201E1C] flex flex-col justify-between space-y-3"
+                >
+                  <div className="space-y-2">
+                    <p className="hd-font-sans text-[10px] font-semibold tracking-[0.22em] uppercase text-[#D8C3A5]">
+                      {item.level}
+                    </p>
+                    <h4 className="hd-font-display text-xl font-semibold text-[#F2EFE7]">
+                      {item.title}
+                    </h4>
+                    <p className="hd-font-body text-xs leading-relaxed text-[#F2EFE7]/75">
+                      {item.detail}
+                    </p>
+                  </div>
+                  <Link
+                    href={item.href}
+                    className="hd-font-sans inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.18em] uppercase text-[#D8C3A5] hover:underline pt-1"
+                  >
+                    <span>{item.ctaLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════════════
           COMPOSITION 00B — EDITOR'S LETTER & FOLIO TABLE OF CONTENTS LEDGER

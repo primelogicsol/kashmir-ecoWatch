@@ -41,6 +41,7 @@ import { PRICE_OF_POWER_MONOGRAPH_SPEC } from '@/data/himalayan-dispatch-price-o
 import { NASEEM_BAGH_CHINARS_SPEC } from '@/data/himalayan-dispatch-naseem-bagh-chinars-monograph';
 import { JOURNALISM_CROSSROADS_MONOGRAPH_SPEC } from '@/data/himalayan-dispatch-journalism-crossroads-monograph';
 import { WEALTH_BENEATH_MOUNTAINS_SPEC } from '@/data/himalayan-dispatch-wealth-beneath-mountains-monograph';
+import { GUREZ_AVALANCHE_FLAGSHIP_SPEC } from '@/data/himalayan-dispatch-gurez-avalanche-dossier';
 import { formatPublicReadingDuration } from '@/lib/himalayan-dispatch-metrics';
 
 export function generateStaticParams() {
@@ -607,6 +608,31 @@ export default async function HimalayanDispatchMonthlyIssuePage({
                               className="hd-kicker underline hover:opacity-80"
                             >
                               Media Transparency Observatory →
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+
+                      {st.slug === GUREZ_AVALANCHE_FLAGSHIP_SPEC.storySlug && (
+                        <div className="space-y-2 pt-0.5">
+                          <p
+                            className="hd-font-display text-base sm:text-lg italic"
+                            style={{ color: 'var(--hd-copper)' }}
+                          >
+                            16-chapter investigative dossier &amp; 8-pillar regional audit (Jan 1,
+                            2027 update) · Tender 2026_PWDJK_319294_8 &amp; −197.29 km² LULC audit
+                          </p>
+                          <div className="flex flex-wrap items-center gap-4 text-xs">
+                            {GUREZ_AVALANCHE_FLAGSHIP_SPEC.heroStats.map((hs) => (
+                              <span key={hs.label} className="hd-folio-meta">
+                                {hs.value} {hs.label}
+                              </span>
+                            ))}
+                            <Link
+                              href={HD_ROUTES.monograph19GurezAudit}
+                              className="hd-kicker underline hover:opacity-80"
+                            >
+                              Open Monograph 19 Regional Audit →
                             </Link>
                           </div>
                         </div>

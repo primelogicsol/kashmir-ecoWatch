@@ -1236,4 +1236,30 @@ export const HIMALAYAN_DISPATCH_GOVERNED_MEDIA_REGISTRY: HdnMediaAsset[] = [
       'Approved header plate for Ladakh Investigation 03 (The Desert Is Not Empty); explicitly used as thematic cold-desert ecosystem context without species-census evidentiary claim.',
     usedInStorySlugs: ['the-desert-is-not-empty'],
   },
+  {
+    id: 'hdn-gov-media-48',
+    title: 'High-Relief Western Himalayan Snowpack & Avalanche Runout Corridor Plate',
+    mediaType: 'conceptual_illustration',
+    url: '/images/hazard-intelligence/hazard-avalanches-snow.jpg',
+    caption:
+      'High-relief Western Himalayan winter snowpack, steep release chutes, and valley-floor runout terrain representative of the Gurez–Tulail mountain corridor.',
+    photographerOrCreator: 'Kashmir EcoWatch Visual Archive',
+    contributorSlug: 'himalayan-dispatch-desk',
+    bureauId: 'kashmir',
+    locationAndElevation: 'Gurez–Tulail Corridor · ~2,400–3,800 m (Thematic Reference)',
+    licensingInfo: 'KEW Institutional Archive',
+    consentRecorded: true,
+    provenanceClassification: 'ai_or_conceptual_labeled',
+    editorialApprovalStatus: 'approved',
+    approvedBy: 'Dr. Fayaz Ahmad Khan',
+    createdAt: '2027-01-01T00:00:00.000Z',
+    generationWorkflow:
+      'KEW hazard-intelligence thematic plate (Exif=False; zero claim of depicting site-specific incident damage at Gund Gul Sheikh).',
+    c2paSynthIdDetected: false,
+    exifPresent: false,
+    evidentiarySuitability: 'illustrative_study_with_clarification',
+    publicCaptionPolicyNote:
+      'Explicitly captioned in When the Mountain Fell (Gurez Avalanche Dossier & Monograph 19) as an illustrative regional archival plate rather than site-specific incident photography of Gund Gul Sheikh.',
+    usedInStorySlugs: ['when-the-mountain-fell-gurez-avalanche-investigation'],
+  },
 ];

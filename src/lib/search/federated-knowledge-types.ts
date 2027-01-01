@@ -23,6 +23,7 @@ export type UnifiedKnowledgeCategory =
 export type SearchScopeMode = 'himalayan_dispatch' | 'kashmir_ecowatch' | 'both';
 
 export const SUGGESTED_KNOWLEDGE_SEARCHES = [
+  'Gurez Avalanche',
   'Air Pollution',
   'Sheshnag',
   'Glacial Lakes',

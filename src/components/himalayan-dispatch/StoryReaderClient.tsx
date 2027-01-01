@@ -48,6 +48,7 @@ import { GilgitBaltistanMineralWorkbench } from './GilgitBaltistanMineralWorkben
 import { AjkRiverJusticeWorkbench } from './AjkRiverJusticeWorkbench';
 import { JammuEcologicalFrontiersWorkbench } from './JammuEcologicalFrontiersWorkbench';
 import { LadakhEcologicalFrontiersWorkbench } from './LadakhEcologicalFrontiersWorkbench';
+import { GurezAvalancheAuditWorkbench } from './GurezAvalancheAuditWorkbench';
 
 export type NextStoryPreview = Pick<
   MagazineStory,
@@ -669,17 +670,17 @@ export function StoryReaderClient({
                         )}
                       </div>
                     )}
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
+                    <div>
+                      <table className="hd-responsive-table w-full text-left border-collapse">
                         <thead>
                           <tr
                             className="border-b"
                             style={{ borderColor: 'var(--hd-rule-strong)' }}
                           >
-                            <th className="py-3 px-5 hd-folio-meta">
+                            <th className="py-3 px-5 hd-folio-meta sm:w-[34%]">
                               {ch.editorialTable.headers[0]}
                             </th>
-                            <th className="py-3 px-5 hd-folio-meta">
+                            <th className="py-3 px-5 hd-folio-meta sm:w-[66%]">
                               {ch.editorialTable.headers[1]}
                             </th>
                           </tr>
@@ -688,13 +689,15 @@ export function StoryReaderClient({
                           {ch.editorialTable.rows.map((row, rIdx) => (
                             <tr key={rIdx}>
                               <td
-                                className="py-3.5 px-5 hd-font-body text-sm font-semibold align-top whitespace-nowrap"
+                                data-label={ch.editorialTable!.headers[0]}
+                                className="py-3.5 px-5 hd-font-body text-sm font-semibold align-top break-words sm:w-[34%]"
                                 style={{ color: 'var(--hd-fg)' }}
                               >
                                 {row[0]}
                               </td>
                               <td
-                                className="py-3.5 px-5 hd-font-body text-sm leading-relaxed"
+                                data-label={ch.editorialTable!.headers[1]}
+                                className="py-3.5 px-5 hd-font-body text-sm leading-relaxed align-top break-words sm:w-[66%]"
                                 style={{ color: 'var(--hd-fg-secondary)' }}
                               >
                                 {row[1]}
@@ -874,6 +877,9 @@ export function StoryReaderClient({
                       defaultTab="ecological_integrity"
                     />
                   )}
+                {story.slug ===
+                  'when-the-mountain-fell-gurez-avalanche-investigation' &&
+                  ch.numberRoman === 'XVI' && <GurezAvalancheAuditWorkbench />}
               </section>
               );
             })}
@@ -1182,42 +1188,46 @@ export function StoryReaderClient({
                 <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--hd-rule)' }}>
                   <p className="hd-kicker">DOCUMENTARY SOURCES &amp; FURTHER READING</p>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                <div>
+                  <table className="hd-responsive-table w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b" style={{ borderColor: 'var(--hd-rule-strong)' }}>
-                        <th className="py-3 px-5 hd-folio-meta">Source</th>
-                        <th className="py-3 px-5 hd-folio-meta">Documentary relevance</th>
+                        <th className="py-3 px-5 hd-folio-meta sm:w-[38%]">Source</th>
+                        <th className="py-3 px-5 hd-folio-meta sm:w-[62%]">Documentary relevance</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y" style={{ borderColor: 'var(--hd-rule)' }}>
                       {story.documentarySources.map((src, idx) => (
                         <tr key={idx}>
-                          <td className="py-3 px-5 text-sm hd-font-body font-semibold">
+                          <td
+                            data-label="Source"
+                            className="py-3 px-5 text-sm hd-font-body font-semibold align-top break-words sm:w-[38%]"
+                          >
                             {src.url.startsWith('/') ? (
                               <a
                                 href={toKewPlatformUrl(src.url)}
-                                className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                                className="inline-flex items-start gap-1.5 underline underline-offset-4 break-words"
                                 style={{ color: 'var(--hd-copper)' }}
                               >
                                 <span>{src.label}</span>
-                                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                                <ArrowUpRight className="w-3.5 h-3.5 shrink-0 mt-1" />
                               </a>
                             ) : (
                               <a
                                 href={src.url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 underline underline-offset-4"
+                                className="inline-flex items-start gap-1.5 underline underline-offset-4 break-words"
                                 style={{ color: 'var(--hd-copper)' }}
                               >
                                 <span>{src.label}</span>
-                                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                                <ExternalLink className="w-3.5 h-3.5 shrink-0 mt-1" />
                               </a>
                             )}
                           </td>
                           <td
-                            className="py-3 px-5 text-sm hd-font-body"
+                            data-label="Documentary relevance"
+                            className="py-3 px-5 text-sm hd-font-body leading-relaxed align-top break-words sm:w-[62%]"
                             style={{ color: 'var(--hd-fg-secondary)' }}
                           >
                             {src.relevance}
@@ -1242,26 +1252,28 @@ export function StoryReaderClient({
               >
                 <p className="hd-kicker">EDITORIAL PUBLICATION METADATA &amp; 10-STAGE GATE LEDGER</p>
                 {story.publicationGates && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                  <div>
+                    <table className="hd-responsive-table w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b" style={{ borderColor: 'var(--hd-rule-strong)' }}>
-                          <th className="py-2 pr-3 hd-folio-meta">Gate</th>
-                          <th className="py-2 px-3 hd-folio-meta">Status</th>
-                          <th className="py-2 pl-3 hd-folio-meta">Record / Scope</th>
+                          <th className="py-2 pr-3 hd-folio-meta sm:w-[30%]">Gate</th>
+                          <th className="py-2 px-3 hd-folio-meta sm:w-[18%]">Status</th>
+                          <th className="py-2 pl-3 hd-folio-meta sm:w-[52%]">Record / Scope</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y" style={{ borderColor: 'var(--hd-rule)' }}>
                         {story.publicationGates.gates.map((g) => (
                           <tr key={g.stageId}>
                             <td
-                              className="py-2 pr-3 text-xs hd-font-body font-semibold whitespace-nowrap"
+                              data-label="Gate"
+                              className="py-2.5 pr-3 text-xs hd-font-body font-semibold align-top break-words sm:w-[30%]"
                               style={{ color: 'var(--hd-fg)' }}
                             >
                               {g.stageNumber} · {g.label}
                             </td>
                             <td
-                              className="py-2 px-3 text-[10px] hd-font-sans uppercase tracking-[0.14em] whitespace-nowrap"
+                              data-label="Status"
+                              className="py-2.5 px-3 text-[10px] hd-font-sans uppercase tracking-[0.14em] align-top break-words sm:w-[18%]"
                               style={{
                                 color:
                                   g.status === 'completed'
@@ -1274,7 +1286,8 @@ export function StoryReaderClient({
                               {g.status.replace(/_/g, ' ')}
                             </td>
                             <td
-                              className="py-2 pl-3 text-xs hd-font-body"
+                              data-label="Record / Scope"
+                              className="py-2.5 pl-3 text-xs hd-font-body leading-relaxed align-top break-words sm:w-[52%]"
                               style={{ color: 'var(--hd-fg-secondary)' }}
                             >
                               {g.notes || g.verifiedBy || '—'}
@@ -1286,12 +1299,12 @@ export function StoryReaderClient({
                   </div>
                 )}
                 {story.editorialMetadataTable && (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
+                  <div>
+                    <table className="hd-responsive-table w-full text-left border-collapse">
                       <thead>
                         <tr className="border-b" style={{ borderColor: 'var(--hd-rule-strong)' }}>
-                          <th className="py-2.5 pr-4 hd-folio-meta">Attribute</th>
-                          <th className="py-2.5 pl-4 hd-folio-meta">Final assignment</th>
+                          <th className="py-2.5 pr-4 hd-folio-meta sm:w-[32%]">Attribute</th>
+                          <th className="py-2.5 pl-4 hd-folio-meta sm:w-[68%]">Final assignment</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y" style={{ borderColor: 'var(--hd-rule)' }}>
@@ -1301,13 +1314,15 @@ export function StoryReaderClient({
                         ).map((m, idx) => (
                           <tr key={idx}>
                             <td
-                              className="py-2.5 pr-4 text-xs sm:text-sm hd-font-body font-semibold whitespace-nowrap"
+                              data-label="Attribute"
+                              className="py-2.5 pr-4 text-xs sm:text-sm hd-font-body font-semibold align-top break-words sm:w-[32%]"
                               style={{ color: 'var(--hd-fg)' }}
                             >
                               {m.attribute}
                             </td>
                             <td
-                              className="py-2.5 pl-4 text-xs sm:text-sm hd-font-body"
+                              data-label="Final assignment"
+                              className="py-2.5 pl-4 text-xs sm:text-sm hd-font-body leading-relaxed align-top break-words sm:w-[68%]"
                               style={{ color: 'var(--hd-fg-secondary)' }}
                             >
                               {m.assignment}

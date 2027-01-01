@@ -417,6 +417,9 @@ export const HD_ROUTES = {
   },
   ladakhEcologicalFrontiersChapter: (chapterSlug: string) =>
     hdRoute(`/issues/ladakhs-ecological-frontiers/chapters/${chapterSlug}`),
+  get monograph19GurezAudit() {
+    return hdRoute('/issues/monograph-19-when-the-mountain-fell-gurez-audit');
+  },
   get forthcoming() {
     return hdRoute('/forthcoming');
   },
@@ -757,6 +760,8 @@ export const CANONICAL_EDITION_SLUG_MAP: Record<string, string> = {
     'monograph-17-the-rivers-that-no-longer-belong-to-their-valleys',
   'monograph-18-jammus-ecological-frontiers':
     'monograph-18-jammus-ecological-frontiers',
+  'monograph-19-when-the-mountain-fell-gurez-audit':
+    'monograph-19-when-the-mountain-fell-gurez-audit',
   'ladakhs-ecological-frontiers': 'ladakhs-ecological-frontiers',
   'issue-02-a-world-in-transition': 'issue-02-a-world-in-transition',
 };

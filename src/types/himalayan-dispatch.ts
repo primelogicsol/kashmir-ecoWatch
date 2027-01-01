@@ -152,6 +152,9 @@ export interface EditorialDataVisualizationSpec {
   unit: string;
   chartStyle: 'snowline_horizon' | 'spring_depletion_slope' | 'inversion_profile';
   keyFindingStat: string;
+  keyFindingLabel?: string;
+  primarySeriesLabel?: string;
+  secondarySeriesLabel?: string;
   keyFindingNarrative: string;
   methodologyNote: string;
   sourceCitation: string;
